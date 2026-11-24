@@ -297,18 +297,6 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
 
       **Why this blocks v1:** which root owns device creation decides what reachability metadata an application inherits, and so the build shape. Nothing to write until that seam moves, but the decision precedes the BOM.
 
-- [ ] **`Routes` still accepts a widget topic that is not scoped by tree** (upstream, `vexelray-gui-core`). Found
-      2026-11-15 moving the dialogs onto the application's bus (`Modals.install(app, bus, name, look)`, vexelray-gui
-      `a07a5913`; every tree, the dialogs' included, is now on `shell.bus()`). Navigation, the one live leak of the old
-      static-topics freeze (every tree took it into a pumped `BLOCK` mailbox drained only in its own frames), is now
-      judged where it is published (`ModalsSharedBusTest` floods past 65,536 with the dialog tree never framed). What
-      is left is latent: `Routes.Table` subscribes unscoped when `topic.hasScope()` is false, so a closed window's tree
-      would collect such a topic's messages until it next framed. No topic on the stack takes that branch today (the
-      unscoped declarations are `TreeView.ChildrenWanted`, heard by an application's view, a tree's node events,
-      named by the tree, and `Address.NAVIGATE`). **Why this blocks v1:** refusing the branch is what makes the freeze
-      impossible rather than absent, and it changes what a widget library's topic must declare. Small: refuse an
-      unscoped topic where the route table is made, naming `Addressed.edge`/`Addressed.state` as the fix.
-
 - [ ] **What `Shell` hands over is the seventh surface, and it bounds the other six.** `Shell` returns
       `Gui`, `GuiApp`, `KronoGui`, `TitleBar`, `Settings` and `Atchung`, and since October `ComputeQueue`
       (`Shell.computeQueue`) and `dev.vexelray.os.Icon` (`Shell.windowMark`); `Windows`, `Window` and `Dialogs`
@@ -699,6 +687,13 @@ module behind a seam that already exists. Worth doing, and none of it waits for 
       acceptance run both windowed cases missed it again, and passed alone and on a full rerun. Either a window
       start under load really exceeds 10 s, or something other than the device delays `ATTACH`; the run's log
       would say which, and neither is known. Not a v1 change: a test's bound and, if it is the second, a finding.
+
+- [ ] **The template's `ViewTest.closingMoreUnsavedTabsThanAMailboxHoldsSavesAndClosesThemAll` failed once under a full
+      build's load** (found 2026-11-23, during the first `-Pacceptance` run after `Routes` began refusing unscoped topics).
+      Its discontinuity check saw the title and status change `f75.txt` → `f76.txt` in one frame, and a leading mark drop
+      from `f99.txt`. It passed 5 of 5 alone and on a clean acceptance rerun. Either closing 100 tabs outruns a frame
+      under load and the view writes two states into one, which would be a real cut, or the check samples frames
+      unevenly. Not known which. Not a v1 change unless it is the first.
 
 - [ ] **The processor can throw `NullPointerException` in `Topics.collect`** (`Topics.java:81`, where
       `Mirrors.element(...)` returns null). Found 2026-11-16 while censusing the stack for the T5.8 delivery check:
