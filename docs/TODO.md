@@ -1695,6 +1695,16 @@ A6 example waits on it.
       Open: whether its threads are kept alive as a daemon's are, or made on demand and let go after idling as the
       shared lane's are.
 
+### Found by asking how a custom component hears focus (2026-11-25)
+
+- [x] **A component heard its focus by filtering the window's whole focus topic for its own id** (vexelray-gui).
+      Done 2026-11-25: `NodeEvent.FOCUS` and `NodeEvent.FOCUS_WITHIN` for a view, `Seams.onFocus` and `onFocusWithin`
+      for a widget. Both are state, both accumulate, and both are released with the node. A region hears focus come
+      in and go out, and nothing for moves inside it (`FocusWatchTest`). All nine filters moved: `TextField`,
+      `Field`, `RadioGroup`, `FindBar`, `KeymapEditor`, `CommandPalette`; MainFrame's `View`, the calculator's
+      `Reuse` and the editor's `FormattedView`, which no longer restyles twice moving between its own blocks.
+      Additive; `gui.focusEvents()` stays for what follows the keyboard everywhere.
+
 ## Upstream
 
 Cannot be fixed from this repo. The one that blocks v1 is under **Blocks v1**; these do not.

@@ -282,8 +282,12 @@ What each part is doing:
   publishes the click, addressed to the node, and it reaches the view in the frame's widget tick, on the GUI thread,
   with every other message. The view only sends a `Pick`; whether that changes anything is the planner's call. A
   node can be heard for each kind in `NodeEvent` (`CLICK`, `DOUBLE_CLICK`, `CONTEXT_CLICK`, `STATE` for hover and
-  press, `POINTER`, `DRAG`, `WHEEL`, `KEY`, `CHAR`, `RESIZE`), once per kind, and never over a widget's own: hear
-  what the widget publishes instead (`Button.PRESSED`, `TreeView.SELECTED`, ...).
+  press, `POINTER`, `DRAG`, `WHEEL`, `KEY`, `CHAR`, `FOCUS`, `FOCUS_WITHIN`, `RESIZE`), once per kind, and never
+  over a widget's own: hear what the widget publishes instead (`Button.PRESSED`, `TreeView.SELECTED`, ...).
+- **Focus is a fact about a node, heard on the node.** `NodeEvent.FOCUS` tells a view its node took the keyboard or
+  gave it up, and `FOCUS_WITHIN` that the keyboard came into a region or left it (moves inside say nothing). Both can
+  be heard on a widget's node too, a `TextField`'s for one, since several may watch what is true of a node. Do not
+  filter `gui.focusEvents()` for your own id: that topic is for following the keyboard everywhere.
 - **A chord is declared.** `gui.claim(node, chord, scope, sender, message)` binds the chord to a message ahead of
   time, so the dispatcher sends it without asking anyone. The form that takes a `Runnable` is the widget library's
   (`Seams`), not an application's.
