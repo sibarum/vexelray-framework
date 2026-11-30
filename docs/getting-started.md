@@ -32,7 +32,7 @@ git clone --branch develop https://github.com/sibarum/vexelray-framework.git
 ./vexelray-framework/bootstrap.sh
 ```
 
-It checks for the tools above, clones the other thirteen repositories beside `vexelray-framework` (each on its
+It checks for the tools above, clones the other fourteen repositories beside `vexelray-framework` (each on its
 `develop` branch), builds
 `imagelib-wrapper`'s native library and `ffmpeg-wrapper`'s video encoder for your OS, and runs `mvn install` in
 each, **in dependency order**. Each
