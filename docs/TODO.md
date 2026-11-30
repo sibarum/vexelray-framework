@@ -37,10 +37,14 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
       Audited in [units.md](units.md) (2026-10-05), from the text editor's FN-20. There is no public em basis,
       so eleven sites convert by hand and three of them are wrong (`SplitPane.size`, `SplitPane`'s drag
       limits, `Tooltip`'s gap). Every one is hidden while `dpi` is pinned to 1, and surfaces when E4 lands.
-      **Why this blocks v1:** `SplitPane.sizeDp`/`onResize(Consumer<Float>)`, `Table.columnWidth` and the
-      `NodeLayout` record's components are public. **U6 is ruled and built (2026-10-15):** em is the node's own
-      text size and rem the root, each caller of the old em having moved to rem first, so nothing moved. The rest
-      of the recommendation (U1–U5, U7–U9) is **not yet ruled**.
+      **Why this blocks v1:** `SplitPane.sizeDp`, `SplitPane.Resized`'s `float dp`, `Table.columnWidth` and the
+      `NodeLayout` record's components are public (U2 and U4 change them). **All nine are ruled** (U6 on 2026-10-15,
+      the rest on 2026-11-29, each with its reason in units.md); **only U6 is built.** Left: build U1 first, since
+      everything else uses it, then the rest in units.md's order, nearly all in `vexelray-gui`, U8's arithmetic in
+      `vexelray-os-windows`. **U8 was brought forward from E4:** generated executables have declared `PerMonitorV2`
+      awareness since 2026-10-14 (`c2b39b5`) and nothing in `vexelray` reads a monitor's scale, so, as read from the
+      source and **not yet seen in a running app**, `WindowMemory` saves physical px today and the UI draws at 100%
+      on a scaled display.
 
 - [ ] **The container gives a component a thread and a mailbox, and the colour rule is held; what is left is
       supervision's.**
