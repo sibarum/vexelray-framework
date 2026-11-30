@@ -43,13 +43,13 @@ Unsaved work is never remembered silently. Closing asks about it first.
 ## With the rest of the suite
 
 Every tab and every row in the navigator has **Open in Vexplore**, which shows the file in
-[Vexplore](vexplore.md) with the file selected. Installing adds `text-editor` to your PATH, so
-`text-editor <folder or files>` opens a new window from any terminal, [MainFrame](mainframe.md) included. It
+[Vexplore](vexplore.md) with the file selected. Installing adds `vexelray-ide` to your PATH, so
+`vexelray-ide <folder or files>` opens a new window from any terminal, [MainFrame](mainframe.md) included. It
 also registers for text and source file types: it is always listed under **Open with**, and becomes the default
 only for types no other program has claimed.
 
 ## Status
 
-It is part of the 0.1.0 prerelease.
+It is part of the 0.2.0 release.
 
 [Install the suite](../install/) · [Source](https://github.com/sibarum/text-editor-vexel-demo)

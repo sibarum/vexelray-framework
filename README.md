@@ -57,9 +57,11 @@ decided, and a `@Job` for anything slow. The generated project has one of each t
 **New here? The [developer guide](https://sibarum.github.io/vexelray-framework/developers/) is the place to start.**
 It takes you from an empty folder to a published application, and every other page links from it.
 
-On Windows (from Git Bash) or Linux, with JDK 25, Maven and a Rust toolchain, this clones the stack's other
-repositories beside this one (on their `v0.2` branch, or `develop` where they have none) and installs all of them to
-your local Maven repository, in dependency order:
+On Windows (from Git Bash) or Linux, with JDK 25, Maven, Git and a Rust toolchain, and for the video recorder's FFmpeg
+either MSYS2 at `C:\msys64` (Windows) or make, cmake, ninja, nasm, pkg-config and a C compiler (Linux), this clones
+the stack's other repositories beside this one (on their `develop` branch) and installs all of them to your local
+Maven repository, in dependency order. It checks for each tool first; [getting started](docs/getting-started.md)
+step 1 says how to install them:
 
 ```bash
 ./bootstrap.sh
@@ -137,8 +139,9 @@ The fluid and rigid-body simulation demos are built on it too. The applications 
 
 ## Status
 
-**0.2 is in development on the `v0.2` branches, and is not released.** The applications the one-line installer
-installs are still 0.1.2, built on 0.1. 0.2 is an experimental prerelease, not v1: nothing in it is stable, and the
+**0.2.0 was released on 2026-11-15, and 0.2.1 is in development on the `develop` branches.** The applications the
+one-line installer installs are 0.2.0, apart from Calculator and Maistro (0.1.3) and the simulations (0.1.2), which
+are still built on 0.1. 0.2 is experimental, not v1: nothing in it is stable, and the
 next version may change any of it without notice. Every module below is built and tested, and the applications run on it daily. What v1 still needs is for
 the remaining abstractions to be final, so that an application written against it will not need restructuring later; [docs/v1.md](docs/v1.md) is that bar and [docs/status.html](docs/status.html)
 is where each surface stands.

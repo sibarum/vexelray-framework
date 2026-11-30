@@ -406,7 +406,7 @@ the `tree` output, `clipped to` and `offscreen` show a bar that is there but can
 
 - **The template's `examples/later/`** (in a generated project): a `-core` component, its own messages and a
   `@View` over a panel of widgets, each in its own folder, with a headless test and an `ottermate` check.
-- **VexelRay Inspector, `View.java`** (`vexelray-inspector-gui`, branch `v0.2`): a view of its own over plain nodes.
+- **VexelRay Inspector, `View.java`** (`vexelray-inspector-gui`, branch `develop`): a view of its own over plain nodes.
   It hears its lane's clicks and both nodes' sizes with `gui.hear`, and draws its diagram on a resize.
 - **`vexelray-gui`'s `Gui.hear` and `NodeEvent`**: what each kind of event carries, and how a click bubbles.
 - **`vexelray-gui`'s `Node.java` and `Keyed.java`**: the javadoc on `floatAt`, `scroll`, `hitInert`, `opacity`,

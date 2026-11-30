@@ -13,7 +13,7 @@ into your own. Allow about half an hour, most of it the first build of the stack
 | **Maven** and **Git** | On `PATH`. On Windows, Git for Windows also brings the Bash the commands below are written for |
 | **A Rust toolchain** | From [rustup.rs](https://rustup.rs). One repository's image decoders are Rust, built from source |
 | **Visual Studio Build Tools** | Windows only. Rust's default Windows toolchain links with them; native-image needs `link.exe` and the icon step `rc.exe` |
-| **MSYS2** (Windows) or **make, cmake, ninja, nasm, pkg-config** (Linux) | The title bar's camera records video, through an FFmpeg holding only the AV1 encoders, which is built from source. On Windows, install [MSYS2](https://www.msys2.org) at `C:\msys64`, then in it: `pacman -S make diffutils mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,nasm,ffnvcodec-headers,amf-headers,libvpl}` |
+| **MSYS2** (Windows) or **make, cmake, ninja, nasm, pkg-config, a C compiler** (Linux) | The title bar's camera records video, through an FFmpeg holding only the AV1 encoders, which is built from source. On Windows, install [MSYS2](https://www.msys2.org) at `C:\msys64`, then in it: `pacman -S make diffutils mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,nasm,ffnvcodec-headers,amf-headers,libvpl}` |
 
 ## 2. Install the stack
 
@@ -25,15 +25,15 @@ mkdir vexelray && cd vexelray
 ```
 
 ```bash
-git clone --branch v0.2 https://github.com/sibarum/vexelray-framework.git
+git clone --branch develop https://github.com/sibarum/vexelray-framework.git
 ```
 
 ```bash
 ./vexelray-framework/bootstrap.sh
 ```
 
-It checks for the tools above, clones the other twelve repositories beside `vexelray-framework` (each on its `v0.2`
-branch if it has one, and on `develop` if not: 0.2 needs both), builds
+It checks for the tools above, clones the other thirteen repositories beside `vexelray-framework` (each on its
+`develop` branch), builds
 `imagelib-wrapper`'s native library and `ffmpeg-wrapper`'s video encoder for your OS, and runs `mvn install` in
 each, **in dependency order**. Each
 build's output goes to `vexelray-framework/target/bootstrap/`, and the first failure stops it and names its log.

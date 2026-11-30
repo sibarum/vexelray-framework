@@ -28,12 +28,12 @@ before, in a different window.
 ## With the rest of the suite
 
 Installing adds `mainframe` to your PATH. The other applications are on your PATH too, so
-`text-editor <folder>` in a MainFrame tab opens that folder in [VexelRay IDE](text-editor.md), and `vexplore <folder>` in
+`vexelray-ide <folder>` in a MainFrame tab opens that folder in [VexelRay IDE](text-editor.md), and `vexplore <folder>` in
 [Vexplore](vexplore.md), each in a new window.
 
 ## Status
 
-Windows PowerShell on Windows is the first target. The design is not tied to Windows. It is part of the 0.1.0
-prerelease.
+Windows PowerShell on Windows is the first target. The design is not tied to Windows. It is part of the 0.2.0
+release.
 
 [Install the suite](../install/) · [Source](https://github.com/sibarum/mainframe)
