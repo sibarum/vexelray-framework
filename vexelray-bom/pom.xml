@@ -61,6 +61,7 @@
         <intrabuf.version>0.1.4-SNAPSHOT</intrabuf.version>
         <imagelib-wrapper.version>0.1.4-SNAPSHOT</imagelib-wrapper.version>
         <ffmpeg-wrapper.version>0.1.4-SNAPSHOT</ffmpeg-wrapper.version>
+        <vexelray-runtime.version>0.1.0-SNAPSHOT</vexelray-runtime.version>
     </properties>
 
     <dependencyManagement>
@@ -74,6 +75,21 @@
             <!-- On an annotationProcessorPaths entry with no version, maven-compiler-plugin 3.12 and later takes it from here. -->
             <dependency><groupId>dev.vexelray.framework</groupId><artifactId>vexelray-framework-processor</artifactId><version>${project.version}</version></dependency>
             <dependency><groupId>dev.vexelray.framework</groupId><artifactId>vexelray-framework-template</artifactId><version>${project.version}</version></dependency>
+
+            <!-- ======== vexelray-runtime: daemons, profiles, runtimes spawning runtimes. No GUI: an application
+                 that is not windowed (a server, the knowledge engine) builds on it alone. The test-only architecture
+                 guard and the acceptance samples are left out, as everywhere here ======== -->
+            <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-api</artifactId><version>${vexelray-runtime.version}</version></dependency>
+            <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-core</artifactId><version>${vexelray-runtime.version}</version></dependency>
+            <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-spi</artifactId><version>${vexelray-runtime.version}</version></dependency>
+            <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-model</artifactId><version>${vexelray-runtime.version}</version></dependency>
+            <!-- On an annotationProcessorPaths entry with no version, as the framework's processor above. -->
+            <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-processor</artifactId><version>${vexelray-runtime.version}</version></dependency>
+            <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-host</artifactId><version>${vexelray-runtime.version}</version></dependency>
+            <!-- Spawned runtimes and their links over elektro-Q; the two-runtime test harness, Runtimes, is in it too. -->
+            <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-link</artifactId><version>${vexelray-runtime.version}</version></dependency>
+            <!-- The compile harness and golden wirings, for a test: test scope wherever it is named. -->
+            <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-testing</artifactId><version>${vexelray-runtime.version}</version></dependency>
 
             <!-- ======== vexelray-gui ======== -->
             <dependency><groupId>dev.vexelray.gui</groupId><artifactId>vexelray-gui-core</artifactId><version>${vexelray-gui.version}</version></dependency>
