@@ -91,7 +91,15 @@ class ReplayTest {
     void theSameInputsRunAgainSendTheSameInEitherMode() throws Exception {
         for (String mode : new String[]{"--logic=thread", "--logic=main"}) {
             String answer = askedThenReplayed(false, "--replayable=true", mode);
-            assertEquals("ok replay ticks=3 sends=6 differ=0", answer, mode);
+            if (mode.equals("--logic=main")) {
+                assertEquals("ok replay ticks=3 sends=6 differ=0", answer, mode);
+            } else {
+                // The logic thread's tick can reach its deadline on a loaded machine and carry a question's answer
+                // into another tick (2026-11-26, the Linux VM's full build: ticks=4): the same sends, replayed the same
+                java.util.regex.Matcher m = java.util.regex.Pattern
+                        .compile("ok replay ticks=(\\d+) sends=6 differ=0").matcher(answer);
+                assertTrue(m.matches() && Integer.parseInt(m.group(1)) >= 3, mode + ": " + answer);
+            }
         }
     }
 
