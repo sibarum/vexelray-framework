@@ -115,13 +115,14 @@ a file to the desktop's own program with `Open`, answered by `Opened`.
 Two modules under this folder, split where the dependency edge falls, and four kinds of part that never hold each
 other: **components** (logic, reached only by messages: the editor runs on the framework's logic lane), **views**
 (presentation, run on the GUI thread in each frame, `@View`), **jobs** (slow work on the offload lane, a request in
-and a reply out), and **recipes** (a part built once and handed to whoever takes it). The parts talk by messages, and every message is in one file. Read these in this order.
+and a reply out), and **recipes** (a part built once and handed to whoever takes it). The parts talk by messages, each feature's in a file of its own
+([Messages](#messages)). Read these in this order.
 
 **`${artifactId}-core`, the controller.** It builds against no widget, so its tests need no window.
 
 | File | What belongs in it |
 | --- | --- |
-| `Messages.java` | **every message the parts send each other**, grouped by who sends it to whom, each record beside its topic. A record crosses as itself, so it holds only immutable values; a list it holds is copied in its constructor. |
+| `EditorMessages.java`, `FileMessages.java`, `SessionMessages.java`, `NavigatorMessages.java`, `MarkdownMessages.java` | **the messages, one file per feature**: what the view and the editor say about the tabs, the disk's jobs, the session kept between runs, the navigator, and Markdown's colours. Each record sits beside its topic. |
 | `Editor.java` | **the controller**: every decision (what a typed path names, whether a file is already open, when closing needs a question, what the status line says, what comes back next time) as a declared step on one immutable state, held by a ledger. Each message it hears runs one step; closing is a chain of them that waits on the person and the disk without anything waiting on a thread. It needs no lock, because only its steps change its state and they run one at a time. |
 | `Doc.java` | the shape of the session (which files, which in front, which unsaved, which folder) as one immutable value, part of the editor's state. |
 | `ReadFile.java`, `WriteFile.java`, `FindPath.java`, `CreateFile.java`, `ReadSession.java`, `WriteSession.java`, `ListFolder.java`, `MarkText.java` | the jobs: every touch of the disk, on the offload lane. What can go wrong is part of the reply. |
@@ -144,6 +145,28 @@ and a reply out), and **recipes** (a part built once and handed to whoever takes
 clipboard, window memory, the clock, the frame loop with its wakes and its pacing, the dialogs, the command line and
 the shutdown order — is `vexelray-framework`'s. `Look.java`, `Type.java` and `Landmarks.java` are the three
 vocabularies: colour, size, and the names an automation script is allowed to depend on.
+
+### Messages
+
+Every message is a record, and the topic it travels on is declared beside it and named by its type
+(`Topic.edge(Open.class)`). A part refers to a message by the type alone: a `@Subscribe` method's parameter, a
+`Sender<Open>`, a job's `run`, a class literal in `@Hears`. There is no topic name to misspell, and a record with no
+topic is a compile error wherever it is heard or sent.
+
+**One file per feature, never one file for all of them.** The records a feature's parts say to each other live in
+that feature's own `…Messages` file: `FileMessages` holds the disk's jobs and nothing else, and the worked examples
+keep theirs in their own package (`LaterMessages`). A new feature gets a new file rather than a section of an existing
+one, so adding it touches nothing shared, and taking it out is deleting its files. A message goes with the feature
+whose meaning it carries, whoever sends it: a job's request and reply with the job, what the person did to a tab with
+the editor's tabs.
+
+**A record crosses as itself.** The processor refuses a payload that is not deeply immutable (T2.4). A list may cross
+when what it holds may, and the list itself must not change after it is sent, which no type can show: so a record
+that holds one copies it in its constructor, and no sender can get that wrong.
+
+**To follow the flow**, read what the program declared rather than searching for it: `ottermate bus graph` lists every
+part, what it hears and what it publishes, and the Inspector draws the same graph from a running application, lighting
+each arrow as a message crosses it.
 
 ### Phases
 

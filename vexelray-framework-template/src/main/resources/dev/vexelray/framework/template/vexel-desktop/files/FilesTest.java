@@ -1,14 +1,14 @@
 package ${packageName}.core;
 
-import ${packageName}.core.Messages.Create;
-import ${packageName}.core.Messages.Created;
-import ${packageName}.core.Messages.FileRead;
-import ${packageName}.core.Messages.Find;
-import ${packageName}.core.Messages.Kind;
-import ${packageName}.core.Messages.Read;
-import ${packageName}.core.Messages.Why;
-import ${packageName}.core.Messages.Write;
-import ${packageName}.core.Messages.Written;
+import ${packageName}.core.FileMessages.Create;
+import ${packageName}.core.FileMessages.Created;
+import ${packageName}.core.FileMessages.FileRead;
+import ${packageName}.core.FileMessages.Find;
+import ${packageName}.core.FileMessages.Kind;
+import ${packageName}.core.FileMessages.Read;
+import ${packageName}.core.FileMessages.Why;
+import ${packageName}.core.FileMessages.Write;
+import ${packageName}.core.FileMessages.Written;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

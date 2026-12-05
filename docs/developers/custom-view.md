@@ -23,7 +23,7 @@ model.
 
 | Part | Module | Does |
 | --- | --- | --- |
-| Messages | `-core`, `Messages.java` | A record per thing said, each beside its topic |
+| Messages | `-core`, `PlannerMessages.java` | A record per thing said, each beside its topic, in the feature's own file |
 | The component | `-core` | Holds what is true (a `Ledger`), and sends what the view should show |
 | `Ui` | `-gui` | Builds the window in the `TREE` phase and places an empty node for your view |
 | Your view's nodes | `-gui`, a plain class | Keeps one node per item and changes it in place |
@@ -58,30 +58,40 @@ the `ottermate` script below drove it.
 
 ### In `-core`
 
-The messages, in `Messages.java`. Each record crosses as itself, so a list in one is copied. (The template's
-`Messages` already has an `Item`, so a timeline's thing is a `Slot`.)
+The messages, in a file of their own beside the planner, rather than added to one of the template's: every feature
+keeps its messages to itself, so adding the timeline touches no shared file, and taking it out is deleting its files.
+Each record crosses as itself, so a list in one is copied.
 
 ```java
-// ------------------------------------------------------------------ the timeline
+import sibarum.atchung.Topic;
 
-/** What the timeline shows: every slot, and the one picked ("" for none). The planner tells the view. */
-public static final Topic<Agenda> AGENDA_TOPIC = Topic.edge(Agenda.class);
+import java.util.List;
 
-public record Agenda(List<Slot> items, String picked) {
+/** What the planner and the timeline's view say to each other. */
+public final class PlannerMessages {
 
-    public Agenda {
-        items = List.copyOf(items);
+    private PlannerMessages() {
     }
-}
 
-/** One bar: where it starts and ends, as fractions of the lane from 0 to 1. */
-public record Slot(String id, String label, float from, float to) {
-}
+    /** What the timeline shows: every slot, and the one picked ("" for none). The planner tells the view. */
+    public static final Topic<Agenda> AGENDA_TOPIC = Topic.edge(Agenda.class);
 
-/** A bar was clicked, or Enter pressed on it. The view tells the planner. */
-public static final Topic<Pick> PICK_TOPIC = Topic.edge(Pick.class);
+    public record Agenda(List<Slot> items, String picked) {
 
-public record Pick(String id) {
+        public Agenda {
+            items = List.copyOf(items);
+        }
+    }
+
+    /** One bar: where it starts and ends, as fractions of the lane from 0 to 1. */
+    public record Slot(String id, String label, float from, float to) {
+    }
+
+    /** A bar was clicked, or Enter pressed on it. The view tells the planner. */
+    public static final Topic<Pick> PICK_TOPIC = Topic.edge(Pick.class);
+
+    public record Pick(String id) {
+    }
 }
 ```
 
@@ -115,14 +125,14 @@ public final class Planner {
         Ledger.Builder<Agenda> b = Ledger.of(new Agenda(DAY, ""));
         Step<Agenda, WindowOpened> begin = b.step("begin", Planner::begin);
         Step<Agenda, Pick> pick = b.step("pick", Planner::pick);
-        b.on(WindowOpened.TOPIC, begin).on(Messages.PICK_TOPIC, pick);
+        b.on(WindowOpened.TOPIC, begin).on(PlannerMessages.PICK_TOPIC, pick);
         ledger = b.build(inbox, "planner", 64);
     }
 
     /** The window is up: show the day. */
     private static Agenda begin(Agenda s, WindowOpened opened, Out out) {
         if (opened.main()) {
-            out.send(Messages.AGENDA_TOPIC, s);
+            out.send(PlannerMessages.AGENDA_TOPIC, s);
         }
         return s;
     }
@@ -130,7 +140,7 @@ public final class Planner {
     /** A slot was picked: it is the picked one now, and the view is told. */
     private static Agenda pick(Agenda s, Pick p, Out out) {
         Agenda now = new Agenda(s.items(), p.id());
-        out.send(Messages.AGENDA_TOPIC, now);
+        out.send(PlannerMessages.AGENDA_TOPIC, now);
         return now;
     }
 }
@@ -345,21 +355,21 @@ owes:
 void aBarIsMovedNotRebuilt() {
     Timeline line = wiring.timelineView().timeline();
     Slot standup = new Slot("standup", "Stand-up", 0.1f, 0.2f);
-    shell.bus().publish(Messages.AGENDA_TOPIC, new Agenda(List.of(standup), ""));
+    shell.bus().publish(PlannerMessages.AGENDA_TOPIC, new Agenda(List.of(standup), ""));
     frames.until("the bar", () -> line.bar("standup") != null);
     Node first = line.bar("standup");
     Slot moved = new Slot("standup", "Stand-up", 0.3f, 0.4f);
     Slot review = new Slot("review", "Review", 0.5f, 0.7f);
-    shell.bus().publish(Messages.AGENDA_TOPIC, new Agenda(List.of(moved, review), "standup"));
+    shell.bus().publish(PlannerMessages.AGENDA_TOPIC, new Agenda(List.of(moved, review), "standup"));
     frames.until("the second bar", () -> line.bar("review") != null);
     assertSame(first, line.bar("standup"));
-    shell.bus().publish(Messages.AGENDA_TOPIC, new Agenda(List.of(), ""));
+    shell.bus().publish(PlannerMessages.AGENDA_TOPIC, new Agenda(List.of(), ""));
     frames.until("the bar to go", () -> line.bar("standup") == null);
 }
 ```
 
 To check what a part sent rather than what a view shows, hear its topic before sending what answers
-(`Heard<Agenda> agendas = frames.hear(Messages.AGENDA_TOPIC)`) and wait for the message itself,
+(`Heard<Agenda> agendas = frames.hear(PlannerMessages.AGENDA_TOPIC)`) and wait for the message itself,
 `frames.untilHeard(agendas, expected)`, which says what came instead when it fails. A `Heard` fills only as frames
 run, on the test's thread, so a test never needs a thread, a sleep or a concurrent list (threading rule T7.3).
 

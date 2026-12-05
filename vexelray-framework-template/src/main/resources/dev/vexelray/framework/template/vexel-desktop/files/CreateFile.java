@@ -1,7 +1,7 @@
 package ${packageName}.core;
 
-import ${packageName}.core.Messages.Create;
-import ${packageName}.core.Messages.Created;
+import ${packageName}.core.FileMessages.Create;
+import ${packageName}.core.FileMessages.Created;
 import dev.vexelray.framework.api.Job;
 import sibarum.probe.Log;
 

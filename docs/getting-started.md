@@ -156,7 +156,7 @@ about the window. They talk by messages and nothing else. Read these in this ord
 | --- | --- |
 | `CLAUDE.md`, `README.md` | The project's rules and its tour. Short, and written for this project: read both |
 | `EXAMPLES.md` | **How to do what an application reaches for**, each question answered by files in this project, with its test and its `ottermate` check |
-| `my-app-core/.../core/Messages.java` | **Every message the parts send each other**, each record beside its topic. Start here |
+| `my-app-core/.../core/EditorMessages.java` and the other `…Messages` | **The messages, one file per feature**: the tabs, the disk's jobs, the session, the navigator, Markdown's colours. Each record sits beside its topic |
 | `my-app-core/.../core/Editor.java` | **The controller**: a `@Component` on the framework's logic lane that makes every decision as a declared step on one immutable state, and owns the session (`Doc.java`). Closing is a chain of steps that waits on the person and the disk |
 | `my-app-core/.../core/ReadFile.java` and the other jobs | Every touch of the disk, as a `@Job` on the offload lane: a request in, a reply out |
 | `my-app-core/.../core/Core.java` | The list of `-core`'s components and jobs, which is how the wiring hears of them |
@@ -178,7 +178,8 @@ and it shows exactly which part is built when, and on which lane.
 
 ### Adding a part
 
-Most new behaviour is a message: a record in `Messages`, a step (or a `@Subscribe` method) where it arrives, and a
+Most new behaviour is a message: a record in its feature's own `…Messages` file (a new feature gets a new file,
+never a section of another's), a step (or a `@Subscribe` method) where it arrives, and a
 `@Publishes` where it is sent. Something with state of its own and an order to keep is a `@Component`, which runs on
 the framework's logic lane; build it like `Editor`, with its state as one immutable record and each message it hears
 (`@Hears`) as a step. Name a `lane` only for heavy work that should have a thread of its own. Something that waits (on
@@ -281,8 +282,8 @@ decision is how much of it to keep, and it depends on what you are making.
   what your files need, and change the editor's steps one at a time.
 - **Anything else** (a timer, a dashboard, a board game, a terminal): take the editor out first, as a step of its own,
   before you add anything. Delete `Editor`, `Doc`, every job, `Markdown`, `TextFile` and their tests in `-core`, and
-  `Buffer`, `Workspace` and `Navigator` in `-gui`, and `Messages` and `Intent` until your first message and chord
-  bring them back. Empty `Ui` and `View` down to a page with nothing on it, `Landmarks` down to that page, `Core`'s
+  `Buffer`, `Workspace` and `Navigator` in `-gui`, every `…Messages` file, and `Intent` until your first chord
+  brings it back. Empty `Ui` and `View` down to a page with nothing on it, `Landmarks` down to that page, `Core`'s
   list to nothing, and `ViewTest` to the empty window. What is left is the title bar over an empty page,
   which still zooms, still closes and still remembers where its window was: the close gate went with the editor,
   because with nothing unsaved, closing just closes. `mvn test` passes and `ottermate` shows the empty window; commit
@@ -374,7 +375,7 @@ await heard Written todo.txt
 ```
 
 Only a channel your bus graph declares can be named, by its payload's name or any whole tail of it (`Written`,
-`Messages.Written`), so a misspelling is refused at once with the close names. `heard Written` lists what came and
+`FileMessages.Written`), so a misspelling is refused at once with the close names. `heard Written` lists what came and
 has not been read; `unhear` stops. The automation starter wires this from the generated wiring's graph and topic
 constants, so there is nothing to add to an application.
 

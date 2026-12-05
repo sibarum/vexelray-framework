@@ -119,7 +119,7 @@ class GeneratedProjectTest {
         String core = ARTIFACT + "-core/src/main/java/dev/vexelray/acceptance/vexelacceptance/core/";
         for (String path : List.of("pom.xml", ARTIFACT + "-core/pom.xml", ARTIFACT + "-gui/pom.xml",
                 gui + "VexelAcceptance.java", gui + "Recipes.java", gui + "View.java", gui + "Ui.java",
-                core + "Editor.java", core + "Messages.java", core + "Core.java")) {
+                core + "Editor.java", core + "EditorMessages.java", core + "FileMessages.java", core + "Core.java")) {
             assertNotNull(blueprint.entry(path), "expected " + path + " in " + blueprint.paths());
         }
     }
@@ -246,9 +246,9 @@ class GeneratedProjectTest {
             // bus graph declares; a name it does not is refused at once, naming the close one.
             String typo = driver.send("hear Writen");
             assertTrue(typo.startsWith("err no topic 'Writen' in this program's bus graph; did you mean ")
-                    && typo.contains(".core.Messages.Written"), typo);
+                    && typo.contains(".core.FileMessages.Written"), typo);
             assertTrue(driver.ok("hear Written").startsWith("ok hearing dev.vexelray.acceptance.vexelacceptance.core"
-                    + ".Messages.Written capacity="), "hear names the topic in full");
+                    + ".FileMessages.Written capacity="), "hear names the topic in full");
             driver.ok("rightclick " + refOf(driver, "tab", "todo.txt"));
             driver.ok("click " + refOf(driver, "menuitem", "Save"));
             String answered = driver.ok("await heard Written todo.txt");
@@ -260,7 +260,7 @@ class GeneratedProjectTest {
             driver.ok("await status.message Saved todo.txt");
             driver.ok("await status.file todo.txt");
             assertTrue(driver.ok("unhear Written").startsWith(
-                    "ok unheard dev.vexelray.acceptance.vexelacceptance.core.Messages.Written, "));
+                    "ok unheard dev.vexelray.acceptance.vexelacceptance.core.FileMessages.Written, "));
             String saved = Files.readString(work.resolve("todo.txt"));
             assertTrue(saved.contains("added"), "the save did not reach the disk: " + saved);
 

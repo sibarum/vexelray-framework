@@ -1,33 +1,33 @@
 package ${packageName}.core;
 
-import ${packageName}.core.Messages.AddTab;
-import ${packageName}.core.Messages.Caption;
-import ${packageName}.core.Messages.Close;
-import ${packageName}.core.Messages.CloseTabs;
-import ${packageName}.core.Messages.Create;
-import ${packageName}.core.Messages.Created;
-import ${packageName}.core.Messages.Edited;
-import ${packageName}.core.Messages.FileRead;
-import ${packageName}.core.Messages.Find;
-import ${packageName}.core.Messages.Flush;
-import ${packageName}.core.Messages.Found;
-import ${packageName}.core.Messages.FrontTab;
-import ${packageName}.core.Messages.Fronted;
-import ${packageName}.core.Messages.Go;
-import ${packageName}.core.Messages.Kind;
-import ${packageName}.core.Messages.Open;
-import ${packageName}.core.Messages.Read;
-import ${packageName}.core.Messages.Recall;
-import ${packageName}.core.Messages.Recalled;
-import ${packageName}.core.Messages.Remember;
-import ${packageName}.core.Messages.Retitle;
-import ${packageName}.core.Messages.Save;
-import ${packageName}.core.Messages.SaveFailed;
-import ${packageName}.core.Messages.ShowFolder;
-import ${packageName}.core.Messages.Status;
-import ${packageName}.core.Messages.Why;
-import ${packageName}.core.Messages.Write;
-import ${packageName}.core.Messages.Written;
+import ${packageName}.core.EditorMessages.AddTab;
+import ${packageName}.core.EditorMessages.Caption;
+import ${packageName}.core.EditorMessages.Close;
+import ${packageName}.core.EditorMessages.CloseTabs;
+import ${packageName}.core.EditorMessages.Edited;
+import ${packageName}.core.EditorMessages.Flush;
+import ${packageName}.core.EditorMessages.FrontTab;
+import ${packageName}.core.EditorMessages.Fronted;
+import ${packageName}.core.EditorMessages.Open;
+import ${packageName}.core.EditorMessages.Retitle;
+import ${packageName}.core.EditorMessages.Save;
+import ${packageName}.core.EditorMessages.SaveFailed;
+import ${packageName}.core.EditorMessages.Status;
+import ${packageName}.core.FileMessages.Create;
+import ${packageName}.core.FileMessages.Created;
+import ${packageName}.core.FileMessages.FileRead;
+import ${packageName}.core.FileMessages.Find;
+import ${packageName}.core.FileMessages.Found;
+import ${packageName}.core.FileMessages.Kind;
+import ${packageName}.core.FileMessages.Read;
+import ${packageName}.core.FileMessages.Why;
+import ${packageName}.core.FileMessages.Write;
+import ${packageName}.core.FileMessages.Written;
+import ${packageName}.core.NavigatorMessages.Go;
+import ${packageName}.core.NavigatorMessages.ShowFolder;
+import ${packageName}.core.SessionMessages.Recall;
+import ${packageName}.core.SessionMessages.Recalled;
+import ${packageName}.core.SessionMessages.Remember;
 import dev.vexelray.framework.api.Component;
 import dev.vexelray.framework.api.Hears;
 import dev.vexelray.framework.api.Publishes;
@@ -316,20 +316,20 @@ public final class Editor {
         Step<State, TimedOut> late = b.step("late", Editor::late);
 
         b.on(WindowOpened.TOPIC, begin)
-                .on(Messages.RECALLED_TOPIC, recalled)
-                .on(Messages.GO_TOPIC, go)
-                .on(Messages.OPEN_TOPIC, open)
-                .on(Messages.FILE_READ_TOPIC, fileRead)
-                .on(Messages.FOUND_TOPIC, found)
-                .on(Messages.CREATED_TOPIC, created)
-                .on(Messages.FRONTED_TOPIC, fronted)
-                .on(Messages.EDITED_TOPIC, edited)
-                .on(Messages.SAVE_TOPIC, save)
-                .on(Messages.WRITTEN_TOPIC, written)
+                .on(SessionMessages.RECALLED_TOPIC, recalled)
+                .on(NavigatorMessages.GO_TOPIC, go)
+                .on(EditorMessages.OPEN_TOPIC, open)
+                .on(FileMessages.FILE_READ_TOPIC, fileRead)
+                .on(FileMessages.FOUND_TOPIC, found)
+                .on(FileMessages.CREATED_TOPIC, created)
+                .on(EditorMessages.FRONTED_TOPIC, fronted)
+                .on(EditorMessages.EDITED_TOPIC, edited)
+                .on(EditorMessages.SAVE_TOPIC, save)
+                .on(FileMessages.WRITTEN_TOPIC, written)
                 .on(Answer.TOPIC, answered);
         ledger = b.build(inbox, "editor", CAPACITY);
 
-        closing(Chain.start("close tabs", ledger, closeAsked).on(Messages.CLOSE_TOPIC), ask, saveThem, discard, finish,
+        closing(Chain.start("close tabs", ledger, closeAsked).on(EditorMessages.CLOSE_TOPIC), ask, saveThem, discard, finish,
                 stop, late);
         closing(Chain.start("quit", ledger, quitAsked).on(CloseRequested.TOPIC), ask, saveThem, discard, finish, stop,
                 late);
@@ -369,7 +369,7 @@ public final class Editor {
         if (!opened.main()) {
             return s;
         }
-        out.send(Messages.RECALL_TOPIC, new Recall());
+        out.send(SessionMessages.RECALL_TOPIC, new Recall());
         return s;
     }
 
@@ -407,7 +407,7 @@ public final class Editor {
             if (r.why() == Why.RESTORE_FILE) {
                 return read(rest, r.path(), Why.RESTORE_FILE, true, out);
             }
-            out.send(Messages.FIND_TOPIC, new Find(r.path(), r.why()));
+            out.send(FileMessages.FIND_TOPIC, new Find(r.path(), r.why()));
             return rest;
         }
         State done = s;
@@ -433,7 +433,7 @@ public final class Editor {
         if (s.last().equals(Optional.of(now))) {
             return s;
         }
-        out.send(Messages.REMEMBER_TOPIC, now);
+        out.send(SessionMessages.REMEMBER_TOPIC, now);
         return s.withLast(now);
     }
 
@@ -457,7 +457,7 @@ public final class Editor {
         }
         Path base = s.doc().folder();
         Path target = (typed.isAbsolute() || base == null ? typed : base.resolve(typed)).toAbsolutePath().normalize();
-        out.send(Messages.FIND_TOPIC, new Find(target, Why.GO));
+        out.send(FileMessages.FIND_TOPIC, new Find(target, Why.GO));
         return s;
     }
 
@@ -475,7 +475,7 @@ public final class Editor {
         if (s.doc().entry(file) != null || s.reading().contains(file)) {
             return why == Why.RESTORE_FILE ? next(s, out) : s;
         }
-        out.send(Messages.READ_TOPIC, new Read(file, why, focus));
+        out.send(FileMessages.READ_TOPIC, new Read(file, why, focus));
         return s.reading(file, true);
     }
 
@@ -514,7 +514,7 @@ public final class Editor {
             return open(s, new Open(f.path(), true), out);
         }
         if (f.kind() == Kind.NEW) {
-            out.send(Messages.CREATE_TOPIC, new Create(f.path()));
+            out.send(FileMessages.CREATE_TOPIC, new Create(f.path()));
             return s;
         }
         refuse(out, "No such folder: " + f.path().getParent());
@@ -529,7 +529,7 @@ public final class Editor {
             return s;
         }
         if (s.doc().folder() != null) {
-            out.send(Messages.SHOW_FOLDER_TOPIC, new ShowFolder(s.doc().folder()));
+            out.send(NavigatorMessages.SHOW_FOLDER_TOPIC, new ShowFolder(s.doc().folder()));
         }
         State next = addTab(s, c.path(), "", c.crlf(), true, out);
         say(out, "Created " + name);
@@ -540,21 +540,21 @@ public final class Editor {
         State next = s.withNextId();
         long id = next.ids();
         next = next.withDoc(next.doc().withTab(new Doc.Entry(id, path, false, crlf)).withActive(id));
-        out.send(Messages.ADD_TAB_TOPIC, new AddTab(id, path, text, focus));
+        out.send(EditorMessages.ADD_TAB_TOPIC, new AddTab(id, path, text, focus));
         caption(next, out);
         return remember(next, out);
     }
 
     private static State frontTab(State s, long id, boolean focus, Out out) {
         State next = s.withDoc(s.doc().withActive(id));
-        out.send(Messages.FRONT_TAB_TOPIC, new FrontTab(id, focus));
+        out.send(EditorMessages.FRONT_TAB_TOPIC, new FrontTab(id, focus));
         caption(next, out);
         return remember(next, out);
     }
 
     private static State showFolder(State s, Path folder, Out out) {
         State next = s.withDoc(s.doc().withFolder(folder));
-        out.send(Messages.SHOW_FOLDER_TOPIC, new ShowFolder(folder));
+        out.send(NavigatorMessages.SHOW_FOLDER_TOPIC, new ShowFolder(folder));
         return remember(next, out);
     }
 
@@ -575,7 +575,7 @@ public final class Editor {
             return s;
         }
         State next = s.withDoc(s.doc().withDirty(e.id(), e.dirty()));
-        out.send(Messages.RETITLE_TOPIC, new Retitle(e.id(), next.doc().entry(e.id()).title()));
+        out.send(EditorMessages.RETITLE_TOPIC, new Retitle(e.id(), next.doc().entry(e.id()).title()));
         if (next.doc().active() == e.id()) {
             caption(next, out);
         }
@@ -591,14 +591,14 @@ public final class Editor {
             // The tab went while its text was asked for: there is nothing left to write, and nothing lost by not.
             return landed(s, save.id(), out);
         }
-        out.send(Messages.WRITE_TOPIC, new Write(save.id(), entry.path(), save.text(), entry.crlf()));
+        out.send(FileMessages.WRITE_TOPIC, new Write(save.id(), entry.path(), save.text(), entry.crlf()));
         return s;
     }
 
     private static State written(State s, Written w, Out out) {
         String name = String.valueOf(w.path().getFileName());
         if (!w.problem().isEmpty()) {
-            out.send(Messages.SAVE_FAILED_TOPIC, new SaveFailed(w.id()));
+            out.send(EditorMessages.SAVE_FAILED_TOPIC, new SaveFailed(w.id()));
             refuse(out, "Could not save " + name + ": " + w.problem());
             return failed(s, w.id(), out);
         }
@@ -719,7 +719,7 @@ public final class Editor {
     /** Ask the view for every unsaved tab's text, in one message, and hold the run until every write has landed. */
     private static State saveThem(State s, Confirmed yes, Out out) {
         Closing c = s.closings().get(out.run());
-        out.send(Messages.FLUSH_TOPIC, new Flush(c.unsaved()));
+        out.send(EditorMessages.FLUSH_TOPIC, new Flush(c.unsaved()));
         return s.withClosing(out.run(), c.holding(out.hold(), Set.copyOf(c.unsaved())));
     }
 
@@ -767,7 +767,7 @@ public final class Editor {
             }
         }
         if (!closed.isEmpty()) {
-            out.send(Messages.CLOSE_TABS_TOPIC, new CloseTabs(closed));
+            out.send(EditorMessages.CLOSE_TABS_TOPIC, new CloseTabs(closed));
         }
         caption(next, out);
         return remember(next, out);
@@ -787,16 +787,16 @@ public final class Editor {
     // ------------------------------------------------------------------ the status line and the caption
 
     private static void say(Out out, String message) {
-        out.send(Messages.STATUS_TOPIC, new Status(message, false));
+        out.send(EditorMessages.STATUS_TOPIC, new Status(message, false));
     }
 
     /** Say why on the status line, and draw the eye to it. A refusal is not worth a dialog. */
     private static void refuse(Out out, String why) {
-        out.send(Messages.STATUS_TOPIC, new Status(why, true));
+        out.send(EditorMessages.STATUS_TOPIC, new Status(why, true));
     }
 
     private static void caption(State s, Out out) {
         Doc.Entry f = s.doc().front();
-        out.send(Messages.CAPTION_TOPIC, new Caption(f == null ? "" : f.title()));
+        out.send(EditorMessages.CAPTION_TOPIC, new Caption(f == null ? "" : f.title()));
     }
 }

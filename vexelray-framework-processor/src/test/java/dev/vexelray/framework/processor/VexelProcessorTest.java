@@ -3010,10 +3010,13 @@ class VexelProcessorTest {
         Path files = Path.of("..", "vexelray-framework-template", "src", "main", "resources", "dev", "vexelray",
                 "framework", "template", "vexel-desktop", "files");
         Map<String, String> sources = new java.util.LinkedHashMap<>();
-        // The two records that carry a widget library's types: this module builds against no widget library.
-        sources.put("app.core.Messages", Files.readString(files.resolve("Messages.java"))
-                .replace("${packageName}", "app").replace("dev.vexelray.gui.core.text.Span", "String")
-                .replace("Markdown.Style style", "String style"));
+        // Every feature's messages. Markdown's two records carry a widget library's types, and this module builds
+        // against no widget library.
+        for (String feature : List.of("Editor", "File", "Session", "Navigator", "Markdown")) {
+            sources.put("app.core." + feature + "Messages", Files.readString(files.resolve(feature + "Messages.java"))
+                    .replace("${packageName}", "app").replace("dev.vexelray.gui.core.text.Span", "String")
+                    .replace("Markdown.Style style", "String style"));
+        }
         sources.put("app.core.Doc", Files.readString(files.resolve("Doc.java")).replace("${packageName}", "app"));
         sources.put("app.core.Editor", editor.apply(Files.readString(files.resolve("Editor.java"))
                 .replace("${packageName}", "app")));

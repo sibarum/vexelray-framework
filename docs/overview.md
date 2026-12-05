@@ -46,7 +46,7 @@ What an application writes:
   pulls in.
 - **`@Configuration` classes of `@Provides` methods**: one per part of the application, each saying what it needs.
 - **`@Component` classes**: the parts that decide, each with its own state and mailbox, on the logic lane. A
-  generated project keeps them in its `-core` module, beside a `Messages` file with every message, and lists them in
+  generated project keeps them in its `-core` module, beside a `…Messages` file per feature, and lists them in
   a `@Configuration` its `@VexelApp` names among its starters.
 - **A `@View`**: the part that shows what the components decided and tells them what the person did.
 - **`@Job` classes**: slow work, a request in and a reply out.

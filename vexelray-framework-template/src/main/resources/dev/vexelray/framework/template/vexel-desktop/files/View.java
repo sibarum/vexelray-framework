@@ -1,26 +1,26 @@
 package ${packageName};
 
 import ${packageName}.Intent.Command;
-import ${packageName}.core.Messages;
-import ${packageName}.core.Messages.AddTab;
-import ${packageName}.core.Messages.Caption;
-import ${packageName}.core.Messages.Close;
-import ${packageName}.core.Messages.CloseTabs;
-import ${packageName}.core.Messages.Edited;
-import ${packageName}.core.Messages.Flush;
-import ${packageName}.core.Messages.FrontTab;
-import ${packageName}.core.Messages.Fronted;
-import ${packageName}.core.Messages.Go;
-import ${packageName}.core.Messages.Listed;
-import ${packageName}.core.Messages.Listing;
-import ${packageName}.core.Messages.Mark;
-import ${packageName}.core.Messages.Marked;
-import ${packageName}.core.Messages.Open;
-import ${packageName}.core.Messages.Retitle;
-import ${packageName}.core.Messages.Save;
-import ${packageName}.core.Messages.SaveFailed;
-import ${packageName}.core.Messages.ShowFolder;
-import ${packageName}.core.Messages.Status;
+import ${packageName}.core.EditorMessages;
+import ${packageName}.core.EditorMessages.AddTab;
+import ${packageName}.core.EditorMessages.Caption;
+import ${packageName}.core.EditorMessages.Close;
+import ${packageName}.core.EditorMessages.CloseTabs;
+import ${packageName}.core.EditorMessages.Edited;
+import ${packageName}.core.EditorMessages.Flush;
+import ${packageName}.core.EditorMessages.FrontTab;
+import ${packageName}.core.EditorMessages.Fronted;
+import ${packageName}.core.EditorMessages.Open;
+import ${packageName}.core.EditorMessages.Retitle;
+import ${packageName}.core.EditorMessages.Save;
+import ${packageName}.core.EditorMessages.SaveFailed;
+import ${packageName}.core.EditorMessages.Status;
+import ${packageName}.core.MarkdownMessages.Mark;
+import ${packageName}.core.MarkdownMessages.Marked;
+import ${packageName}.core.NavigatorMessages.Go;
+import ${packageName}.core.NavigatorMessages.Listed;
+import ${packageName}.core.NavigatorMessages.Listing;
+import ${packageName}.core.NavigatorMessages.ShowFolder;
 import dev.vexelray.framework.api.Subscribe;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.input.Shortcut;
@@ -58,14 +58,14 @@ import java.util.List;
  *
  * <h2>Gestures are declared, not handled</h2>
  *
- * <p>A chord, a menu item and a dialog's button each name the message they send ({@link Intent}, a
- * {@code Messages} record) through a {@link Sender}; the dispatcher sends it, and nothing of the application's runs at
- * the moment of the click (T7.5). What needs the view comes back to it as one of these handlers.
+ * <p>A chord, a menu item and a dialog's button each name the message they send ({@link Intent}, a record in the
+ * {@code -core} file of the feature it belongs to, such as {@code EditorMessages}) through a {@link Sender}; the
+ * dispatcher sends it, and nothing of the application's runs at the moment of the click (T7.5). What needs the view comes back to it as one of these handlers.
  *
  * <h2>What it sends is in its constructor</h2>
  *
  * <p>One {@link Sender} for each message it sends, and nothing else to send with: the wiring finds each one's topic by
- * its payload, beside the record in {@code Messages}, so the processor sees every message the view can send without
+ * its payload, the topic declared beside the record, so the processor sees every message the view can send without
  * reading a line of its body (ROADMAP fork 5).
  *
  * <h2>Slow work is a job</h2>
@@ -93,7 +93,7 @@ final class View {
     private final Sender<Intent> intents;
 
     /** The tab in front, as the editor was last told. */
-    private long front = Messages.NO_TAB;
+    private long front = EditorMessages.NO_TAB;
 
     View(Gui gui, Keymap keys, Ui ui, Sender<Open> open, Sender<Go> go, Sender<Fronted> fronted,
          Sender<Edited> edited, Sender<Close> close, Sender<Save> save,

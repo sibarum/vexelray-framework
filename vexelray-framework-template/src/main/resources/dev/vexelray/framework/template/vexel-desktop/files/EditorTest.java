@@ -1,32 +1,32 @@
 package ${packageName}.core;
 
-import ${packageName}.core.Messages.AddTab;
-import ${packageName}.core.Messages.Caption;
-import ${packageName}.core.Messages.Close;
-import ${packageName}.core.Messages.CloseTabs;
-import ${packageName}.core.Messages.Create;
-import ${packageName}.core.Messages.Created;
-import ${packageName}.core.Messages.Edited;
-import ${packageName}.core.Messages.FileRead;
-import ${packageName}.core.Messages.Find;
-import ${packageName}.core.Messages.Flush;
-import ${packageName}.core.Messages.Found;
-import ${packageName}.core.Messages.FrontTab;
-import ${packageName}.core.Messages.Go;
-import ${packageName}.core.Messages.Kind;
-import ${packageName}.core.Messages.Open;
-import ${packageName}.core.Messages.Read;
-import ${packageName}.core.Messages.Recall;
-import ${packageName}.core.Messages.Recalled;
-import ${packageName}.core.Messages.Remember;
-import ${packageName}.core.Messages.Retitle;
-import ${packageName}.core.Messages.Save;
-import ${packageName}.core.Messages.SaveFailed;
-import ${packageName}.core.Messages.ShowFolder;
-import ${packageName}.core.Messages.Status;
-import ${packageName}.core.Messages.Why;
-import ${packageName}.core.Messages.Write;
-import ${packageName}.core.Messages.Written;
+import ${packageName}.core.EditorMessages.AddTab;
+import ${packageName}.core.EditorMessages.Caption;
+import ${packageName}.core.EditorMessages.Close;
+import ${packageName}.core.EditorMessages.CloseTabs;
+import ${packageName}.core.EditorMessages.Edited;
+import ${packageName}.core.EditorMessages.Flush;
+import ${packageName}.core.EditorMessages.FrontTab;
+import ${packageName}.core.EditorMessages.Open;
+import ${packageName}.core.EditorMessages.Retitle;
+import ${packageName}.core.EditorMessages.Save;
+import ${packageName}.core.EditorMessages.SaveFailed;
+import ${packageName}.core.EditorMessages.Status;
+import ${packageName}.core.FileMessages.Create;
+import ${packageName}.core.FileMessages.Created;
+import ${packageName}.core.FileMessages.FileRead;
+import ${packageName}.core.FileMessages.Find;
+import ${packageName}.core.FileMessages.Found;
+import ${packageName}.core.FileMessages.Kind;
+import ${packageName}.core.FileMessages.Read;
+import ${packageName}.core.FileMessages.Why;
+import ${packageName}.core.FileMessages.Write;
+import ${packageName}.core.FileMessages.Written;
+import ${packageName}.core.NavigatorMessages.Go;
+import ${packageName}.core.NavigatorMessages.ShowFolder;
+import ${packageName}.core.SessionMessages.Recall;
+import ${packageName}.core.SessionMessages.Recalled;
+import ${packageName}.core.SessionMessages.Remember;
 import dev.vexelray.framework.core.Answer;
 import dev.vexelray.framework.core.Ask;
 import dev.vexelray.framework.core.CloseAnswer;
@@ -85,11 +85,11 @@ class EditorTest {
         tick = bus.tick(null).alarm(clock).whenOverdue(Tick.Overdue.FAIL);
         editor = new Editor(tick.inbox("editor"));
         Inbox heard = tick.inbox("heard");
-        for (Topic<?> t : List.of(Messages.SHOW_FOLDER_TOPIC, Messages.ADD_TAB_TOPIC, Messages.FRONT_TAB_TOPIC,
-                Messages.CLOSE_TABS_TOPIC, Messages.RETITLE_TOPIC, Messages.CAPTION_TOPIC, Messages.STATUS_TOPIC,
-                Ask.TOPIC, Messages.FLUSH_TOPIC, Messages.SAVE_FAILED_TOPIC, CloseAnswer.TOPIC,
-                Messages.READ_TOPIC, Messages.WRITE_TOPIC, Messages.FIND_TOPIC, Messages.CREATE_TOPIC,
-                Messages.RECALL_TOPIC, Messages.REMEMBER_TOPIC)) {
+        for (Topic<?> t : List.of(NavigatorMessages.SHOW_FOLDER_TOPIC, EditorMessages.ADD_TAB_TOPIC, EditorMessages.FRONT_TAB_TOPIC,
+                EditorMessages.CLOSE_TABS_TOPIC, EditorMessages.RETITLE_TOPIC, EditorMessages.CAPTION_TOPIC, EditorMessages.STATUS_TOPIC,
+                Ask.TOPIC, EditorMessages.FLUSH_TOPIC, EditorMessages.SAVE_FAILED_TOPIC, CloseAnswer.TOPIC,
+                FileMessages.READ_TOPIC, FileMessages.WRITE_TOPIC, FileMessages.FIND_TOPIC, FileMessages.CREATE_TOPIC,
+                SessionMessages.RECALL_TOPIC, SessionMessages.REMEMBER_TOPIC)) {
             listen(heard, t);
         }
     }
@@ -123,9 +123,9 @@ class EditorTest {
     /** Open {@code name} as the reader would answer it, and return the new tab's id. */
     private long opened(String name, String text) {
         Path file = file(name);
-        tell(Messages.OPEN_TOPIC, new Open(file, true));
+        tell(EditorMessages.OPEN_TOPIC, new Open(file, true));
         assertEquals(List.of(new Read(file, Why.OPEN, true)), took(Read.class));
-        tell(Messages.FILE_READ_TOPIC, new FileRead(file, Why.OPEN, true, text, false, "", ""));
+        tell(FileMessages.FILE_READ_TOPIC, new FileRead(file, Why.OPEN, true, text, false, "", ""));
         List<AddTab> added = took(AddTab.class);
         assertEquals(1, added.size());
         return added.getFirst().id();
@@ -134,7 +134,7 @@ class EditorTest {
     /** Open {@code name} and type into it. */
     private long unsaved(String name) {
         long id = opened(name, name);
-        tell(Messages.EDITED_TOPIC, new Edited(id, true));
+        tell(EditorMessages.EDITED_TOPIC, new Edited(id, true));
         sent.clear();
         return id;
     }
@@ -144,9 +144,9 @@ class EditorTest {
     @Test
     void openingReadsTheFileThenAddsATabInFront() {
         Path file = file("a.txt");
-        tell(Messages.OPEN_TOPIC, new Open(file, true));
+        tell(EditorMessages.OPEN_TOPIC, new Open(file, true));
         assertEquals(List.of(new Read(file, Why.OPEN, true)), took(Read.class));
-        tell(Messages.FILE_READ_TOPIC, new FileRead(file, Why.OPEN, true, "hello", false, "", ""));
+        tell(FileMessages.FILE_READ_TOPIC, new FileRead(file, Why.OPEN, true, "hello", false, "", ""));
         assertTrue(sent.contains(new AddTab(1, file, "hello", true)));
         assertTrue(sent.contains(new Caption("a.txt")));
         assertTrue(sent.contains(new Status("Opened a.txt", false)));
@@ -156,7 +156,7 @@ class EditorTest {
     void openingAnOpenFileFrontsItRatherThanReadingItAgain() {
         long a = opened("a.txt", "a");
         opened("b.txt", "b");
-        tell(Messages.OPEN_TOPIC, new Open(dir.resolve("a.txt"), true));
+        tell(EditorMessages.OPEN_TOPIC, new Open(dir.resolve("a.txt"), true));
         assertEquals(List.of(new FrontTab(a, true)), took(FrontTab.class));
         assertTrue(took(Read.class).isEmpty());
     }
@@ -164,45 +164,45 @@ class EditorTest {
     @Test
     void aSecondClickWhileTheFirstIsBeingReadReadsNothingMore() {
         Path file = file("a.txt");
-        tell(Messages.OPEN_TOPIC, new Open(file, true));
-        tell(Messages.OPEN_TOPIC, new Open(file, true));
+        tell(EditorMessages.OPEN_TOPIC, new Open(file, true));
+        tell(EditorMessages.OPEN_TOPIC, new Open(file, true));
         assertEquals(1, took(Read.class).size());
     }
 
     @Test
     void aFileThatCannotBeOpenedIsRefusedOnTheStatusLine() {
         Path blob = file("blob.bin");
-        tell(Messages.OPEN_TOPIC, new Open(blob, true));
-        tell(Messages.FILE_READ_TOPIC, new FileRead(blob, Why.OPEN, true, "", false, "", "it is binary"));
+        tell(EditorMessages.OPEN_TOPIC, new Open(blob, true));
+        tell(FileMessages.FILE_READ_TOPIC, new FileRead(blob, Why.OPEN, true, "", false, "", "it is binary"));
         assertTrue(sent.contains(new Status("Could not open blob.bin: it is binary", true)));
         assertTrue(took(AddTab.class).isEmpty());
-        tell(Messages.OPEN_TOPIC, new Open(blob, true));
+        tell(EditorMessages.OPEN_TOPIC, new Open(blob, true));
         assertEquals(1, took(Read.class).size(), "a refusal does not leave the file marked as being read");
     }
 
     @Test
     void goingUnsavedRetitlesTheTabAndTheCaption() {
         long a = opened("a.txt", "a");
-        tell(Messages.EDITED_TOPIC, new Edited(a, true));
+        tell(EditorMessages.EDITED_TOPIC, new Edited(a, true));
         assertTrue(sent.contains(new Retitle(a, "• a.txt")));
         assertTrue(sent.contains(new Caption("• a.txt")));
     }
 
     @Test
     void thePathBarCreatesANameThatIsNotThereYetInTheFolderShown() {
-        tell(Messages.RECALLED_TOPIC, new Recalled(Optional.of(dir), List.of(), Optional.empty(), List.of(), dir));
-        tell(Messages.FOUND_TOPIC, new Found(dir, Why.RESTORE_FOLDER, Kind.FOLDER));
+        tell(SessionMessages.RECALLED_TOPIC, new Recalled(Optional.of(dir), List.of(), Optional.empty(), List.of(), dir));
+        tell(FileMessages.FOUND_TOPIC, new Found(dir, Why.RESTORE_FOLDER, Kind.FOLDER));
         sent.clear();
-        tell(Messages.GO_TOPIC, new Go("new.txt"));
+        tell(NavigatorMessages.GO_TOPIC, new Go("new.txt"));
         Path wanted = file("new.txt");
         assertEquals(List.of(new Find(wanted, Why.GO)), took(Find.class));
-        tell(Messages.FOUND_TOPIC, new Found(wanted, Why.GO, Kind.NEW));
+        tell(FileMessages.FOUND_TOPIC, new Found(wanted, Why.GO, Kind.NEW));
         assertEquals(List.of(new Create(wanted)), took(Create.class));
-        tell(Messages.CREATED_TOPIC, new Created(wanted, true, ""));
+        tell(FileMessages.CREATED_TOPIC, new Created(wanted, true, ""));
         assertTrue(sent.contains(new ShowFolder(dir)), "the folder is listed again");
         List<AddTab> added = took(AddTab.class);
         assertEquals(1, added.size());
-        tell(Messages.SAVE_TOPIC, new Save(added.getFirst().id(), "x", true));
+        tell(EditorMessages.SAVE_TOPIC, new Save(added.getFirst().id(), "x", true));
         assertTrue(took(Write.class).getFirst().crlf(), "a new file has the line endings its job said");
     }
 
@@ -211,7 +211,7 @@ class EditorTest {
     @Test
     void closingASavedTabClosesItWithoutAsking() {
         long a = opened("a.txt", "a");
-        tell(Messages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
         assertEquals(List.of(new CloseTabs(List.of(a))), sent.stream().filter(CloseTabs.class::isInstance).toList());
         assertTrue(took(Ask.class).isEmpty());
         assertTrue(editor.state().closings().isEmpty(), "nothing is left waiting");
@@ -220,7 +220,7 @@ class EditorTest {
     @Test
     void closingAnUnsavedTabAsksAndNothingClosesWhileThePersonDecides() {
         long a = unsaved("a.txt");
-        tell(Messages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
         Ask ask = took(Ask.class).getFirst();
         assertEquals("Unsaved changes", ask.title());
         assertEquals("Save the changes to a.txt before closing it?", ask.message());
@@ -232,7 +232,7 @@ class EditorTest {
     @Test
     void dontSaveClosesWithoutWriting() {
         long a = unsaved("a.txt");
-        tell(Messages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
         tell(Answer.TOPIC, took(Ask.class).getFirst().answer(1));
         assertTrue(sent.contains(new CloseTabs(List.of(a))));
         assertTrue(took(Write.class).isEmpty(), "Don't save does not save");
@@ -242,14 +242,14 @@ class EditorTest {
     @Test
     void saveWritesThenClosesOnceTheWriteHasLanded() {
         long a = unsaved("a.txt");
-        tell(Messages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
         tell(Answer.TOPIC, took(Ask.class).getFirst().answer(0));
         assertEquals(List.of(new Flush(List.of(a))), took(Flush.class));
-        tell(Messages.SAVE_TOPIC, new Save(a, "typed", true));
+        tell(EditorMessages.SAVE_TOPIC, new Save(a, "typed", true));
         Write w = took(Write.class).getFirst();
         assertEquals("typed", w.text());
         assertTrue(editor.state().doc().entry(a) != null, "nothing closes before the write lands");
-        tell(Messages.WRITTEN_TOPIC, new Written(a, w.path(), ""));
+        tell(FileMessages.WRITTEN_TOPIC, new Written(a, w.path(), ""));
         assertTrue(sent.contains(new CloseTabs(List.of(a))));
         assertTrue(editor.state().closings().isEmpty());
     }
@@ -257,7 +257,7 @@ class EditorTest {
     @Test
     void cancelClosesNothingAndForgetsTheQuestion() {
         long a = unsaved("a.txt");
-        tell(Messages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
         Ask question = took(Ask.class).getFirst();
         tell(Answer.TOPIC, question.answer(2));
         assertTrue(took(CloseTabs.class).isEmpty());
@@ -271,7 +271,7 @@ class EditorTest {
         long a = opened("a.txt", "a");
         long b = unsaved("b.txt");
         long c = unsaved("c.txt");
-        tell(Messages.CLOSE_TOPIC, new Close(List.of(a, b, c)));
+        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a, b, c)));
         List<Ask> asked = took(Ask.class);
         assertEquals(1, asked.size());
         assertEquals("2 files have unsaved changes: b.txt, c.txt.", asked.getFirst().message());
@@ -282,7 +282,7 @@ class EditorTest {
     @Test
     void aSecondAnswerWhileTheSavesAreUnderWayChangesNothing() {
         long a = unsaved("a.txt");
-        tell(Messages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
         Ask question = took(Ask.class).getFirst();
         tell(Answer.TOPIC, question.answer(0));
         tell(Answer.TOPIC, question.answer(1));
@@ -309,13 +309,13 @@ class EditorTest {
         tell(Answer.TOPIC, ask.answer(0));
         assertEquals(List.of(new Flush(List.of(a, c))), took(Flush.class));
 
-        tell(Messages.SAVE_TOPIC, new Save(a, "1a", true));
-        tell(Messages.SAVE_TOPIC, new Save(c, "2c", true));
+        tell(EditorMessages.SAVE_TOPIC, new Save(a, "1a", true));
+        tell(EditorMessages.SAVE_TOPIC, new Save(c, "2c", true));
         List<Write> writes = took(Write.class);
         assertEquals(List.of("1a", "2c"), writes.stream().map(Write::text).toList());
-        tell(Messages.WRITTEN_TOPIC, new Written(a, writes.get(0).path(), ""));
+        tell(FileMessages.WRITTEN_TOPIC, new Written(a, writes.get(0).path(), ""));
         assertTrue(took(CloseAnswer.class).isEmpty(), "one of two has landed");
-        tell(Messages.WRITTEN_TOPIC, new Written(c, writes.get(1).path(), ""));
+        tell(FileMessages.WRITTEN_TOPIC, new Written(c, writes.get(1).path(), ""));
         assertEquals(List.of(new CloseAnswer(9, true)), took(CloseAnswer.class));
         assertTrue(editor.state().doc().entry(a) != null, "a quit closes the window, not the tabs");
     }
@@ -325,9 +325,9 @@ class EditorTest {
         long a = unsaved("a.txt");
         tell(CloseRequested.TOPIC, new CloseRequested(CloseRequested.MAIN, 3));
         tell(Answer.TOPIC, took(Ask.class).getFirst().answer(0));
-        tell(Messages.SAVE_TOPIC, new Save(a, "x", true));
+        tell(EditorMessages.SAVE_TOPIC, new Save(a, "x", true));
         Write w = took(Write.class).getFirst();
-        tell(Messages.WRITTEN_TOPIC, new Written(a, w.path(), "disk full"));
+        tell(FileMessages.WRITTEN_TOPIC, new Written(a, w.path(), "disk full"));
         assertTrue(sent.contains(new SaveFailed(a)));
         assertTrue(sent.contains(new Status("Could not save a.txt: disk full", true)));
         assertEquals(List.of(new CloseAnswer(3, false)), took(CloseAnswer.class));
@@ -337,7 +337,7 @@ class EditorTest {
     @Test
     void theQuestionWaitsForThePersonHoweverLongTheyTake() {
         long a = unsaved("a.txt");
-        tell(Messages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
         Ask question = took(Ask.class).getFirst();
         clock.advance(Duration.ofHours(1));
         tell(Answer.TOPIC, question.answer(1));
@@ -350,7 +350,7 @@ class EditorTest {
         long a = unsaved("a.txt");
         tell(CloseRequested.TOPIC, new CloseRequested(CloseRequested.MAIN, 5));
         tell(Answer.TOPIC, took(Ask.class).getFirst().answer(0));
-        tell(Messages.SAVE_TOPIC, new Save(a, "x", true));
+        tell(EditorMessages.SAVE_TOPIC, new Save(a, "x", true));
         Write w = took(Write.class).getFirst();
 
         clock.advance(Tick.DEFAULT_BOUND);
@@ -359,7 +359,7 @@ class EditorTest {
         assertTrue(sent.contains(new Status("Saving took too long, so nothing was closed", true)));
         assertEquals(List.of(new CloseAnswer(5, false)), took(CloseAnswer.class), "the window stays");
         assertTrue(editor.state().closings().isEmpty());
-        tell(Messages.WRITTEN_TOPIC, new Written(a, w.path(), ""));
+        tell(FileMessages.WRITTEN_TOPIC, new Written(a, w.path(), ""));
         assertTrue(took(CloseAnswer.class).isEmpty(), "the write that landed late answered nothing a second time");
     }
 
@@ -392,14 +392,14 @@ class EditorTest {
         tell(WindowOpened.TOPIC, new WindowOpened(CloseRequested.MAIN));
         assertEquals(List.of(new Recall()), took(Recall.class));
 
-        tell(Messages.RECALLED_TOPIC, new Recalled(Optional.of(dir), List.of(a, b), Optional.of(a), List.of(), dir));
+        tell(SessionMessages.RECALLED_TOPIC, new Recalled(Optional.of(dir), List.of(a, b), Optional.of(a), List.of(), dir));
         assertEquals(List.of(new Find(dir, Why.RESTORE_FOLDER)), took(Find.class));
-        tell(Messages.FOUND_TOPIC, new Found(dir, Why.RESTORE_FOLDER, Kind.FOLDER));
+        tell(FileMessages.FOUND_TOPIC, new Found(dir, Why.RESTORE_FOLDER, Kind.FOLDER));
         assertEquals(List.of(new Read(a, Why.RESTORE_FILE, true)), took(Read.class), "only the first file");
-        tell(Messages.FILE_READ_TOPIC, new FileRead(a, Why.RESTORE_FILE, true, "a", false, "", ""));
+        tell(FileMessages.FILE_READ_TOPIC, new FileRead(a, Why.RESTORE_FILE, true, "a", false, "", ""));
         assertFalse(sent.stream().anyMatch(Remember.class::isInstance), "nothing is remembered mid-restore");
         assertEquals(List.of(new Read(b, Why.RESTORE_FILE, true)), took(Read.class));
-        tell(Messages.FILE_READ_TOPIC, new FileRead(b, Why.RESTORE_FILE, true, "b", false, "", ""));
+        tell(FileMessages.FILE_READ_TOPIC, new FileRead(b, Why.RESTORE_FILE, true, "b", false, "", ""));
         assertEquals(1, sent.stream().filter(FrontTab.class::isInstance).count(),
                 "the remembered front comes back to the front");
         assertEquals(List.of(new Remember(Optional.of(dir), List.of(a, b), Optional.of(a))), took(Remember.class));
@@ -407,9 +407,9 @@ class EditorTest {
 
     @Test
     void anUnchangedSessionIsNotRememberedTwice() {
-        tell(Messages.RECALLED_TOPIC, new Recalled(Optional.empty(), List.of(), Optional.empty(), List.of(), dir));
+        tell(SessionMessages.RECALLED_TOPIC, new Recalled(Optional.empty(), List.of(), Optional.empty(), List.of(), dir));
         assertEquals(1, took(Remember.class).size());
-        tell(Messages.FOUND_TOPIC, new Found(dir, Why.GO, Kind.FOLDER));
+        tell(FileMessages.FOUND_TOPIC, new Found(dir, Why.GO, Kind.FOLDER));
         assertTrue(took(Remember.class).isEmpty(), "the same folder again is the same session");
     }
 }

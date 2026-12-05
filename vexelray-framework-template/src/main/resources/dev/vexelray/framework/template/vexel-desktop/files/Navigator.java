@@ -1,9 +1,9 @@
 package ${packageName};
 
 import ${packageName}.core.ListFolder;
-import ${packageName}.core.Messages.Item;
-import ${packageName}.core.Messages.Listed;
-import ${packageName}.core.Messages.Listing;
+import ${packageName}.core.NavigatorMessages.Item;
+import ${packageName}.core.NavigatorMessages.Listed;
+import ${packageName}.core.NavigatorMessages.Listing;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.Node;
 import dev.vexelray.gui.core.layout.LayoutEnums.AlignItems;

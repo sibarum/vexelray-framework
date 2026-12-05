@@ -1,8 +1,8 @@
 package ${packageName}.core;
 
-import ${packageName}.core.Messages.Item;
-import ${packageName}.core.Messages.Listed;
-import ${packageName}.core.Messages.Listing;
+import ${packageName}.core.NavigatorMessages.Item;
+import ${packageName}.core.NavigatorMessages.Listed;
+import ${packageName}.core.NavigatorMessages.Listing;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 

@@ -1,6 +1,6 @@
 package ${packageName}.core;
 
-import ${packageName}.core.Messages.Remember;
+import ${packageName}.core.SessionMessages.Remember;
 import dev.vexelray.framework.api.Job;
 import dev.vexelray.gui.core.app.Settings;
 

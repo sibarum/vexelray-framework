@@ -17,9 +17,9 @@ import dev.vexelray.framework.shell.VexelApplication;
  * <p>What this application builds — a text editor with tabs and a file navigator — is in two modules. This one,
  * {@code -gui}, is the view: {@link Recipes}, one method per part, and the {@link View}, which shows what the editor
  * decides. {@code -core} is the controller: the editor, which decides, and the jobs that touch the disk. They talk by
- * messages and nothing else ({@code Messages}, in {@code -core}). {@code ${className}AppWiring}, which builds all of it
- * in order, is generated from them and from the {@code @VexelApp} on {@code ${className}App} while this module
- * compiles — so the facts below are stated once, here, and the wiring reads them.
+ * messages and nothing else, each feature's in a file of its own in {@code -core} ({@code EditorMessages},
+ * {@code FileMessages}, ...). {@code ${className}AppWiring}, which builds all of it in order, is generated from them
+ * and from the {@code @VexelApp} on {@code ${className}App} while this module compiles — so the facts below are stated once, here, and the wiring reads them.
  *
  * <pre>
  * ${className}                     the editor, on the folder it was last showing (or the working directory)

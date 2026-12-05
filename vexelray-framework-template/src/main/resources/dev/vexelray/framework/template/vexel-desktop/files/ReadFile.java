@@ -1,7 +1,7 @@
 package ${packageName}.core;
 
-import ${packageName}.core.Messages.FileRead;
-import ${packageName}.core.Messages.Read;
+import ${packageName}.core.FileMessages.FileRead;
+import ${packageName}.core.FileMessages.Read;
 import dev.vexelray.framework.api.Job;
 import sibarum.probe.Log;
 

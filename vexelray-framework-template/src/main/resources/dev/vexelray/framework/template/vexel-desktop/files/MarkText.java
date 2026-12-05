@@ -1,7 +1,7 @@
 package ${packageName}.core;
 
-import ${packageName}.core.Messages.Mark;
-import ${packageName}.core.Messages.Marked;
+import ${packageName}.core.MarkdownMessages.Mark;
+import ${packageName}.core.MarkdownMessages.Marked;
 import dev.vexelray.framework.api.Job;
 
 /**

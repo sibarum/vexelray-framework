@@ -1,8 +1,8 @@
 package ${packageName}.core;
 
-import ${packageName}.core.Messages.Find;
-import ${packageName}.core.Messages.Found;
-import ${packageName}.core.Messages.Kind;
+import ${packageName}.core.FileMessages.Find;
+import ${packageName}.core.FileMessages.Found;
+import ${packageName}.core.FileMessages.Kind;
 import dev.vexelray.framework.api.Job;
 
 import java.nio.file.Files;

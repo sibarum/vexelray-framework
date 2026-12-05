@@ -209,7 +209,11 @@ file docs/TODO.md
 # starter, is how the wiring hears of the rest.
 
 file ${artifactId}-core/src/main/java/${packagePath}/core/Core.java        from Core.java
-file ${artifactId}-core/src/main/java/${packagePath}/core/Messages.java    from Messages.java
+file ${artifactId}-core/src/main/java/${packagePath}/core/EditorMessages.java    from EditorMessages.java
+file ${artifactId}-core/src/main/java/${packagePath}/core/FileMessages.java      from FileMessages.java
+file ${artifactId}-core/src/main/java/${packagePath}/core/SessionMessages.java   from SessionMessages.java
+file ${artifactId}-core/src/main/java/${packagePath}/core/NavigatorMessages.java from NavigatorMessages.java
+file ${artifactId}-core/src/main/java/${packagePath}/core/MarkdownMessages.java  from MarkdownMessages.java
 file ${artifactId}-core/src/main/java/${packagePath}/core/Editor.java      from Editor.java
 file ${artifactId}-core/src/main/java/${packagePath}/core/Doc.java         from Doc.java
 file ${artifactId}-core/src/main/java/${packagePath}/core/ReadFile.java    from ReadFile.java

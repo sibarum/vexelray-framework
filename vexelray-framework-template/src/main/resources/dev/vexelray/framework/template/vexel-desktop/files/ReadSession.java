@@ -1,7 +1,7 @@
 package ${packageName}.core;
 
-import ${packageName}.core.Messages.Recall;
-import ${packageName}.core.Messages.Recalled;
+import ${packageName}.core.SessionMessages.Recall;
+import ${packageName}.core.SessionMessages.Recalled;
 import dev.vexelray.framework.api.Job;
 import dev.vexelray.framework.core.Launch;
 import dev.vexelray.gui.core.app.Settings;

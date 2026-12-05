@@ -154,6 +154,28 @@ says what the label means).
    from one module fits that module, and the editor, the examples and every application's own panels would inherit
    it.
 
+Ruled 2026-12-04, by the author, after asking why every generated project had one `Messages.java` that grew with
+every feature (700 to 1,050 lines in the five applications, touched by 16 to 38 commits each):
+
+6. **Messages are split by feature now, ahead of the modules, and the template sets the example.** Each feature's
+   records live in a `…Messages` file of its own, and a new feature gets a new file, never a section of another's.
+   **Why:** one file of every message is rule 3's "edited, not gathered" in its plainest form. Every feature edits it,
+   so changes collide there and deleting a feature leaves its topics behind, and every application copied the shape
+   from the template. Nothing in the framework asked for one file: a topic is named by its record's type, and the
+   processor finds it wherever it is declared.
+7. **Following a flow across those files is the tooling's job, not a single file's.** The single file had been kept
+   as the map of who says what to whom. The Inspector's graph already draws that map from a running application, and
+   the IDE may need the same from the source (its `docs/TODO.md`). **Why:** a hand-kept map is one more shared file to
+   edit and goes stale, while the declared bus graph is the program's own account of itself and cannot.
+
+**Ruling 6, as built (2026-12-04).** The template's `Messages.java` is five files in `-core`'s `core` package:
+`EditorMessages` (the view and the editor, about the tabs and the status line), `FileMessages` (the disk's jobs),
+`SessionMessages`, `NavigatorMessages` (the path bar, the folder shown and `ListFolder`) and `MarkdownMessages`. A
+message goes with the feature whose meaning it carries, whoever sends it. They stay in one package until the editor
+becomes modules, because one seam is not clean yet: `FileMessages.Why` lists the editor's reasons for a read
+(`OPEN`, `GO`, `RESTORE_FILE`, ...), carried through the jobs untouched, so the files module would still name the
+editor's meaning. That belongs to the split in *What the editor needs first*, with `Recalled`/`Remember`.
+
 ## What would stop this
 
 - **The editor not splitting cleanly.** If carving it out needs a shared object or a callback between modules, that

@@ -1,11 +1,12 @@
 package ${packageName};
 
 import ${packageName}.core.Editor;
-import ${packageName}.core.Messages;
-import ${packageName}.core.Messages.Caption;
-import ${packageName}.core.Messages.Go;
-import ${packageName}.core.Messages.Open;
-import ${packageName}.core.Messages.Status;
+import ${packageName}.core.EditorMessages.Caption;
+import ${packageName}.core.EditorMessages.Open;
+import ${packageName}.core.EditorMessages;
+import ${packageName}.core.EditorMessages.Status;
+import ${packageName}.core.NavigatorMessages;
+import ${packageName}.core.NavigatorMessages.Go;
 import dev.vexelray.framework.core.Answer;
 import dev.vexelray.framework.core.CloseAnswer;
 import dev.vexelray.framework.core.CloseRequested;
@@ -84,8 +85,8 @@ class ViewTest {
         // comes. Taken back as late as WINDOW, so handing them over after the tree is built is in time.
         shell.dialogs(new Answering());
         frames = VexelApplication.frames(shell);
-        captions = frames.hear(Messages.CAPTION_TOPIC);
-        statuses = frames.hear(Messages.STATUS_TOPIC);
+        captions = frames.hear(EditorMessages.CAPTION_TOPIC);
+        statuses = frames.hear(EditorMessages.STATUS_TOPIC);
         closeAnswers = frames.hear(CloseAnswer.TOPIC);
         ws = wiring.ui().workspace();
         cuts = Cuts.watch(shell.gui());
@@ -162,7 +163,7 @@ class ViewTest {
     }
 
     private Buffer opened(Path file) {
-        shell.bus().publish(Messages.OPEN_TOPIC, new Open(file, true));
+        shell.bus().publish(EditorMessages.OPEN_TOPIC, new Open(file, true));
         frames.until("the file to open", () -> ws.find(file) != null);
         return ws.find(file);
     }
@@ -221,7 +222,7 @@ class ViewTest {
         Path a = Files.writeString(dir.resolve("a.txt"), "a");
         opened(a);
         opened(Files.writeString(dir.resolve("b.txt"), "b"));
-        shell.bus().publish(Messages.OPEN_TOPIC, new Open(a, true));
+        shell.bus().publish(EditorMessages.OPEN_TOPIC, new Open(a, true));
         frames.until("a in front", () -> ws.front() != null && ws.front().path.equals(a.toAbsolutePath().normalize()));
         assertEquals(2, ws.all().size());
     }
@@ -236,9 +237,9 @@ class ViewTest {
 
     @Test
     void thePathBarCreatesAFileThatIsNotThereYet() {
-        shell.bus().publish(Messages.GO_TOPIC, new Go(dir.toString()));
+        shell.bus().publish(NavigatorMessages.GO_TOPIC, new Go(dir.toString()));
         frames.until("the folder", () -> dir.toAbsolutePath().equals(wiring.ui().navigator().folder()));
-        shell.bus().publish(Messages.GO_TOPIC, new Go("new.txt"));
+        shell.bus().publish(NavigatorMessages.GO_TOPIC, new Go("new.txt"));
         Path created = dir.resolve("new.txt").toAbsolutePath().normalize();
         frames.until("the file to be created and opened", () -> ws.find(created) != null);
         assertTrue(Files.isRegularFile(created));
@@ -249,7 +250,7 @@ class ViewTest {
     void showingAFolderListsItInTheTree() throws Exception {
         Path file = Files.writeString(dir.resolve("a.txt"), "a").toAbsolutePath().normalize();
         Files.createDirectory(dir.resolve("sub"));
-        shell.bus().publish(Messages.GO_TOPIC, new Go(dir.toString()));
+        shell.bus().publish(NavigatorMessages.GO_TOPIC, new Go(dir.toString()));
         Navigator nav = wiring.ui().navigator();
         frames.until("a row for the file", () -> nav.hasRow(file));
         assertTrue(nav.isFolder(dir.resolve("sub").toAbsolutePath().normalize()), "the listing said which is a folder");
@@ -272,7 +273,7 @@ class ViewTest {
         frames.until("every tab unsaved", () -> tabs.stream().allMatch(Buffer::dirty));
         List<String> asked = new ArrayList<>();
         answer = pressing("Save all", asked);
-        shell.bus().publish(Messages.CLOSE_TOPIC, new Messages.Close(tabs.stream().map(b -> b.id).toList()));
+        shell.bus().publish(EditorMessages.CLOSE_TOPIC, new EditorMessages.Close(tabs.stream().map(b -> b.id).toList()));
         frames.until("every tab closed", () -> ws.all().isEmpty());
         assertEquals(List.of("Unsaved changes"), asked);
         for (int i = 0; i < 100; i++) {
@@ -284,7 +285,7 @@ class ViewTest {
     void aBinaryFileIsRefusedOnTheStatusLine() throws Exception {
         Path binary = dir.resolve("blob.bin");
         Files.write(binary, new byte[] {0, 1, 2, 3});
-        shell.bus().publish(Messages.OPEN_TOPIC, new Open(binary, true));
+        shell.bus().publish(EditorMessages.OPEN_TOPIC, new Open(binary, true));
         frames.until("the refusal", () -> statuses.all().stream()
                 .anyMatch(s -> s.alert() && s.message().startsWith("Could not open blob.bin")));
         assertTrue(ws.all().isEmpty());

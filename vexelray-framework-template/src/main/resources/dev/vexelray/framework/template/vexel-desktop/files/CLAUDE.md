@@ -3,7 +3,7 @@
 ${title} is a VexelRay desktop application, generated from `vexelray-framework`'s `vexel-desktop` template. It
 started as the template's reference application, a small tabbed text editor with a file navigator, and is being
 turned into something else. [README.md](README.md) is the tour: read its *How it is put together* section before
-changing anything, and `Messages.java` before adding a part.
+changing anything, and its *Messages* section before adding a part.
 
 ## Where things are
 
@@ -11,9 +11,10 @@ changing anything, and `Messages.java` before adding a part.
   on one state, and the jobs that touch the disk. `${artifactId}-gui` is the view and the framework integration:
   `View.java`, a `@View` on the GUI thread that shows what the editor decides and tells it what the person did, and
   everything about the window. Run every `mvn` command from this folder, the parent of both.
-- **The parts talk by messages, and nothing else.** Every message is a record in `-core`'s `Messages.java`. A part
-  never holds another part across lanes (the processor refuses it), so a new feature is a message, a mailbox
-  (`@Subscribe`) where it arrives, and a `@Publishes` where it is sent. If message passing is awkward for something,
+- **The parts talk by messages, and nothing else.** Every message is a record in its feature's own file in `-core`
+  (`EditorMessages.java`, `FileMessages.java`, ...), and a new feature gets a new file rather than a section of
+  another's. A part never holds another part across lanes (the processor refuses it), so a new feature is a message,
+  a mailbox (`@Subscribe`) where it arrives, and a `@Publishes` where it is sent. If message passing is awkward for something,
   stop and say so rather than reaching around it with a shared object or a callback.
 - **Disk and anything else slow is a `@Job`**: a request on a topic, a reply on another, run on the offload lane. What
   can go wrong is a field of the reply, never a throw.
@@ -126,4 +127,4 @@ When a run fails, read `${artifactId}-gui/target/logs/${appName}.log` (`target-l
 - **Not an editor?** Take the template's editor out as a step of its own before adding anything, leaving the title
   bar over an empty page with `mvn test` passing (the framework's `docs/getting-started.md`, *Turning it into your
   application*).
-- **For anything that touches `Recipes.java`, `Messages.java`, a lane or the shape of `Doc`, propose the change before making it.**
+- **For anything that touches `Recipes.java`, a feature's messages, a lane or the shape of `Doc`, propose the change before making it.**

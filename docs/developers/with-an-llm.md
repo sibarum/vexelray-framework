@@ -57,7 +57,7 @@ This project was generated from the vexel-desktop template, which is a small tex
 I'm turning it into a log viewer: it opens a .log file, follows it as it grows, colours
 lines by level, and filters them by a word typed into a field above the text.
 
-Read CLAUDE.md, README.md, EXAMPLES.md, Messages.java, Editor.java and View.java first. Then
+Read CLAUDE.md, README.md, EXAMPLES.md, the *Messages.java files, Editor.java and View.java first. Then
 tell me which of the generated parts we keep as they are, which we change, and which we
 delete, and propose the order to do it in, smallest working step first. Don't change any
 files yet.

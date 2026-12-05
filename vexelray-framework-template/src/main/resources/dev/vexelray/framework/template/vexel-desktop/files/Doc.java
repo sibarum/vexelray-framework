@@ -28,7 +28,7 @@ import java.util.List;
 record Doc(List<Entry> tabs, long active, Path folder) {
 
     /** No tab: none is in front. */
-    static final long NONE = Messages.NO_TAB;
+    static final long NONE = EditorMessages.NO_TAB;
 
     /**
      * One open file.

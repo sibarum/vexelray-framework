@@ -4,8 +4,8 @@ import sibarum.atchung.Topic;
 
 /**
  * What the <i>later</i> example's parts say to each other: the view in {@code -gui}'s {@code examples.later}, and
- * {@link Later} here. They are kept in the example's own package rather than in the editor's {@code Messages}, so that
- * deleting the example's folders takes its messages with it.
+ * {@link Later} here. Every feature's messages are in a file of its own, and an example's is in the example's own
+ * package too, so that deleting the example's folders takes its messages with it.
  */
 public final class LaterMessages {
 
