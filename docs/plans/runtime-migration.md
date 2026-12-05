@@ -1,6 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
-Status: **drafted 2026-12-05, for ruling; MQ1 ruled (blocks v1) the same day, MQ2 to MQ4 open.** This is the plan `vexelray-runtime`'s
+Status: **drafted 2026-12-05, for ruling; MQ1 (blocks v1) and MQ2 (`session`/`fixed`) ruled the same day, MQ3 and MQ4
+open.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
 built yet. §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
@@ -116,7 +117,7 @@ import rewrite"*. This is the table:
 | `dev.vexelray.framework.api.{VexelApp, Draw, BeforeFrame, FrameStage}` | unchanged |
 | `dev.vexelray.framework.core.{Lanes, Timer, Watchdog, Disposer, Stalled, MainThreadBeat, WakeSource, Launch, Ask, Answer}` | `dev.vexelray.runtime.core.*` |
 | `@View(window = "tools")` | `@View @InWindow("tools")` |
-| `RunMode.WINDOWED`, `RunMode.FRAMES`; `@OnMode(RunMode.X)`; `launch.mode() == RunMode.X` | strings: the names are MQ2 (§7) |
+| `RunMode.WINDOWED`, `RunMode.FRAMES`; `@OnMode(RunMode.X)`; `launch.mode() == RunMode.X` | `Launch.SESSION`, `Launch.FIXED` (MQ2, ruled); `@OnMode(Launch.SESSION)`; `launch.mode().equals(Launch.SESSION)` |
 | `Shell` | unchanged, and now a `Host` |
 
 **Where the meaning differs**, each a diff the golden comparison (M3) is allowed to show, or a compile error it is
@@ -252,7 +253,9 @@ Asked one at a time, in this order, each with the recommendation and why.
   `@Derive`, `@Changed`, still open on BQ8's names; `@Local`, `@Deadline`, `@IdempotencyKey`) are ruled or marked
   `@Stability` experimental before it. **Where to doubt it:** if v1 is wanted soon, the other order is v1 without the
   runtime and a v2 that moves, which is honest but makes every application refactor once more.
-- **MQ2. The run modes' names.** clean-slate §3.3 says the GUI profile's modes are `WINDOWED, FRAMES`; the runtime's
+- **MQ2. The run modes' names. Ruled: the runtime's, `session` and `fixed`, for both profiles** (the author,
+  2026-12-05), as recommended, for the reason below. `GuiProfile.modes()` is `session, fixed`, `RunMode` is deleted,
+  and clean-slate §3.3's sentence is corrected in place. The case as put: clean-slate §3.3 said the GUI profile's modes are `WINDOWED, FRAMES`; the runtime's
   `Launch` already calls the same two `SESSION` and `FIXED`. Recommended: **the runtime's names for both profiles**,
   `@OnMode(Launch.SESSION)`. **Why:** Q9's shape is one `-core` compiled for a windowed and a headless runtime, and
   its `@OnMode` must mean the same thing under both; two names for one mode is the alias v1 forbids. **The cost:**
