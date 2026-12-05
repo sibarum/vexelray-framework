@@ -1,0 +1,273 @@
+# Moving `vexelray-framework` onto `vexelray-runtime`
+
+Status: **drafted 2026-12-05, for ruling.** This is the plan `vexelray-runtime`'s
+[clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
+and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
+built yet. §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
+reason, and can be argued with where the reason is weak.
+
+**What it does.** The framework becomes the runtime's GUI profile, as clean-slate §3.2 drew it. Every generic
+annotation, every type with no GUI in it and the processor's generic ~5.5k lines come from `vexelray-runtime`. What
+stays here is what only a window has: `@VexelApp`, `@Draw`, the frame and its pacing, the window messages, `Shell` as
+the host that gives the main thread to the window, and the GUI's own checks.
+
+**What it does not do.** It adds no feature. No application gets a daemon, a binding or a spawn from this plan; those
+were already open to a headless runtime and become open to a windowed one as a side effect. Where the runtime already
+behaves differently from the framework, this plan names each difference (§4) rather than discovering it in a
+consumer.
+
+## 1. Where the two stand (2026-12-05)
+
+| | `vexelray-framework` | `vexelray-runtime` |
+|---|---|---|
+| Version | `0.2.1-SNAPSHOT` | `0.1.0-SNAPSHOT` |
+| Size of what moves | `-api` 25 files / 1.4k lines, `-core` 26 / 2.6k, `-shell` 58 / 11.1k, `-processor` 17 / 7.2k | R0–R5 built, R6a in progress as the knowledge engine's slice R |
+| Copies | | `docs/copied.md`: `-api`, `-core` and `-shell` from `3aded73` (2026-11-17), the processor's rules from `65fb61e` (2026-11-21) |
+
+**Drift since the copies is small.** Thirteen commits touched the four modules after `3aded73`, changing eleven files
+by 172 lines:
+
+- `Timer`: *a closed timer drops what it is asked, rather than faulting a lane still delivering* (`65fb61e`). The
+  runtime's `Timer` was copied before it. Port it.
+- `@VexelApp(startsHidden)`, `Window`, `VexelApplication`, `Wiring.startsHidden()`, `Declarations`, `Generator`
+  (`31cb143`). GUI, so it stays; the GUI profile has to write `startsHidden()` (§3, D3).
+- `ReplayTest`'s extra tick on a loaded machine (`359f95f`). The runtime's replay test has no counterpart; nothing to
+  port.
+
+M0 confirms this with the diff itself, not this list.
+
+## 2. The target
+
+Clean-slate §3.2's table, filled in with what reading both trees found:
+
+| Module | After |
+|---|---|
+| `vexelray-framework-api` | `@VexelApp`, `@Draw`, `@BeforeFrame`, `FrameStage`, and `@InWindow` (new: Q3's ruling, `@View.window()` moved out). JDK-only, and now depends on `vexelray-runtime-api` for `@Stability` |
+| `vexelray-framework-core` | `FrameHooks`, `Pacing`, `DeadlineSource`, the window and desktop messages (`WindowCommand`, `WindowOpened`, `WindowClosed`, `WindowFullScreen`, `Modifiers`, `ThemeShifted`, `PickFile`/`Picked`, `Open`/`Opened`), `CloseRequested`/`CloseAnswer` (Q5, §7), and `Phase`. Depends on `vexelray-runtime-core` |
+| `vexelray-framework-shell` | `Shell extends Host`, `VexelApplication`, `Views`, the GUI's `Wiring extends dev.vexelray.runtime.core.Wiring`, `AppInfo` as the window's facts only. Everything with no GUI import is deleted in favour of the runtime's (`Logic`, `Crew`, `Inboxes`, `Jobs`, `Sources`, `Destinations`, `Senders`, `Absences`, `Faults`, `UncleanExits`, the generic halves of `Stalls` and `Closes`) |
+| `vexelray-framework-profile` (new) | `GuiProfile implements Profile`: today's `Framework` table as its roots, hand-backs and refusals; `SpiBoundary`, `TechniqueCalls` and `StepCheck`'s draw and display-function rules as its `checks()`; `Channels`' widget package and close hearers as its `rules()`; `Shareable`'s GUI types as `trustedValues()`; the members only a GUI wiring has (D3). Processor path only |
+| `vexelray-framework-processor` | **Kept as an artifact**, holding no code: a dependency on `vexelray-runtime-processor` and `vexelray-framework-profile`, so every application's `<annotationProcessorPaths>` is unchanged |
+| `vexelray-framework-automation`, `-highlight`, `-template`, `-acceptance`, `vexelray-bom` | Unchanged in role. Their imports follow §3 |
+
+Moving to the runtime's types: `Lanes`, `Watchdog`, `Timer`, `Disposer`, `Stalled`, `MainThreadBeat`, `WakeSource`,
+`Launch`, `Ask` and `Answer` (from `-core`), and the generic annotations (from `-api`), each as the runtime's own
+class, with no copy left behind here.
+
+### Decisions this section makes
+
+- **D1. `Shell` becomes `final class Shell extends Host`.** `Host` was written to keep `Shell`'s accessor names
+  (`bus()`, `timer()`, `senders()`, `disposer()`, `setting(k, def)`, `inbox(...)`, `jobLane()`) so the runtime's
+  static doors (`Inboxes`, `Jobs`, `Sources`, `Destinations`) take a `Shell` unchanged (copied.md, *Rewrites applied
+  to every copy*). `Shell` keeps its GUI accessors and its `phase()`, and fires the GUI's stages through
+  `Host.stages()`. **Why:** the alternative, a `Shell` that holds a `Host`, makes every door call an adapter, and
+  clean-slate §2.8 rules that hosts extend `Host` so a runtime fix reaches every kind of executable.
+- **D2. The GUI's `Wiring` extends the runtime's.** It inherits `info()`, `build()`, `busGraph()`, `topics()`,
+  `again()`, `runtime(name)`, `settingKeys()`, which the runtime's generator already writes, and adds the six
+  `Shell`-taking phase methods (`config` to `attach`). The runtime's `config(Host)` and `run(Host)` are inherited and
+  never called by `Shell`. `info()` answers a `RuntimeInfo` (name, former names, setting keys); the window's facts
+  (title, size, icon, starts hidden) move to `AppInfo`, which the GUI's `Wiring` answers from a generated `app()`.
+  **Why:** `RuntimeInfo` is a record and can't be extended, and the window's facts are the profile's.
+- **D6. `Phase` stays as an enum in `-core`**, since `Shell.phase()` answers it at run time and an application may
+  ask it. `GuiProfile.phases()` is its constants' names, lower case, and the profile's table test holds the two equal.
+- **D7. `-core`'s dependency rule is reworded, not broken.** `FrameHooks` names `Lanes`, which becomes the runtime's,
+  so `-core` takes `vexelray-runtime-core` and with it `atchung-probe`. The rule (`CLAUDE.md`: *"-core takes nothing
+  but the JDK and atchung-core"*) becomes *"-core takes the JDK, `atchung-core` and `vexelray-runtime-core`, and
+  logs nothing itself"*. **Why it is safe:** the rule's reason is where the dependency edges fall and testing with no
+  GPU, and both still hold; `vexelray-runtime-core` is JDK and atchung only, which its architecture guard enforces.
+
+## 3. What the runtime needs first (in `vexelray-runtime`, additive)
+
+The runtime's generator says what it leaves for the GUI profile: *"the window, the build bill, the bus graph text,
+close hearers, answer hearers, the icon, views, draws"* (`Generator.java`, line 4). Some of that is written since
+(build, bus graph, topics, again). The rest needs the SPI to give a profile a way in. Each item below is additive to
+the runtime's API, lands with a test there, and is shown first with a made-up profile in `-testing`, as `Lifecycle`'s
+extra stages were.
+
+- **D3. A profile adds members to the wiring.** `Profile.members(Plan plan, Entry entry)`, default empty, returns the
+  source of extra methods. The GUI's are `app()` (D2), `computeQueue()`, `closeHearers()`, `icon()` and
+  `startsHidden()`. **Why a hook and not more fields on `Generator.Target`:** each is a fact about the plan that only
+  the GUI has a word for, and the list grew by one (`startsHidden`, 2026-11-20) while the runtime was being written.
+- **D4. The model's entry carries its annotation's other members.** Today the reader takes `name`, `formerNames`
+  and `starters` from any entry. `title`, `width`, `height`, `icon` and `startsHidden` are `@VexelApp`'s, so the entry
+  gets a map of member name to its value's source text, filled by the front end, read by `members` (D3). The icon's
+  existence on the class path stays a javac check (`Check`), as `Declarations` does it today.
+- **D5. The generator writes views.** It refuses a `@View` today because no profile drives one. It writes a view's
+  construction at `ViewDriver.floorPhase()` and its mailboxes through `ViewDriver.drainer()`, as the framework's
+  `Generator` writes them through `Views`. The headless profile keeps `ViewDriver.NONE`, so a `@View` there is still
+  refused by name.
+- **D8. Draws.** `@Draw` is the GUI profile's annotation (`Profile.annotations()`). The model has no draw, so a draw's
+  registration is written by `members` (D3) from what the profile's `Check` read, and its body rules (no allocation,
+  no log, no bus) are that `Check`. **Why not a model element:** a draw has no meaning outside a frame, and Pontif's
+  front end would never build one.
+- **D9. `BodyCheck`'s reader is opened to profile checks.** `StepCheck`'s draw and display-function rules ride on the
+  same reader (`EFFECTS`, `PACKAGES`, `Body`, `effectOf`) that `BodyCheck` now holds. It becomes a public class in
+  `-processor`'s exported package, so the GUI's checks reuse it rather than copy it.
+- **D10. Answer hearers are generic.** `Ask` and `Answer` are the runtime's (clean-slate §1.2), so `answerHearers()`
+  moves to the runtime's `Wiring` and generator. Close hearers stay the GUI's until Q5 (§7, MQ3).
+
+## 4. What changes for an application
+
+**Mostly imports.** clean-slate §4.2 asked for *"where R2 kept an annotation's meaning, the consumer change is an
+import rewrite"*. This is the table:
+
+| Today | After |
+|---|---|
+| `dev.vexelray.framework.api.{Configuration, Provides, Default, ConditionalOnType, All, Setting, Withers, Stability, Component, Subscribe, Hears, Publishes, Job, Source, Destination, Closer, MainThread, View, OnMode}` | `dev.vexelray.runtime.api.*`, same simple names |
+| `dev.vexelray.framework.api.{VexelApp, Draw, BeforeFrame, FrameStage}` | unchanged |
+| `dev.vexelray.framework.core.{Lanes, Timer, Watchdog, Disposer, Stalled, MainThreadBeat, WakeSource, Launch, Ask, Answer}` | `dev.vexelray.runtime.core.*` |
+| `@View(window = "tools")` | `@View @InWindow("tools")` |
+| `RunMode.WINDOWED`, `RunMode.FRAMES`; `@OnMode(RunMode.X)`; `launch.mode() == RunMode.X` | strings: the names are MQ2 (§7) |
+| `Shell` | unchanged, and now a `Host` |
+
+**Where the meaning differs**, each a diff the golden comparison (M3) is allowed to show, or a compile error it is
+expected to find. Each was a decision when the runtime made it (copied.md); here it is listed by what an application
+sees:
+
+1. **Construction order can change.** The runtime's reader takes parts and configurations in name order, where the
+   framework's took javac's round order (clean-slate §4.0). A tie between two parts that take nothing from each
+   other can build in another order. Under v1.md that is a breaking change (*"which phase a part is built in"*), so
+   M3 lists every consumer whose order moved and checks that nothing observed it.
+2. **A state written from two threads is refused when unkeyed** (R4, 2026-11-30). Two components on different lanes
+   writing one unkeyed state topic compiled yesterday; it holds whichever got there last, which is a real bug. It is
+   fixed in the application, not allowed.
+3. **`returnsAnInterface` is gone** (the author, 2026-11-29): a `@Provides` may return a record or a concrete class.
+   Only relaxes.
+4. **`Launch.mode()` is a `String`**, with `--mode=<name>` reserved for a profile's other modes.
+5. **The logic tick flushes bindings after each tick.** A tick with no bindings owed runs as before, and no
+   application has bindings, so no difference shows; listed so M3 does not have to wonder.
+6. **New capability, no obligation:** `@Daemon`, `@Started`/`@Stopping`/`@Stopped`, `@Job(lane)`, `@Spawn`, `Owned`
+   and `Live`. None is used by the migration.
+
+**D11. A tool does the rewrite, not hands.** `tools/migrate-to-runtime/Migrate.java`, a single-file Java program run
+with `java Migrate.java <checkout>`: the table above as data, applied to imports, fully qualified names and the three
+spellings (`RunMode`, `window =`, `launch.mode() ==`), idempotent, and printing every line it found and could not
+rewrite. **Why not OpenRewrite:** it would be the stack's first build-time dependency for a one-off, and the table is
+twenty rows. **Why a tool at all:** M3 runs it on copies of every consumer before any consumer changes, and the
+template's `files/` go through it too.
+
+## 5. Milestones
+
+Each is green before the next starts, and each ends with a commit on `develop` in every repository it touched.
+
+**M0. Baseline.** With the framework as it is today:
+
+- Bring `pontif-framework`, `phasearray` and `vex-4mat` from 0.2.0 to 0.2.1 (MQ4), so the baseline is one framework.
+- Build every consumer (§6) and copy each generated `*Wiring.java` and its bus graph into
+  `vexelray-framework/migration/baseline/<repo>/<module>/`, committed, with the framework and consumer commits each
+  came from. `tools/migrate-to-runtime/capture.sh` does it and is kept for M3.
+- Diff each copied file forward from its copy commit (`3aded73`, `65fb61e`) and port what changed into the runtime
+  (§1). `copied.md` records the new source commit.
+- Tag `vexelray-framework` `archive/pre-runtime`, so the old processor can be rebuilt for comparison at any point.
+
+**M1. The runtime's gaps** (§3, D3–D5 and D8–D10), in `vexelray-runtime`, each with its test, and a made-up profile in
+`-testing` that writes a member, drives a view and adds a body check.
+
+**M2. `Shell` on `Host`** (D1, D2, D7). Inside the framework only: `-shell`'s generic half is deleted, `Shell extends
+Host`, `-core`'s moved types are deleted and their users import the runtime's. The old processor stays and now writes
+calls to the runtime's doors. Consumers are rebuilt, not edited: a consumer that imports a moved `-core` type
+(`Launch`, `Ask`, `Timer`, …) is the only kind that changes here, by the tool, and the golden diff is the doors'
+package names and nothing else. `pontif-framework`'s hand-written wiring is ported by hand in the same step (§6).
+**Why this before the profile:** it is the half with the most code (11.1k lines of
+`-shell`) and it is checked by running applications, not by comparing source; doing it under a processor that is
+known to be right keeps one variable at a time.
+
+**M3. The GUI profile, beside the old processor.** `vexelray-framework-profile` built and table-tested
+(`ProfileTableTest`, replacing `FrameworkTableTest`). `VexelProcessorTest`'s GUI cases ported onto `-testing`'s
+`Compilation`. Then the comparison, the plan's main safety net: the tool runs on a scratch copy of every consumer,
+each is compiled with the runtime's processor and the GUI profile, and each wiring is compared with M0's baseline.
+Every difference is either in §4's list, or a bug fixed in the runtime or the profile, or a bug fixed in the
+application (in its own repository, under the old processor, before the switch). M3 ends when the only differences
+left are named ones.
+
+**M4. The switch.** In one sitting, because the processor artifact is shared: `vexelray-framework-processor` is
+emptied to its two dependencies; `-api` loses the generic annotations; the tool runs on every consumer and the
+template's `files/`; every consumer builds and its tests pass. One commit per repository. A consumer that fails is
+fixed forward the same day or the sitting is undone (each repository's commit reverted) and M3 resumes. **Why not
+consumer by consumer:** two annotation vocabularies in the stack at once means two processors on one class path,
+which the runtime's profile selection refuses, and keeping both alive is the legacy v1 forbids.
+
+**M5. Native and acceptance.** `mvn clean install -Pacceptance` drives the generated project and the component
+witness as before. The acceptance application and one consumer (MainFrame) build native with no hand-written
+reachability config, as clean-slate §4.2's bar asks. The template's generated project is built native once.
+
+**M6. Docs and the rest.** `archive/pre-runtime` stays; `migration/baseline/` and the old processor's sources are
+deleted. Updated: `README.md`, `docs/architecture.md` (the runtime underneath), `docs/threading.md` (which T-rules are
+now the runtime's, by number), `docs/components.md` §14 (Q1's note that its daemon framing is superseded),
+`docs/getting-started.md`, `docs/repositories.md` (a template project builds against `vexelray-runtime` now),
+`docs/v1.md` (MQ1), `CLAUDE.md` (D7, and the processor's place), `status.html`; the runtime's `copied.md` closed and
+its clean-slate §4.2 pointed here as done.
+
+## 6. The consumers
+
+Every repository whose POM names a `vexelray-framework-*` artifact, from a read of every `pom.xml` and `src` under
+`GitHub/` on 2026-12-05 (`target*` and `.claude/worktrees` left out). No consumer names a `dev.vexelray.runtime`
+artifact yet.
+
+| Repository | On | Framework | What it uses that this plan touches |
+|---|---|---|---|
+| `mainframe` | `develop` | BOM 0.2.1 | `Ask`/`Answer`, `CloseRequested`/`CloseAnswer`, `Timer` (written out in full, not imported) |
+| `calculator-vexel-demo` | `develop` | BOM 0.2.1 | `CloseRequested` |
+| `text-editor-vexel-demo` | `develop` | BOM 0.2.1 | `Ask`/`Answer`, `CloseRequested`/`CloseAnswer`, `Launch`, `@VexelApp(startsHidden)` |
+| `vexelray-scheduler` | `develop` | BOM 0.2.1 | imports only |
+| `vexplore` | `develop` | BOM 0.2.1 | `CloseRequested`, `Launch` |
+| `vexelray-cruncher` | `develop` | BOM 0.2.1 | `CloseRequested`; `Heard` and `Frames` in tests |
+| `vexelray-inspector` | `develop` | 0.2.1 | `@View(window =)` ×5, `@Draw`, `Timer` |
+| `Pix` | `develop` | 0.2.1 | `@View(window =)`, `@Draw`, `Timer`, `Launch`, `CloseRequested` |
+| `vexelray-sim-physics` | `develop` | 0.2.1 | `@Draw`, `Timer`; holds its own fluid and rigid demos |
+| `vexelray-codec` | `develop` | 0.2.1 | `Timer`, `Launch`; `ImageStarterTest` runs `VexelProcessor` directly |
+| `vexelray-maistro` | `develop`, 17 files uncommitted | 0.2.1 | `@Setting`, `Closer` |
+| `vexelray-game-engine` | `develop` | 0.2.1 | `-api` in its POM, no import |
+| `pontif-framework` | `develop` | **0.2.0** | **a hand-written `Wiring`** in `pontif-host`, with `AppInfo`, `Views`, `Inboxes`, `FrameStage`, `DeadlineSource` |
+| `phasearray` | `develop`, no remote | **0.2.0** | `Ask`/`Answer`, `CloseRequested`/`CloseAnswer`, `Launch` |
+| `vex-4mat` | `develop` | **0.2.0** | `Ask`/`Answer`, `CloseRequested`/`CloseAnswer`, `Launch` |
+| `vexelray-mini` | `develop` | **0.1.2** | `@MainThread` |
+| `vexelray-sim-fluid`, `vexelray-sim-rigid` | `develop` | **0.1.3** | `@MainThread`, `@BeforeFrame`; superseded by the copies inside `vexelray-sim-physics` |
+| `vexelray-codec-feeds` | `textures-on-feeds` | 0.2.1 | a second clone of `vexelray-codec` on a feature branch |
+| `vexelray-designer` | `develop`, 2 uncommitted | 0.2.1 | a hand-written `Wiring`, `FrameStage`, `Lanes`; not tracked (CLAUDE.md) |
+
+What the table changes in the plan:
+
+- **Nobody uses `@OnMode`, `RunMode`, `@Daemon`, `Phase` or `Watchdog`**, and no consumer compares `launch.mode()`.
+  MQ2 changes no application's code, whichever way it goes.
+- **`CloseRequested` is used by nine applications**, four of them with `Ask`/`Answer` around it. That is MQ3's
+  evidence: the window's close round is heavily used and entirely the GUI's.
+- **Two hand-written wirings.** `pontif-framework`'s `pontif-host` is the only live one. It changes at M2, not M4:
+  `Inboxes`, `Views` and `AppInfo` move or split (D2), and `FrameStage` hooks stay. It is ported by hand at M2,
+  in its own repository, and is the first proof that a hand-written wiring still works on `Shell extends Host`.
+- **`vexelray-codec`'s `ImageStarterTest`** names `dev.vexelray.framework.processor.VexelProcessor`. After M4 it
+  names `dev.vexelray.runtime.processor.RuntimeProcessor`; the tool's table carries that row.
+- **Three applications are a minor version behind (0.2.0) and three are two behind (0.1.x).** `@MainThread` and
+  `@BeforeFrame` are refused in application code under 0.2 (T7.1), so the 0.1.x three don't build against the
+  framework today. Migrating them is a separate catch-up to 0.2, not part of this plan (MQ4).
+
+## 7. For ruling
+
+Asked one at a time, in this order, each with the recommendation and why.
+
+- **MQ1. Does the migration block v1?** Recommended: **yes**. After v1 the package move is a breaking change to every
+  application, and v1.md's negative condition (*"there is no such thing as legacy in v1"*) forbids the compatibility
+  shim that would soften it. So it lands before v1 or never. **What it costs:** the framework's v1 then freezes
+  `vexelray-runtime-api` too, so the runtime's drafts an application can name (the bindings' `Owned`, `Live`,
+  `@Derive`, `@Changed`, still open on BQ8's names; `@Local`, `@Deadline`, `@IdempotencyKey`) are ruled or marked
+  `@Stability` experimental before it. **Where to doubt it:** if v1 is wanted soon, the other order is v1 without the
+  runtime and a v2 that moves, which is honest but makes every application refactor once more.
+- **MQ2. The run modes' names.** clean-slate §3.3 says the GUI profile's modes are `WINDOWED, FRAMES`; the runtime's
+  `Launch` already calls the same two `SESSION` and `FIXED`. Recommended: **the runtime's names for both profiles**,
+  `@OnMode(Launch.SESSION)`. **Why:** Q9's shape is one `-core` compiled for a windowed and a headless runtime, and
+  its `@OnMode` must mean the same thing under both; two names for one mode is the alias v1 forbids. **The cost:**
+  *session* says less to a GUI author than *windowed*. It departs from a sentence in a ruled section, which is why it
+  is asked rather than decided. No application uses either name today (§6), so this is about the vocabulary, not
+  about migration work.
+- **MQ3. Q5, the generic shutdown question.** Recommended: **leave `CloseRequested`/`CloseAnswer` the GUI profile's
+  for this migration.** Q5's *"your parent is stopping"* half was settled with links (clean-slate §5.1), and no
+  headless runtime asks to veto its own shutdown yet. Generalising later is additive (a runtime stage the GUI's close
+  round fires), so nothing here closes the door.
+- **MQ4. Which consumers are held to the bar.** Recommended: **every repository on 0.2.x and on `develop`** (the first
+  fifteen rows of §6, `pontif-framework`, `phasearray` and `vex-4mat` included, after a bump from 0.2.0 to 0.2.1 at
+  M0). **Left out, each for its reason:**
+  - `vexelray-mini`, `vexelray-sim-fluid` and `vexelray-sim-rigid`: they are on 0.1.x and refused by 0.2 already.
+  - `vexelray-codec-feeds`: a clone on a feature branch, which follows `vexelray-codec` when it merges.
+  - `vexelray-designer`: not tracked.
+
+  **Where to doubt it:** if any of the 0.1.x three is still wanted, its catch-up to 0.2 should come before M0, so the
+  baseline holds it.

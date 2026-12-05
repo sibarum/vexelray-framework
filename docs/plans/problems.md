@@ -84,8 +84,8 @@ public record Problem(String from, String said, Remedy remedy, String key, long 
 thread, and the message only points at it. A `Throwable` is mutable, holds references into whatever threw, and
 would be the first non-value to cross the bus.
 
-It sits beside `Ask` and `Answer` in `dev.vexelray.framework.core`. When `vexelray-runtime` exists
-(`di-extraction.md`), the message and the non-visual remedies (§3) move there, and the remedies that need a
+It sits beside `Ask` and `Answer` in `dev.vexelray.framework.core`. When the framework moves onto
+`vexelray-runtime` ([runtime-migration.md](runtime-migration.md)), the message and the non-visual remedies (§3) move there, and the remedies that need a
 window stay here as the GUI profile's.
 
 ## 3. The remedies
