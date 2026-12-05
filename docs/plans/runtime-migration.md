@@ -1,6 +1,6 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
-Status: **drafted 2026-12-05, for ruling.** This is the plan `vexelray-runtime`'s
+Status: **drafted 2026-12-05, for ruling; MQ1 ruled (blocks v1) the same day, MQ2 to MQ4 open.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
 built yet. §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
@@ -244,7 +244,8 @@ What the table changes in the plan:
 
 Asked one at a time, in this order, each with the recommendation and why.
 
-- **MQ1. Does the migration block v1?** Recommended: **yes**. After v1 the package move is a breaking change to every
+- **MQ1. Does the migration block v1? Ruled yes** (the author, 2026-12-05), as recommended, for the reason below, and
+  entered in [TODO.md](../TODO.md) under *Blocks v1*. The case as put: After v1 the package move is a breaking change to every
   application, and v1.md's negative condition (*"there is no such thing as legacy in v1"*) forbids the compatibility
   shim that would soften it. So it lands before v1 or never. **What it costs:** the framework's v1 then freezes
   `vexelray-runtime-api` too, so the runtime's drafts an application can name (the bindings' `Owned`, `Live`,

@@ -675,6 +675,15 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
       **Left:** what `Shell` exposes of the siblings is reach rather than legacy, and is the *seventh surface* entry
       above. Run v1.md's word list (`for now`, `until`, `deliberately not`, `reserved`) again at the freeze pass.
 
+- [ ] **The framework is not yet the runtime's GUI profile.** [plans/runtime-migration.md](plans/runtime-migration.md),
+      drafted 2026-12-05: the generic annotations, `Lanes`, `Timer`, `Launch`, `Ask`/`Answer` and the processor's
+      generic half come from `vexelray-runtime`, and what stays here is the window's. **Why this blocks v1** (ruled,
+      the author, 2026-12-05, MQ1): every application's imports change, and after v1 that is a breaking change whose
+      only softening, a compatibility shim, is the legacy v1 forbids. So it lands before v1 or never. **What it
+      costs:** v1 then freezes `vexelray-runtime-api` too, so the runtime drafts an application can name (the
+      bindings' names, BQ8; `@Local`, `@Deadline`, `@IdempotencyKey`) are ruled or marked experimental first, and
+      the freeze pass below covers the runtime's surface. MQ2 to MQ4 are still open.
+
 - [ ] **The public surface has not had a freeze pass.** When the rest of this section is done: read every
       public type and ask whether anything would be renamed or restructured today, fix it, then mark what
       is frozen. This is the step that turns *nothing known is wrong* into 1.0. It cannot start early,
