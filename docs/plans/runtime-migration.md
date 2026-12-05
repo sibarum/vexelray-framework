@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
-Status: **drafted 2026-12-05, for ruling; MQ1 (blocks v1) and MQ2 (`session`/`fixed`) ruled the same day, MQ3 and MQ4
-open.** This is the plan `vexelray-runtime`'s
+Status: **drafted 2026-12-05, for ruling; MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
+GUI's) ruled the same day, MQ4 open.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
 built yet. §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
@@ -262,7 +262,11 @@ Asked one at a time, in this order, each with the recommendation and why.
   *session* says less to a GUI author than *windowed*. It departs from a sentence in a ruled section, which is why it
   is asked rather than decided. No application uses either name today (§6), so this is about the vocabulary, not
   about migration work.
-- **MQ3. Q5, the generic shutdown question.** Recommended: **leave `CloseRequested`/`CloseAnswer` the GUI profile's
+- **MQ3. Q5, the generic shutdown question. Ruled: the close round stays the GUI profile's for this migration**
+  (the author, 2026-12-05), as recommended, for the reason below. `CloseRequested`, `CloseAnswer` and
+  `closeHearers()` stay in `-core` and the profile; the GUI addresses close hearers through its own door in `-shell`,
+  since the runtime's `Inboxes` has that addressing cut. The runtime's Q5 stays open for a later, additive answer.
+  The case as put: leave `CloseRequested`/`CloseAnswer` the GUI profile's
   for this migration.** Q5's *"your parent is stopping"* half was settled with links (clean-slate §5.1), and no
   headless runtime asks to veto its own shutdown yet. Generalising later is additive (a runtime stage the GUI's close
   round fires), so nothing here closes the door.
