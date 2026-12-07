@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5's runtime side done the same day, gui-automation's rebuild on it next. D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5's runtime side done the same day; gui-automation's rebuild on it moved to M4 on 2026-12-07, so M1 is done and M2 is next. D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
 yes.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
@@ -304,10 +304,11 @@ it in order and ends the process with 0. What reading the bodies found, and wher
   daemons have no line in the graph's version 2, so writing it is a format change for the Inspector, not a port. Until
   then `hear` names a topic by its constant, and `bus graph` says none is declared. D2 needs it by M2.
 
-Left in M1: `vexelray-gui-automation` rebuilt on `vexelray-runtime-automation`, driving a window as before. It is a
-package move for every consumer of the moved classes: the framework's `Driver`, `vexelray-designer`,
-`vexelray-inspector` (`Child`, `ListRuns`), `vexelray-maistro`, and gui's `-automation-window`, `-demo` and
-`-inspector-link`.
+`vexelray-gui-automation` rebuilt on `vexelray-runtime-automation`, driving a window as before, moved to M4 (the
+author, 2026-12-07), as gui-core's `-home` did: it is a package move for every consumer of the moved classes, the
+framework's `Driver`, `vexelray-designer`, `vexelray-inspector` (`Child`, `ListRuns`), `vexelray-maistro`, and gui's
+`-automation-window`, `-demo` and `-inspector-link`, which the sitting's tool run and rebuild already touch. Until
+then the two copies stand side by side, and a fix to either half is made in both. **M1 is done.**
 
 **M2. `Shell` on `Host`** (D1, D2, D7, D12, and the framework's side of D13 and D15–D17). Inside the framework only: `-shell`'s generic half is deleted, `Shell extends
 Host`, `-core`'s moved types are deleted and their users import the runtime's. The old processor stays and now writes
@@ -328,7 +329,9 @@ left are named ones.
 
 **M4. The switch.** In one sitting, because the processor artifact is shared: `vexelray-framework-processor` is
 emptied to its two dependencies; `-api` loses the generic annotations; the tool runs on every consumer and the
-template's `files/`; `vexelray-gui-core` drops its `Settings` and `AppHome` for `vexelray-runtime-home`'s (D14); every consumer builds and its tests pass. One commit per repository. A consumer that fails is
+template's `files/`; `vexelray-gui-core` drops its `Settings` and `AppHome` for `vexelray-runtime-home`'s (D14); `vexelray-gui-automation` drops its generic half for
+`vexelray-runtime-automation`'s, serves `RuntimeCommands` under its GUI verbs and fills a `Desk` from `BackgroundRun`
+(MQ5), and its consumers import the moved classes from the runtime's package; every consumer builds and its tests pass. One commit per repository. A consumer that fails is
 fixed forward the same day or the sitting is undone (each repository's commit reverted) and M3 resumes. **Why not
 consumer by consumer:** two annotation vocabularies in the stack at once means two processors on one class path,
 which the runtime's profile selection refuses, and keeping both alive is the legacy v1 forbids.
