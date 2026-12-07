@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5 next. D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5's runtime side done the same day, gui-automation's rebuild on it next. D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
 yes.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
@@ -135,7 +135,7 @@ class's body for what it names of the GUI.
 
 The runtime's generator says what it leaves for the GUI profile: *"the window, the build bill, the bus graph text,
 close hearers, answer hearers, the icon, views, draws"* (`Generator.java`, line 4). Some of that is written since
-(build, bus graph, topics, again). The rest needs the SPI to give a profile a way in. Each item below is additive to
+(build, topics, again; not the bus graph text, found at MQ5). The rest needs the SPI to give a profile a way in. Each item below is additive to
 the runtime's API, lands with a test there, and is shown first with a made-up profile in `-testing`, as `Lifecycle`'s
 extra stages were.
 
@@ -280,8 +280,34 @@ D9 (986ed40), with `-testing`'s `KioskProfile` (a member, a view, `@Paint`) and 
 - **D16, ruled out** (the author, 2026-12-06): `LivenessPolicy` stays whole in the framework, a GUI-only guard that
   mediates what a person sees. A headless runtime keeps reporting a stall and running.
 
-Left in M1: MQ5. `vexelray-gui-core` taking `vexelray-runtime-home` (D14's other half) moved to M4 (the author,
-2026-12-06).
+`vexelray-gui-core` taking `vexelray-runtime-home` (D14's other half) moved to M4 (the author, 2026-12-06).
+
+**MQ5, the runtime's side, done (2026-12-06)**, in `vexelray-runtime` on `develop` (c2407e3). `ottermate --launch`
+drives the acceptance runtime headless: `hello`, `log`, `settle`, `hear`, `replay` (`differ=0`) and `stop`, which closes
+it in order and ends the process with 0. What reading the bodies found, and where it differs from MQ5's text:
+
+- **The line held by file, not quite by import.** The ten files import nothing of the GUI, but three reach it inside
+  the package or by full name. `AutomationServer` calls vexelray-os's `BackgroundRun` (the tray's check-in, which way
+  the windows face, an announcement, the idle hold) and `dev.vexelray.diag.Diagnostics`; it is handed a `Desk` now,
+  which the GUI's host fills from `BackgroundRun` and a headless one leaves empty, so nobody checks in to a daemon.
+  `Schema` listed every GUI verb class's `HELP`; it reads the served `Commands`' help lines now (three new defaults:
+  `help`, `changes`, `fields`). `Hearing` took the GUI driver's await constant. `Discovery`, on the other side of the
+  line in MQ5's list, names only gui-core's `AppHome`, and moved with `-home`'s. `Domains`, on the generic side, is the
+  GUI's table of unbuilt GUI verbs, and stays.
+- **The windowless verbs are new code, not moved.** In the GUI they are answered by `Windows` and `Automation`, the
+  GUI's half. The runtime's are `RuntimeCommands` over a `Host`: `settle` (what the host owes), `replay`
+  (`Host.replay`), `bus graph`, `hear` and the rest, `log`, `mark`, and `stop`, which has no GUI counterpart.
+- **Opt-in, as the framework's starter is.** `-host` does not depend on `-automation`: a runtime names
+  `RuntimeDriver::open` through `Headless.driven`, so a binary that does not ask never links a listening socket
+  (`Launch.FRAMEWORK_KEYS`' reason). The launch is read as `Driver` reads it (`Requests`).
+- **No bus graph yet.** §3 says the runtime's generator writes it; it writes `topics()` and not `busGraph()`. Its
+  daemons have no line in the graph's version 2, so writing it is a format change for the Inspector, not a port. Until
+  then `hear` names a topic by its constant, and `bus graph` says none is declared. D2 needs it by M2.
+
+Left in M1: `vexelray-gui-automation` rebuilt on `vexelray-runtime-automation`, driving a window as before. It is a
+package move for every consumer of the moved classes: the framework's `Driver`, `vexelray-designer`,
+`vexelray-inspector` (`Child`, `ListRuns`), `vexelray-maistro`, and gui's `-automation-window`, `-demo` and
+`-inspector-link`.
 
 **M2. `Shell` on `Host`** (D1, D2, D7, D12, and the framework's side of D13 and D15–D17). Inside the framework only: `-shell`'s generic half is deleted, `Shell extends
 Host`, `-core`'s moved types are deleted and their users import the runtime's. The old processor stays and now writes
