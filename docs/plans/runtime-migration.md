@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1 next. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps done the same day, its operational half next. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
 yes.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
@@ -242,6 +242,21 @@ writes a bug report. `vexelray-gui-core` takes `vexelray-runtime-home` (D14) and
 automation's generic half (MQ5) moves to `vexelray-runtime-automation`, and `ottermate` drives the acceptance
 runtime headless (`replay`, the log level, the bus, a clean shutdown) before `vexelray-gui-automation` is rebuilt on
 it and drives a window as before.
+
+**M1's runtime gaps done (2026-12-06)**, in `vexelray-runtime` on `develop`: D10 (9f45f38), D3–D5 (f288769), D8 and
+D9 (986ed40), with `-testing`'s `KioskProfile` (a member, a view, `@Paint`) and the processor tests' `PaintingKiosk`
+(its check and registration). Where it differs from §3:
+
+- **D8**: a draw is registered by `Profile.after(plan, entry)`, statements written after a part's own construction
+  with `{field}` for its field, not by `members`: a member is a method of the wiring, and cannot run once the view is
+  built. A profile's `Check`s run once, over every round so far, when the profile is known (every loaded profile's
+  for a library); `annotations()` met under another profile are an error at each use.
+- **D9**: a check reads a body through `BodyCheck.watch(env, watcher)` with its own `Rules`, and `Frame` for a body
+  run in every frame. It finds a method by name when the class is analyzed, since javac enters a round's classes
+  afresh and the elements a round gave are not the ones analyzed.
+- **D10**: `answerHearers()` is written only when some part hears an `Answer`; the base's empty list stands otherwise.
+
+The operational half (D13–D17) and MQ5 are next.
 
 **M2. `Shell` on `Host`** (D1, D2, D7, D12, and the framework's side of D13 and D15–D17). Inside the framework only: `-shell`'s generic half is deleted, `Shell extends
 Host`, `-core`'s moved types are deleted and their users import the runtime's. The old processor stays and now writes
