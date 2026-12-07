@@ -166,7 +166,7 @@ Each is green before the next starts, and each ends with a commit on `develop` i
   framework, GUI, engine, tactroller and codec, since 0.2.1 needs the stack it was built with; `pontif-framework`'s
   `pontif-host` (`d19ff9cc`) moved the framework and atchung. Each passes `mvn verify` on them (84, 346 and 17
   tests). `vex-4mat` has no remote either, as `phasearray` has none.
-- **The baseline**: 37 files across 16 rows of `MANIFEST.tsv`, from the framework at `5bbb48e`. Two captures of the
+- **The baseline**: 35 files across 16 rows of `MANIFEST.tsv`, from the framework at `5bbb48e`. Two captures of the
   same commits are the same files, once each wiring's build-bill time is written `<built>` (the tool does it).
   M3 should expect each bill's module commits to differ too, since the framework's will have moved.
 - **One more consumer:** `vexelray-codec/demos/video-player`, an application outside codec's reactor that §6 did
