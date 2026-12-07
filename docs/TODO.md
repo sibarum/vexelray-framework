@@ -683,7 +683,11 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
       costs:** v1 then freezes `vexelray-runtime-api` too, so the runtime drafts an application can name (the
       bindings' names, BQ8; `@Local`, `@Deadline`, `@IdempotencyKey`) are ruled or marked experimental first, and
       the freeze pass below covers the runtime's surface. MQ2 (`session`/`fixed`), MQ3 (the close round stays the GUI's) and
-      MQ4 (every consumer on 0.2.x and `develop`) ruled, so the plan is fully ruled and M0 can start.
+      MQ4 (every consumer on 0.2.x and `develop`) ruled, and M0 is done. **Widened 2026-12-06:** the plan's §2
+      now also moves the operational half (logging setup, the settings file and `AppHome`, replay, liveness, restart,
+      the bug report: D12–D17), which a headless runtime had none of. `Settings` and `AppHome` leave
+      `vexelray-gui-core` (D14), so that is one more import every application changes before v1. MQ5 (a generic half
+      for automation) is open.
 
 - [ ] **The public surface has not had a freeze pass.** When the rest of this section is done: read every
       public type and ask whether anything would be renamed or restructured today, fix it, then mark what

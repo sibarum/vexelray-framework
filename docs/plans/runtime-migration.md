@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1 next.** This is the plan `vexelray-runtime`'s
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1 next. §2's operational half (D12–D17) added the same day, and MQ5 is open.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
 built yet. §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
@@ -76,6 +76,56 @@ class, with no copy left behind here.
   logs nothing itself"*. **Why it is safe:** the rule's reason is where the dependency edges fall and testing with no
   GPU, and both still hold; `vexelray-runtime-core` is JDK and atchung only, which its architecture guard enforces.
 
+### The operational half (added 2026-12-06)
+
+The table above moves the container: annotations, lanes, the bus's doors, the processor. Under it, `-shell` holds a
+second layer that is just as generic, the run's own machinery: logging, the settings file, replay, liveness, restart,
+the bug report. A headless runtime needs every one of these and has none of them today. Found by reading every
+`-shell` class's imports and javadoc against the runtime's tree; each decision below was then checked against the
+class's body for what it names of the GUI.
+
+- **D12. `StackCheck` and `BuildInfo` are deleted here; the runtime's are used.** Both are already in the runtime:
+  `StackCheck` in `-host` (7 of 265 lines differ), `BuildInfo` in `-core`, which departed on purpose
+  (`frameworkIssues()` and `FRAMEWORK` became `issuesOf(part)`, and `RUNTIME` was added). §2's delete list missed
+  them. `About` reads `issuesOf("vexelray-framework")` in place of `frameworkIssues()`. M2.
+- **D13. The runtime's host sets up logging.** `Logs.start` (mode defaults, `--log`, where the file goes) runs for
+  every windowed application, and nothing runs it for a headless one: the runtime never calls `Logging.configure`.
+  So the stack's promise that every application is configured at the edge (`../atchung/docs/logging.md`) holds for
+  half of it. `Logs` moves to `vexelray-runtime-host` and runs from `Host`'s start, taking `RuntimeInfo` where it took
+  `AppInfo` (it reads only the name). Its folder comes from `AppHome` (D14); what it takes from `NativePlatform` is
+  checked at M1, and goes to the host if it is more than the folder. M1 in the runtime, M2 here.
+- **D14. The settings file and the application's folder move to the runtime, in a JDK-only artifact.** `Settings`
+  and `AppHome` are in `vexelray-gui-core` and import nothing but the JDK and gui-core's `@Stability`. Two things
+  follow from where they are. The runtime's `Host.stored` is a hook no host overrides, so a headless runtime has no
+  settings file, though `@Setting`'s javadoc names `$HOME/.{appName}/settings.properties`. And an application's
+  `-core` takes a GUI artifact to read one: `Pix`, `mainframe`, `phasearray`, the text editor, `vex-4mat`, `maistro`,
+  the fluid demo and `vexplore` import them from a `-core` module (about 50 files, and the template's `files/`).
+  **Where:** a new `vexelray-runtime-home`, JDK only, holding `Settings` and `AppHome` as they are. `HeadlessHost`
+  overrides `stored` with it, and `vexelray-gui-core` takes it in place of its own copies (the bootstrap order already
+  builds `vexelray-runtime` before `vexelray-gui`). **Why its own artifact and not `-core`:** gui-core then takes a
+  JDK-only jar, not the runtime's lanes and bus, so no new edge reaches the GUI. **The cost:** a package move for
+  every application that names them. The tool's table (D11) takes the row, and it is the same kind of import
+  rewrite §4 already asks for. M1 in the runtime and `vexelray-gui`, M4 for applications.
+- **D15. Replay and its recording move to the runtime.** `InputRecording` names nothing of the GUI. `Replay` builds
+  the application again on a shell of its own and runs its logic tick by tick, which is `Wiring.again()` (already the
+  runtime's) on a `Host`, with the runtime's lifecycle stages where it calls `Phase.CONFIG` and `Phase.MODEL`. What it
+  compares is the logic's sends, which a headless runtime has the same. Its *"widget writes"* wording is the
+  framework's ROADMAP's and becomes *"the same sends"*. The `replay` command stays on the GUI's automation socket
+  until MQ5. M1, M2.
+- **D16. `LivenessPolicy` splits along the line it already draws.** Its own javadoc tells a lane's stall apart from
+  the main thread's. The lane half (`stallThreshold`, `onStall`, `Context` with exit and restart, `exitGrace`) is the
+  runtime's: a stalled daemon needs a policy as much as a stalled component. It is handed back by either profile. The
+  main-thread half (`onMainThreadStall`, `MainThreadContext`, the close gate an exit goes through) stays here, as the
+  GUI profile's hand-back extending the runtime's. No consumer provides a `LivenessPolicy`, so the split changes no
+  application. M1, M2.
+- **D17. `Relaunch` and `BugReport` move to the runtime's host; what asks for them stays.** `Relaunch` is a value
+  saying how this process was started. R6a restarts a native shard, so a headless runtime needs it too. `BugReport`
+  writes the zip (the system, the logs, the runs that did not close, everything scrubbed) and names nothing of the
+  GUI. `Shell#restart`, `BugReportPrompt` and `About` stay here, and use them. M1, M2.
+
+**Stays, checked:** `Heard` is `Frames`' (the headless GUI test runner), `HookFailures` reports frame hooks, and
+`Apps` and `Links` are the desktop suite's (an installed application, a target handed to the desktop).
+
 ## 3. What the runtime needs first (in `vexelray-runtime`, additive)
 
 The runtime's generator says what it leaves for the GUI profile: *"the window, the build bill, the bus graph text,
@@ -118,6 +168,7 @@ import rewrite"*. This is the table:
 | `dev.vexelray.framework.core.{Lanes, Timer, Watchdog, Disposer, Stalled, MainThreadBeat, WakeSource, Launch, Ask, Answer}` | `dev.vexelray.runtime.core.*` |
 | `@View(window = "tools")` | `@View @InWindow("tools")` |
 | `RunMode.WINDOWED`, `RunMode.FRAMES`; `@OnMode(RunMode.X)`; `launch.mode() == RunMode.X` | `Launch.SESSION`, `Launch.FIXED` (MQ2, ruled); `@OnMode(Launch.SESSION)`; `launch.mode().equals(Launch.SESSION)` |
+| `dev.vexelray.gui.core.app.{Settings, AppHome}` | `dev.vexelray.runtime.home.*` (D14), from `vexelray-runtime-home` |
 | `Shell` | unchanged, and now a `Host` |
 
 **Where the meaning differs**, each a diff the golden comparison (M3) is allowed to show, or a compile error it is
@@ -184,9 +235,11 @@ Each is green before the next starts, and each ends with a commit on `develop` i
   says what was compared and why the rest stays.
 
 **M1. The runtime's gaps** (§3, D3–D5 and D8–D10), in `vexelray-runtime`, each with its test, and a made-up profile in
-`-testing` that writes a member, drives a view and adds a body check.
+`-testing` that writes a member, drives a view and adds a body check. Then the operational half (§2, D13–D17), each
+shown working on `Headless` first: the acceptance runtime logs to its file, reads a stored setting, replays a run, and
+writes a bug report. `vexelray-gui-core` takes `vexelray-runtime-home` (D14) and drops its own copies.
 
-**M2. `Shell` on `Host`** (D1, D2, D7). Inside the framework only: `-shell`'s generic half is deleted, `Shell extends
+**M2. `Shell` on `Host`** (D1, D2, D7, D12, and the framework's side of D13 and D15–D17). Inside the framework only: `-shell`'s generic half is deleted, `Shell extends
 Host`, `-core`'s moved types are deleted and their users import the runtime's. The old processor stays and now writes
 calls to the runtime's doors. Consumers are rebuilt, not edited: a consumer that imports a moved `-core` type
 (`Launch`, `Ask`, `Timer`, …) is the only kind that changes here, by the tool, and the golden diff is the doors'
@@ -303,3 +356,14 @@ Asked one at a time, in this order, each with the recommendation and why.
 
   **Where to doubt it:** if any of the 0.1.x three is still wanted, its catch-up to 0.2 should come before M0, so the
   baseline holds it.
+- **MQ5. Does automation get a generic half? Open** (added 2026-12-06, with §2's operational half). Today the
+  automation socket is the GUI's from end to end: `Driver` imports the GUI throughout, so no headless runtime can be
+  driven by `ottermate`, even for what has no window in it. **Recommended:** the socket, its protocol and the
+  windowless commands (`replay`, the log level, reading the bus, a clean shutdown) become the runtime's, and the GUI
+  profile adds its own (keys, clicks, the tree, `shot`) as an extension of that set. **Why:** the knowledge engine's
+  daemons are exactly what an agent needs to drive and read with the same tool, and `replay` (D15) is otherwise a
+  runtime feature only a window can ask for. **The cost:** `ottermate`'s protocol becomes the runtime's contract, so
+  v1 (MQ1) freezes it, and the socket's code sits in `vexelray-gui-automation` today, a third repository in M1.
+  **Where to doubt it:** it is the one item here that is a want rather than a gap. A headless runtime has its link
+  (`vexelray-runtime-link`) and its logs, and the migration can land without it. Saying no now and adding it after
+  v1 is additive.
