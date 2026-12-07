@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
-Status: **drafted 2026-12-05, for ruling; MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) ruled the same day, MQ4 open.** This is the plan `vexelray-runtime`'s
+Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
 built yet. §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
@@ -270,7 +270,8 @@ Asked one at a time, in this order, each with the recommendation and why.
   for this migration.** Q5's *"your parent is stopping"* half was settled with links (clean-slate §5.1), and no
   headless runtime asks to veto its own shutdown yet. Generalising later is additive (a runtime stage the GUI's close
   round fires), so nothing here closes the door.
-- **MQ4. Which consumers are held to the bar.** Recommended: **every repository on 0.2.x and on `develop`** (the first
+- **MQ4. Which consumers are held to the bar. Ruled: every repository on 0.2.x and on `develop`** (the author,
+  2026-12-06), as recommended, with the exclusions below. The case as put: every repository on 0.2.x and on `develop` (the first
   fifteen rows of §6, `pontif-framework`, `phasearray` and `vex-4mat` included, after a bump from 0.2.0 to 0.2.1 at
   M0). **Left out, each for its reason:**
   - `vexelray-mini`, `vexelray-sim-fluid` and `vexelray-sim-rigid`: they are on 0.1.x and refused by 0.2 already.

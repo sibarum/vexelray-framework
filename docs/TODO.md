@@ -682,8 +682,8 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
       only softening, a compatibility shim, is the legacy v1 forbids. So it lands before v1 or never. **What it
       costs:** v1 then freezes `vexelray-runtime-api` too, so the runtime drafts an application can name (the
       bindings' names, BQ8; `@Local`, `@Deadline`, `@IdempotencyKey`) are ruled or marked experimental first, and
-      the freeze pass below covers the runtime's surface. MQ2 (`session`/`fixed`) and MQ3 (the close round stays the GUI's) ruled; MQ4 is still
-      open.
+      the freeze pass below covers the runtime's surface. MQ2 (`session`/`fixed`), MQ3 (the close round stays the GUI's) and
+      MQ4 (every consumer on 0.2.x and `develop`) ruled, so the plan is fully ruled and M0 can start.
 
 - [ ] **The public surface has not had a freeze pass.** When the rest of this section is done: read every
       public type and ask whether anything would be renamed or restructured today, fix it, then mark what
