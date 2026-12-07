@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps done the same day, its operational half next. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; gui-core's side of D14 and MQ5 next. D16 ruled out the same day. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
 yes.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
@@ -113,7 +113,9 @@ class's body for what it names of the GUI.
   compares is the logic's sends, which a headless runtime has the same. Its *"widget writes"* wording is the
   framework's ROADMAP's and becomes *"the same sends"*. The `replay` command stays on the GUI's automation socket
   until MQ5. M1, M2.
-- **D16. `LivenessPolicy` splits along the line it already draws.** Its own javadoc tells a lane's stall apart from
+- **D16. `LivenessPolicy` splits along the line it already draws. Ruled out** (the author, 2026-12-06): the policy
+  stays the GUI's whole, a guard of what a person sees, and a headless runtime keeps reporting a stall and running.
+  What was proposed: Its own javadoc tells a lane's stall apart from
   the main thread's. The lane half (`stallThreshold`, `onStall`, `Context` with exit and restart, `exitGrace`) is the
   runtime's: a stalled daemon needs a policy as much as a stalled component. It is handed back by either profile. The
   main-thread half (`onMainThreadStall`, `MainThreadContext`, the close gate an exit goes through) stays here, as the
@@ -256,7 +258,27 @@ D9 (986ed40), with `-testing`'s `KioskProfile` (a member, a view, `@Paint`) and 
   afresh and the elements a round gave are not the ones analyzed.
 - **D10**: `answerHearers()` is written only when some part hears an `Answer`; the base's empty list stands otherwise.
 
-The operational half (D13–D17) and MQ5 are next.
+**M1's operational half, the runtime's side, done (2026-12-06)**, in `vexelray-runtime` on `develop`, each shown on
+`Headless` and in the acceptance runtime (b84ce0e):
+
+- **D14** (6f9a1d1): `vexelray-runtime-home`, JDK only (a guard holds it so), with `AppHome` and `Settings` as
+  gui-core has them, `@Stability` dropped. `Headless` opens the settings file before the first phase, after adopting a
+  former name's folder as `VexelApplication` does, and `HeadlessHost` answers `Host.stored` from it.
+- **D13** (b76f695): `Logs` is `-host`'s, public. It takes a `Predicate<Path>` to redirect native standard error in
+  place of `NativePlatform`, so the runtime names no OS binding; the GUI's host hands `NativePlatform`'s. The folder
+  needed no change: `LogConfig` already names `AppHome`'s. `Headless` now configures logging before `StackCheck`, in
+  `VexelApplication`'s order.
+- **D17** (8e312b0, 7362c70): `Relaunch` and `BugReport` are `-host`'s, public. `UncleanExits` was already in
+  `-core` from the skeleton, and is now public. `Headless` waits for a predecessor, keeps a marker outside an
+  automation or test run, and for an earlier run that left one, with nobody to ask, writes the report beside the log
+  and says where.
+- **D15** (9381cc9): `InputRecording` and `Replay` are `-core`'s, beside `Host`, which already had a replay's half.
+  `Host.replay()`; how a replay's parts are built is the host's to say (`replayHost`, `rebuild`), which `Shell`
+  overrides with `CONFIG` and `MODEL` at M2.
+- **D16, ruled out** (the author, 2026-12-06): `LivenessPolicy` stays whole in the framework, a GUI-only guard that
+  mediates what a person sees. A headless runtime keeps reporting a stall and running.
+
+Left in M1: `vexelray-gui-core` taking `vexelray-runtime-home` (D14's other half), and MQ5.
 
 **M2. `Shell` on `Host`** (D1, D2, D7, D12, and the framework's side of D13 and D15–D17). Inside the framework only: `-shell`'s generic half is deleted, `Shell extends
 Host`, `-core`'s moved types are deleted and their users import the runtime's. The old processor stays and now writes
