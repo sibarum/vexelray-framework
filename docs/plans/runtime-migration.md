@@ -1,7 +1,8 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1 next. §2's operational half (D12–D17) added the same day, and MQ5 is open.** This is the plan `vexelray-runtime`'s
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1 next. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
+yes.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
 built yet. §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
@@ -237,7 +238,10 @@ Each is green before the next starts, and each ends with a commit on `develop` i
 **M1. The runtime's gaps** (§3, D3–D5 and D8–D10), in `vexelray-runtime`, each with its test, and a made-up profile in
 `-testing` that writes a member, drives a view and adds a body check. Then the operational half (§2, D13–D17), each
 shown working on `Headless` first: the acceptance runtime logs to its file, reads a stored setting, replays a run, and
-writes a bug report. `vexelray-gui-core` takes `vexelray-runtime-home` (D14) and drops its own copies.
+writes a bug report. `vexelray-gui-core` takes `vexelray-runtime-home` (D14) and drops its own copies. Last,
+automation's generic half (MQ5) moves to `vexelray-runtime-automation`, and `ottermate` drives the acceptance
+runtime headless (`replay`, the log level, the bus, a clean shutdown) before `vexelray-gui-automation` is rebuilt on
+it and drives a window as before.
 
 **M2. `Shell` on `Host`** (D1, D2, D7, D12, and the framework's side of D13 and D15–D17). Inside the framework only: `-shell`'s generic half is deleted, `Shell extends
 Host`, `-core`'s moved types are deleted and their users import the runtime's. The old processor stays and now writes
@@ -356,7 +360,14 @@ Asked one at a time, in this order, each with the recommendation and why.
 
   **Where to doubt it:** if any of the 0.1.x three is still wanted, its catch-up to 0.2 should come before M0, so the
   baseline holds it.
-- **MQ5. Does automation get a generic half? Open** (added 2026-12-06, with §2's operational half). Today the
+- **MQ5. Does automation get a generic half? Ruled yes** (the author, 2026-12-06), as recommended, for the reason
+  below. **What reading `vexelray-gui-automation` found, so M1 knows its size:** the half that names no GUI type is
+  already separate by file. `AutomationServer`, `Sockets`, `Commands`, `Capability`, `Schema`, `Domains`, `Hearing`,
+  `BusGraph`, `Replays` and `Timeline` (about 2.8k lines) import nothing of the GUI. `Automation` (2k lines),
+  `Windows`, `Selector`, `RecorderVerbs`, `LoopVerbs`, `Look` and the rest are the GUI's. That half-and-half split is
+  the target: the first set moves to a new `vexelray-runtime-automation`, served by `HeadlessHost` and by `Shell`,
+  and `vexelray-gui-automation` keeps the second set as the GUI's verbs on top of it. `ottermate` drives either.
+  Their bodies are read at M1 before the line is final, as D13 to D17's were. The case as put: Today the
   automation socket is the GUI's from end to end: `Driver` imports the GUI throughout, so no headless runtime can be
   driven by `ottermate`, even for what has no window in it. **Recommended:** the socket, its protocol and the
   windowless commands (`replay`, the log level, reading the bus, a clean shutdown) become the runtime's, and the GUI

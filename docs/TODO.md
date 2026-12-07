@@ -686,8 +686,9 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
       MQ4 (every consumer on 0.2.x and `develop`) ruled, and M0 is done. **Widened 2026-12-06:** the plan's §2
       now also moves the operational half (logging setup, the settings file and `AppHome`, replay, liveness, restart,
       the bug report: D12–D17), which a headless runtime had none of. `Settings` and `AppHome` leave
-      `vexelray-gui-core` (D14), so that is one more import every application changes before v1. MQ5 (a generic half
-      for automation) is open.
+      `vexelray-gui-core` (D14), so that is one more import every application changes before v1. MQ5 ruled yes (the
+      author, 2026-12-06): automation's windowless half becomes the runtime's, so `ottermate` drives a headless
+      runtime too, and v1 freezes its protocol as the runtime's contract.
 
 - [ ] **The public surface has not had a freeze pass.** When the rest of this section is done: read every
       public type and ask whether anything would be renamed or restructured today, fix it, then mark what
