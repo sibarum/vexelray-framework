@@ -2,8 +2,8 @@ package ${packageName};
 
 import dev.vexelray.framework.api.Component;
 import dev.vexelray.framework.api.Subscribe;
-import dev.vexelray.framework.core.Answer;
-import dev.vexelray.framework.core.Ask;
+import dev.vexelray.runtime.core.Answer;
+import dev.vexelray.runtime.core.Ask;
 import dev.vexelray.framework.core.CloseAnswer;
 import dev.vexelray.framework.core.CloseRequested;
 import sibarum.atchung.Sender;

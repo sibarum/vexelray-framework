@@ -36,7 +36,7 @@ class FramesTest {
         System.setProperty(DEMO.name() + ".home", home.toString());
         shell = VexelApplication.tree(new Wiring() {
             @Override
-            public AppInfo info() {
+            public AppInfo app() {
                 return DEMO;
             }
         }, new String[0]);

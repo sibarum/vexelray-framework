@@ -1,6 +1,6 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.core.Launch;
+import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.framework.core.Phase;
 import dev.vexelray.gui.core.style.Theme;
 import org.junit.jupiter.api.Test;
@@ -113,7 +113,7 @@ final class ShellTest {
     void theLaunchAndTheAppInfoAreAlwaysThere() {
         Shell shell = shell();
         assertEquals("demo", shell.info().name());
-        assertEquals(dev.vexelray.framework.api.RunMode.WINDOWED, shell.launch().mode());
+        assertEquals(dev.vexelray.runtime.core.Launch.SESSION, shell.launch().mode());
     }
 
     /**

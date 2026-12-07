@@ -5,8 +5,14 @@ import dev.vexelray.diag.Diagnostics;
 import dev.vexelray.framework.api.FrameStage;
 import dev.vexelray.framework.api.RunMode;
 import dev.vexelray.framework.api.Stability;
-import dev.vexelray.framework.core.Disposer;
-import dev.vexelray.framework.core.Launch;
+import dev.vexelray.runtime.core.BuildInfo;
+import dev.vexelray.runtime.core.Disposer;
+import dev.vexelray.runtime.core.Faults;
+import dev.vexelray.runtime.core.Launch;
+import dev.vexelray.runtime.core.UncleanExits;
+import dev.vexelray.runtime.host.Logs;
+import dev.vexelray.runtime.host.Relaunch;
+import dev.vexelray.runtime.host.StackCheck;
 import dev.vexelray.framework.core.Phase;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.WindowControls;
@@ -106,15 +112,15 @@ public final class VexelApplication {
      * {@code null} rather than a second code path.
      */
     static void run(Wiring wiring, String[] args, Function<WindowConfig, NativeWindow> windows) {
-        AppInfo info = wiring.info();
+        AppInfo info = wiring.app();
         // Before the bus exists, let alone anything publishing on it. See Faults for why the framework owns
         // this answer and why it is still a halt.
-        Faults.install(info);
+        Faults.install(wiring.info());
         String[] argv = osArguments(args);
         Launch launch = parseOrExit(argv, info);
         // First thing after the flags are known: the mode (an automation run is the loudest) and the level
         // come from them, and the probe decides once, at class load, from the mode.
-        Logs.start(info, launch);
+        Logs.start(wiring.info(), launch, VexelApplication::redirectStandardError);
         // A restart waits for the process it replaces before opening anything: the settings that process saves on
         // the way out, and its window's placement, are this one's to read (Relaunch).
         Relaunch.awaitPredecessor(launch);
@@ -137,7 +143,8 @@ public final class VexelApplication {
         shell.again(wiring.again());
         shell.arguments(java.util.Arrays.asList(argv));
         UncleanExits exits = unclean();
-        try (Disposer disposer = shell.disposer()) {
+        try (shell) {
+            Disposer disposer = shell.disposer();
             try {
                 build(wiring, shell, disposer, info, launch, windows, exits);
             } catch (Throwable stopped) {
@@ -214,10 +221,10 @@ public final class VexelApplication {
      * the hand-written capture entry points each had to say for themselves in a comment.
      */
     public static Shell tree(Wiring wiring, String[] args) {
-        AppInfo info = wiring.info();
-        Faults.install(info);
+        AppInfo info = wiring.app();
+        Faults.install(wiring.info());
         Launch launch = parseOrExit(osArguments(args), info);
-        Logs.start(info, launch);
+        Logs.start(wiring.info(), launch, VexelApplication::redirectStandardError);
         Shell shell = new Shell(launch, info);
         shell.build(wiring.build());
         shell.busGraph(wiring.busGraph());
@@ -228,7 +235,7 @@ public final class VexelApplication {
             // model is concerned, and one whose picture comes from a component would otherwise be captured
             // before anything had composed it. There is no loop to wake, so their wakes stay unconnected --
             // see Shell.startComponents.
-            shell.startComponents();
+            shell.start();
         } catch (RuntimeException | Error e) {
             // The Gui and the clock are registered by the time most failures here can happen, and a caller
             // that never received the Shell has no way to close them.
@@ -252,7 +259,7 @@ public final class VexelApplication {
      * which runs these frames and hears and waits on the test's own thread.
      */
     public static void frame(Shell shell) {
-        AppInfo info = shell.info();
+        AppInfo info = shell.appInfo();
         // In single-thread mode the frame runs the logic's tick, as the loop's APP hook does.
         shell.runLogicOnMain();
         dev.vexelray.gui.core.spi.Seams.of(shell.gui())
@@ -602,9 +609,9 @@ public final class VexelApplication {
         // publishers exist, and the wiring has only just finished making them. Its wake is connected on the way, so
         // a tick that delivered nudges the loop without the wiring saying so. See Logic, which the generated wiring
         // reaches through Inboxes.
-        shell.startComponents();
+        shell.start();
 
-        if (launch.mode() == RunMode.WINDOWED) {
+        if (Launch.SESSION.equals(launch.mode())) {
             // Render on demand: park until something says a frame is due. Through the shell, which tells the main
             // thread's beat the loop is parking, so the watchdog takes a quiet window for idle and not for a wedge.
             app.pacing(shell::nanosUntilNextFrame)
@@ -692,6 +699,14 @@ public final class VexelApplication {
         String issues = build.issues().getOrDefault(build.group() + ":" + build.artifact(), "");
         new BugReportPrompt(shell, new BugReportPrompt.Contents(info.name(), name,
                 About.summary(name, build), issues, config.mode().name(), config.logFile(), exits.ended())).offer();
+    }
+
+    /**
+     * Point native standard error at {@code file} through the platform, when the process has none, and say whether it
+     * did: what the runtime's {@link Logs} asks of a host, since naming an OS binding is the GUI's to do (D13).
+     */
+    private static boolean redirectStandardError(java.nio.file.Path file) {
+        return NativePlatform.current().redirectStandardError(file);
     }
 
     private static void installMark(Icon icon) {

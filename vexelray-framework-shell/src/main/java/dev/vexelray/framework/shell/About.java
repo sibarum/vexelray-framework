@@ -1,5 +1,6 @@
 package dev.vexelray.framework.shell;
 
+import dev.vexelray.runtime.core.BuildInfo;
 import dev.vexelray.framework.core.Open;
 import dev.vexelray.framework.core.WindowClosed;
 import dev.vexelray.framework.core.WindowOpened;
@@ -53,6 +54,12 @@ import java.util.Map;
  * click, and gets none.
  */
 final class About {
+
+    /**
+     * The framework's part in a build bill, {@code group:artifact}: where its issue tracker and version are read from
+     * ({@link BuildInfo#issuesOf}). The runtime's {@code BuildInfo} names nothing of the framework's (D12).
+     */
+    static final String FRAMEWORK = "dev.vexelray.framework:vexelray-framework-shell";
 
     /** The window's name: in the settings file, where its placement is remembered, and on the automation socket. */
     static final String KEY = "about";
@@ -207,7 +214,7 @@ final class About {
         IconButton licenses = tile(g, Icon.FILE, "Licenses", "Third-party licenses", "about-licenses")
                 .enabled(!notices.isEmpty());
         g.mailbox(Button.PRESSED, licenses.address(), p -> g.bus().publish(Open.TOPIC, new Open(notices)));
-        String issues = build.frameworkIssues().orElse("");
+        String issues = build.issuesOf(FRAMEWORK).orElse("");
         IconButton report = tile(g, Icon.CAUTION, "Issues", "Framework issues", "about-issues")
                 .enabled(!issues.isEmpty());
         g.mailbox(Button.PRESSED, report.address(), p -> g.bus().publish(Open.TOPIC, new Open(issues)));
@@ -306,7 +313,7 @@ final class About {
 
     /** The framework's version, from its line in the stack; null when it is not stamped. */
     static String frameworkVersion(BuildInfo build) {
-        String prefix = BuildInfo.FRAMEWORK + ":";
+        String prefix = FRAMEWORK + ":";
         for (String part : build.stack()) {
             if (part.startsWith(prefix)) {
                 int at = part.indexOf('@', prefix.length());

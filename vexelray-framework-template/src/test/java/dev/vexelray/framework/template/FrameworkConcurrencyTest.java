@@ -34,38 +34,21 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class FrameworkConcurrencyTest {
 
-    private static final String CORE = "dev.vexelray.framework.core.";
     private static final String SHELL = "dev.vexelray.framework.shell.";
 
-    /** Every class allowed the constructs, with its reason. */
+    /**
+     * Every class allowed the constructs, with its reason. The lanes, the timer, the watchdog, the main thread's beat,
+     * the logic lane and its crew, the job lane, the sources, the destinations, the recording and the restart are the
+     * runtime's since M2 (runtime-migration.md), and held to its rules in its own repository.
+     */
     static final Map<String, String> INFRASTRUCTURE = Map.ofEntries(
-            // -core
-            entry(CORE + "Lanes", "the lanes themselves: a thread per component lane, the job pool, the lane groups, "
-                    + "and each lane's idle stamp the watchdog reads from outside"),
-            entry(CORE + "Timer", "the timer: one scheduler thread whose firings publish (T7.3's list)"),
-            entry(CORE + "MainThreadBeat", "the watchdog's view of the main thread: written by the frame loop alone, "
-                    + "read from the watchdog's thread, so each field is a single-writer volatile and nothing locks"),
-            entry(CORE + "Watchdog","the watchdog: it must stand outside what it watches, on a thread of its own "
-                    + "(ROADMAP §3), and it reads every thread's stack to report a halt"),
             // -automation
             entry("dev.vexelray.framework.automation.Driver", "the automation driver's socket threads (ROADMAP §3)"),
-            // -shell: the tick and its lanes
-            entry(SHELL + "Logic", "the logic lane, which runs the ticks: its mailbox arrivals, park and wake"),
-            entry(SHELL + "Crew", "the tick scheduler's barrier (ROADMAP §3): the lanes a tick's work is shared "
-                    + "across, and the Phaser they meet at"),
-            entry(SHELL + "Jobs", "the job lane: whether its subscription is closed, read from the job threads"),
-            entry(SHELL + "InputRecording", "the tick's recorder: written by the tick, read whole-tick by a replay on "
-                    + "another thread, fingerprinted by a hasher thread of its own so the tick does not pay for it"),
-            entry(SHELL + "Sources", "the sources' runs: a thread per running key (T7.3's list)"),
-            entry(SHELL + "Destinations", "a destination's connections: a writer thread and a reader thread per key, "
-                    + "the sources' runs for a part that also writes (components.md §12)"),
             // -shell: the process and its seams
-            entry(SHELL + "Shell", "the process's hub: it owns the lanes, counts what the job lane owes, runs a "
-                    + "replay on a lane of its own, and publishes the look in force to every lane"),
+            entry(SHELL + "Shell", "the window's host: it starts the runtime's components once, and publishes the "
+                    + "look in force and the liveness policy to every lane"),
             entry(SHELL + "VexelApplication", "the process lifecycle: the default uncaught-exception handler, the "
                     + "shutdown hook, and the fault it reports once from whichever thread failed"),
-            entry(SHELL + "Relaunch", "the process lifecycle: a restart waits for its predecessor's process to exit, "
-                    + "within a bound"),
             entry(SHELL + "NativeDialogs", "an operating-system seam (T7.3's list): a native picker answers on its "
                     + "own thread, as a future posted back into the frame"),
             entry(SHELL + "Windows", "the automation seam: the claimed GuiApp is published to views(), which the "

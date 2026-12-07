@@ -1,7 +1,8 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.core.Answer;
-import dev.vexelray.framework.core.Ask;
+import dev.vexelray.runtime.core.Senders;
+import dev.vexelray.runtime.core.Answer;
+import dev.vexelray.runtime.core.Ask;
 import dev.vexelray.framework.core.PickFile;
 import dev.vexelray.framework.core.Picked;
 import dev.vexelray.gui.core.Gui;
@@ -55,9 +56,8 @@ final class HeldDialogs implements Dialogs {
     /** The askers already reported as heard by nobody: once each. */
     private final Set<String> unheard = new HashSet<>();
 
-    HeldDialogs(Atchung bus) {
+    HeldDialogs(Atchung bus, Senders senders) {
         this.bus = bus;
-        Senders senders = new Senders(bus);
         this.answers = senders.to(Answer.TOPIC);
         this.picked = senders.to(Picked.TOPIC);
     }

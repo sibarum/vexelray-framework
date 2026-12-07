@@ -1,5 +1,6 @@
 package dev.vexelray.framework.shell;
 
+import dev.vexelray.runtime.core.BuildInfo;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -44,17 +45,17 @@ class BuildInfoTest {
         BuildInfo b = new BuildInfo("dev.sibarum", "pix", "0.1.2-SNAPSHOT", "ef816d9a0123456789+dirty.0a1b2c3d4e5f",
                 List.of("dev.vexelray.framework:vexelray-framework-shell:0.1.2-SNAPSHOT@1e057d6"), "Pix",
                 "2026-10-24T10:00:00Z", "https://example.dev/NOTICES.txt",
-                Map.of(BuildInfo.FRAMEWORK, "https://github.com/sibarum/vexelray-framework/issues"));
+                Map.of(About.FRAMEWORK, "https://github.com/sibarum/vexelray-framework/issues"));
         assertEquals("dev.sibarum.pix", b.coordinates());
         assertEquals("ef816d9a0123456789", b.commit());
         assertTrue(b.dirty());
         assertEquals(java.time.Instant.parse("2026-10-24T10:00:00Z"), b.builtAt().orElseThrow());
-        assertEquals("https://github.com/sibarum/vexelray-framework/issues", b.frameworkIssues().orElseThrow());
+        assertEquals("https://github.com/sibarum/vexelray-framework/issues", b.issuesOf(About.FRAMEWORK).orElseThrow());
 
         BuildInfo old = new BuildInfo("dev.sibarum", "pix", "0.1.2-SNAPSHOT", "ef816d9a", List.of());
         assertFalse(old.dirty());
         assertTrue(old.builtAt().isEmpty(), "a bill from before the plugin wrote the time has none");
-        assertTrue(old.frameworkIssues().isEmpty());
+        assertTrue(old.issuesOf(About.FRAMEWORK).isEmpty());
         assertEquals("", old.name());
         assertEquals("-", BuildInfo.UNKNOWN.coordinates());
     }

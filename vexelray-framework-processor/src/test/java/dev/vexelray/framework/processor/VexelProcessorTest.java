@@ -150,8 +150,8 @@ class VexelProcessorTest {
                 @Configuration(jobs = Paint.class)
                 public final class Painting {}
                 """),
-            Map.entry("dev.vexelray.framework.shell.Jobs", """
-                package dev.vexelray.framework.shell;
+            Map.entry("dev.vexelray.runtime.core.Jobs", """
+                package dev.vexelray.runtime.core; import dev.vexelray.framework.shell.Shell;
                 public final class Jobs {
                     public static <Q, R> void reply(Shell shell, String job, sibarum.atchung.Topic<Q> topic,
                                                     java.util.function.Function<Q, R> run,
@@ -165,8 +165,12 @@ class VexelProcessorTest {
                     }
                 }
                 """),
-            Map.entry("dev.vexelray.framework.shell.Sources", """
-                package dev.vexelray.framework.shell;
+            Map.entry("dev.vexelray.runtime.api.Closer", """
+                package dev.vexelray.runtime.api;
+                public interface Closer { void closeOnStop(AutoCloseable resource); }
+                """),
+            Map.entry("dev.vexelray.runtime.core.Sources", """
+                package dev.vexelray.runtime.core; import dev.vexelray.framework.shell.Shell;
                 public final class Sources {
                     public static <T> sibarum.atchung.Sender<T> sender(Shell shell, String source,
                                                                       sibarum.atchung.Topic<T> topic) {
@@ -175,15 +179,15 @@ class VexelProcessorTest {
                     }
                     public static <Q, R> void run(Shell shell, String source, String thread,
                                                   sibarum.atchung.Topic<Q> request,
-                                                  java.util.function.BiFunction<Q, dev.vexelray.framework.api.Closer, R> run,
+                                                  java.util.function.BiFunction<Q, dev.vexelray.runtime.api.Closer, R> run,
                                                   sibarum.atchung.Topic<R> reply, sibarum.atchung.Topic<?> stop) {
                         Shell.LOG.add("source " + source + " vexel-source-" + thread + " " + request.name() + " -> "
                                 + reply.name() + (stop == null ? "" : " stop " + stop.name()));
                     }
                 }
                 """),
-            Map.entry("dev.vexelray.framework.shell.Destinations", """
-                package dev.vexelray.framework.shell;
+            Map.entry("dev.vexelray.runtime.core.Destinations", """
+                package dev.vexelray.runtime.core; import dev.vexelray.framework.shell.Shell;
                 public final class Destinations {
                     public static final class Write<C> {
                         final String topic;
@@ -220,9 +224,77 @@ class VexelProcessorTest {
                     }
                 }
                 """),
+            // The runtime's -core, stood in for as -shell is: the processor reads names, never these classes, so its path
+            // carries none of the runtime, and a stand-in Shell that is not a Host can be handed to the doors it calls.
+            Map.entry("dev.vexelray.runtime.core.Launch", """
+                package dev.vexelray.runtime.core;
+                public record Launch(String mode, int frames, java.util.Map<String, String> overrides,
+                                     java.util.List<String> rest) {
+                    public static final String SESSION = "session";
+                    public static final String FIXED = "fixed";
+                }
+                """),
+            Map.entry("dev.vexelray.runtime.core.Timer", """
+                package dev.vexelray.runtime.core;
+                public final class Timer {
+                    public Timer(sibarum.atchung.Atchung bus) {}
+                }
+                """),
+            Map.entry("dev.vexelray.runtime.core.Disposer", """
+                package dev.vexelray.runtime.core;
+                public final class Disposer implements AutoCloseable {
+                    private final java.util.List<AutoCloseable> held = new java.util.ArrayList<>();
+                    public <T extends AutoCloseable> T register(T resource) { held.add(resource); return resource; }
+                    public void beforeClose(Runnable action) {}
+                    // The runtime's order and its rule: every one closed, last registered first, and the first failure
+                    // thrown once all have been.
+                    public void close() {
+                        RuntimeException failure = null;
+                        for (int i = held.size() - 1; i >= 0; i--) {
+                            try {
+                                held.get(i).close();
+                            } catch (Exception e) {
+                                if (failure == null) {
+                                    failure = e instanceof RuntimeException r ? r
+                                            : new IllegalStateException("shutdown failed", e);
+                                }
+                            }
+                        }
+                        held.clear();
+                        if (failure != null) {
+                            throw failure;
+                        }
+                    }
+                }
+                """),
+            Map.entry("dev.vexelray.runtime.core.Ask", """
+                package dev.vexelray.runtime.core;
+                public record Ask(long id, String title, String message, java.util.List<String> buttons, String from) {
+                    public static final sibarum.atchung.Topic<Ask> TOPIC = sibarum.atchung.Topic.edge(Ask.class);
+                    public Ask(long id, String title, String message, java.util.List<String> buttons, Class<?> from) {
+                        this(id, title, message, buttons, from.getCanonicalName());
+                    }
+                    public Answer answer(int button) { return new Answer(id, button, from); }
+                    public static Ask info(long id, String title, String message, Class<?> from) {
+                        return new Ask(id, title, message, java.util.List.of("OK"), from);
+                    }
+                }
+                """),
+            Map.entry("dev.vexelray.runtime.core.Answer", """
+                package dev.vexelray.runtime.core;
+                public record Answer(long id, int button, String to) {
+                    public static final sibarum.atchung.Topic<Answer> TOPIC =
+                            sibarum.atchung.Topic.edge(Answer.class, Answer::to);
+                    public Answer(long id, int button) { this(id, button, null); }
+                }
+                """),
+            Map.entry("dev.vexelray.runtime.core.Lanes", """
+                package dev.vexelray.runtime.core;
+                public final class Lanes {}
+                """),
             Map.entry("dev.vexelray.framework.shell.Shell", """
                 package dev.vexelray.framework.shell;
-                import dev.vexelray.framework.core.*;
+                import dev.vexelray.framework.core.*; import dev.vexelray.runtime.core.*;
                 import java.util.*;
                 public final class Shell {
                     public static final List<String> LOG = new ArrayList<>();
@@ -232,16 +304,16 @@ class VexelProcessorTest {
                     private final Disposer disposer = new Disposer();
                     public Shell(Launch launch, Map<String, String> file) { this.launch = launch; this.file = file; }
                     public Launch launch() { return launch; }
-                    public AppInfo info() { return null; }
+                    public AppInfo appInfo() { return null; }
                     public FrameHooks hooks() { return hooks; }
                     public Disposer disposer() { return disposer; }
                     public Shell appearance(Appearance a) { LOG.add("appearance applied"); return this; }
                     public Shell input(InputBackend i) { LOG.add("input handed back"); return this; }
                     public Shell clipboard(ClipboardBackend c) { LOG.add("clipboard handed back"); return this; }
                     public ClipboardBackend clipboard() { return null; }
-                    public dev.vexelray.framework.core.Timer timer() { return new dev.vexelray.framework.core.Timer(sibarum.atchung.Atchung.create()); }
+                    public dev.vexelray.runtime.core.Timer timer() { return new dev.vexelray.runtime.core.Timer(sibarum.atchung.Atchung.create()); }
                     public Shell liveness(LivenessPolicy p) { LOG.add("liveness handed back"); return this; }
-                    sibarum.atchung.Inbox inbox(String name) { LOG.add("inbox " + name); return sibarum.atchung.Atchung.create().tick(null).inbox(name); }
+                    public sibarum.atchung.Inbox inbox(String name) { LOG.add("inbox " + name); return sibarum.atchung.Atchung.create().tick(null).inbox(name); }
                     public Senders senders() { return new Senders(); }
                     public dev.vexelray.gui.core.Gui gui() { return new dev.vexelray.gui.core.Gui(); }
                     public dev.vexelray.gui.core.app.GuiApp app() { return new dev.vexelray.gui.core.app.GuiApp(); }
@@ -258,8 +330,8 @@ class VexelProcessorTest {
             Map.entry("dev.vexelray.framework.shell.Wiring", """
                 package dev.vexelray.framework.shell;
                 public abstract class Wiring {
-                    public abstract AppInfo info();
-                    public BuildInfo build() { return null; }
+                    public abstract AppInfo app();
+                    public dev.vexelray.runtime.core.BuildInfo build() { return null; }
                     public String appId() { return null; }
                     public java.util.List<String> formerNames() { return java.util.List.of(); }
                     public String busGraph() { return null; }
@@ -282,14 +354,14 @@ class VexelProcessorTest {
                 public record AppInfo(String name, String title, int width, int height,
                                       java.util.Set<String> settingKeys) {}
                 """),
-            Map.entry("dev.vexelray.framework.shell.BuildInfo", """
-                package dev.vexelray.framework.shell;
+            Map.entry("dev.vexelray.runtime.core.BuildInfo", """
+                package dev.vexelray.runtime.core; import dev.vexelray.framework.shell.Shell;
                 public record BuildInfo(String group, String artifact, String version, String source,
                                         java.util.List<String> stack, String name, String built, String notices,
                                         java.util.Map<String, String> issues) {}
                 """),
-            Map.entry("dev.vexelray.framework.shell.Senders", """
-                package dev.vexelray.framework.shell;
+            Map.entry("dev.vexelray.runtime.core.Senders", """
+                package dev.vexelray.runtime.core; import dev.vexelray.framework.shell.Shell;
                 public final class Senders {
                     public <T> sibarum.atchung.Sender<T> to(sibarum.atchung.Topic<T> topic) {
                         Shell.LOG.add("senders " + topic.name());
@@ -297,8 +369,8 @@ class VexelProcessorTest {
                     }
                 }
                 """),
-            Map.entry("dev.vexelray.framework.shell.Absences", """
-                package dev.vexelray.framework.shell;
+            Map.entry("dev.vexelray.runtime.core.Absences", """
+                package dev.vexelray.runtime.core; import dev.vexelray.framework.shell.Shell;
                 import java.util.*;
                 public final class Absences {
                     public static final List<String> REPORTED = new ArrayList<>();
@@ -407,8 +479,8 @@ class VexelProcessorTest {
                     public record Chosen(String tree, Object item) {}
                 }
                 """),
-            Map.entry("dev.vexelray.framework.shell.Inboxes", """
-                package dev.vexelray.framework.shell;
+            Map.entry("dev.vexelray.runtime.core.Inboxes", """
+                package dev.vexelray.runtime.core; import dev.vexelray.framework.shell.Shell;
                 public final class Inboxes {
                     public static sibarum.atchung.Inbox of(Shell shell, String name, String lane,
                                                            sibarum.atchung.Topic<?>... hears) {
@@ -707,12 +779,12 @@ class VexelProcessorTest {
                 """, """
                 @Component
                 public final class Zeta {
-                    public Zeta(sibarum.atchung.Sender<dev.vexelray.framework.core.Ask> ask) {}
-                    @Subscribe public void answered(dev.vexelray.framework.core.Answer a) {}
+                    public Zeta(sibarum.atchung.Sender<dev.vexelray.runtime.core.Ask> ask) {}
+                    @Subscribe public void answered(dev.vexelray.runtime.core.Answer a) {}
                 }
                 """, """
-                @Component @Hears(dev.vexelray.framework.core.Answer.class)
-                @dev.vexelray.framework.api.Publishes(dev.vexelray.framework.core.Ask.class)
+                @Component @Hears(dev.vexelray.runtime.core.Answer.class)
+                @dev.vexelray.framework.api.Publishes(dev.vexelray.runtime.core.Ask.class)
                 public final class Alpha { public Alpha(sibarum.atchung.Inbox inbox) {} }
                 """);
         assertEquals(List.of(), compiled.errors());
@@ -723,7 +795,7 @@ class VexelProcessorTest {
         List<String> config = run.phase("config");
         String zeta = hearers.get(1);
         assertTrue(config.stream().anyMatch(l -> l.startsWith("mailbox " + zeta + " ")
-                        && l.contains("dev.vexelray.framework.core.Answer") && l.endsWith("[" + zeta + "]")),
+                        && l.contains("dev.vexelray.runtime.core.Answer") && l.endsWith("[" + zeta + "]")),
                 "Zeta's mailbox is keyed by its own address: " + config);
 
         Compiled plain = build("""
@@ -807,8 +879,8 @@ class VexelProcessorTest {
                 """);
         assertEquals(List.of(), compiled.errors());
         String wiring = Files.readString(compiled.out().resolve("app/DemoAppWiring.java"));
-        assertTrue(wiring.contains("public dev.vexelray.framework.shell.BuildInfo build() {\n"
-                + "        return new dev.vexelray.framework.shell.BuildInfo(\n"
+        assertTrue(wiring.contains("public dev.vexelray.runtime.core.BuildInfo build() {\n"
+                + "        return new dev.vexelray.runtime.core.BuildInfo(\n"
                 + "                \"dev.example\", \"demo\", \"0.1.0-SNAPSHOT\",\n"
                 + "                \"ef816d9a+dirty.0a1b2c3d4e5f\",\n"
                 + "                java.util.List.of(\n"
@@ -1199,7 +1271,7 @@ class VexelProcessorTest {
                 """);
         assertEquals(List.of(), compiled.errors());
         String wiring = Files.readString(compiled.out().resolve("app/DemoAppWiring.java"));
-        assertTrue(wiring.contains("dev.vexelray.framework.shell.Inboxes.of(shell, \"app.Editor\", \"<default>\")"),
+        assertTrue(wiring.contains("dev.vexelray.runtime.core.Inboxes.of(shell, \"app.Editor\", \"<default>\")"),
                 wiring);
 
         Run run = compiled.run(dev.vexelray.framework.api.RunMode.FRAMES, Map.of());
@@ -1641,7 +1713,7 @@ class VexelProcessorTest {
                 """);
         assertEquals(List.of(), compiled.errors());
         assertTrue(Files.readString(compiled.out().resolve("app/DemoAppWiring.java")).contains(
-                "dev.vexelray.framework.shell.Inboxes.mailbox(shell, \"app.Composer\", \"compose\","
+                "dev.vexelray.runtime.core.Inboxes.mailbox(shell, \"app.Composer\", \"compose\","
                         + " \"app.Composer#edited\", app.Edit.TOPIC, composer::edited, 8);"));
         Run run = compiled.run(dev.vexelray.framework.api.RunMode.WINDOWED, Map.of());
         assertEquals(List.of("mailbox app.Composer compose app.Edit 8 []",
@@ -1788,7 +1860,7 @@ class VexelProcessorTest {
                 """);
         assertEquals(List.of(), compiled.errors());
         String wiring = Files.readString(compiled.out().resolve("app/DemoAppWiring.java"));
-        assertTrue(wiring.contains("new app.Composer(dev.vexelray.framework.shell.Inboxes.sender(shell, \"app.Composer\","
+        assertTrue(wiring.contains("new app.Composer(dev.vexelray.runtime.core.Inboxes.sender(shell, \"app.Composer\","
                 + " \"compose\", app.Edit.TOPIC))"), wiring);
         assertTrue(wiring.contains("new app.Toolbar(shell.senders().to(app.Edit.TOPIC))"), wiring);
         assertTrue(wiring.contains("recipes.start(shell.senders().to(app.Edit.TOPIC))"), wiring);
@@ -2142,7 +2214,7 @@ class VexelProcessorTest {
                 config.toString());
         assertTrue(config.contains("source app.Plain vexel-source-plain app.Hush -> app.Told"), config.toString());
         String wiring = Files.readString(compiled.out().resolve("app/DemoAppWiring.java"));
-        assertTrue(wiring.contains("linkRows::run"), wiring);
+        assertTrue(wiring.contains("(request, closer) -> linkRows.run(request, closer::closeOnStop)"), wiring);
         assertTrue(wiring.contains("(request, closer) -> plain.run(request)"), wiring);
     }
 
@@ -2715,7 +2787,7 @@ class VexelProcessorTest {
                 """, """
                 @Component @Hears({Line.class, Hush.class, Told.class}) @Publishes({Ask.class, Shown.class})
                 public final class Bench {
-                    public Bench(sibarum.atchung.Inbox inbox, dev.vexelray.framework.core.Timer timer) {}
+                    public Bench(sibarum.atchung.Inbox inbox, dev.vexelray.runtime.core.Timer timer) {}
                 }
                 """, """
                 @View
@@ -2978,7 +3050,7 @@ class VexelProcessorTest {
         String sendsPong = "out.send(Pong.TOPIC, new Pong(p.a()));";
         // A timer publishes on a topic for whoever holds it.
         assertEquals(List.of(), app(PING, PONG, DING,
-                counter(unsent, ", dev.vexelray.framework.core.Timer timer", sendsPong)));
+                counter(unsent, ", dev.vexelray.runtime.core.Timer timer", sendsPong)));
         assertEquals(List.of(), t45Warnings());
         // A sender of the payload sends it.
         assertEquals(List.of(), app(PING, PONG, DING,
@@ -3459,16 +3531,16 @@ class VexelProcessorTest {
                 """);
         assertEquals(List.of(), compiled.errors());
         String wiring = Files.readString(compiled.out().resolve("app/DemoAppWiring.java"));
-        assertTrue(wiring.contains("if (backend == null) {\n            dev.vexelray.framework.shell.Absences.provided("
-                + "\"Recipes.backend\", \"Backend\", \"Recipes.user\", (shell.launch().mode() =="
-                + " dev.vexelray.framework.api.RunMode.WINDOWED ? \"Recipes.viewer\" : null));"), wiring);
-        assertTrue(wiring.contains("} else {\n            dev.vexelray.framework.shell.Absences.handedBack("
+        assertTrue(wiring.contains("if (backend == null) {\n            dev.vexelray.runtime.core.Absences.provided("
+                + "\"Recipes.backend\", \"Backend\", \"Recipes.user\", (dev.vexelray.runtime.core.Launch.SESSION"
+                + ".equals(shell.launch().mode()) ? \"Recipes.viewer\" : null));"), wiring);
+        assertTrue(wiring.contains("} else {\n            dev.vexelray.runtime.core.Absences.handedBack("
                 + "\"Recipes.input\", \"InputBackend\");"), wiring);
 
         Run run = compiled.run(dev.vexelray.framework.api.RunMode.FRAMES, Map.of());
         @SuppressWarnings("unchecked")
         List<String> reported = (List<String>) run.shellType().getClassLoader()
-                .loadClass("dev.vexelray.framework.shell.Absences").getField("REPORTED").get(null);
+                .loadClass("dev.vexelray.runtime.core.Absences").getField("REPORTED").get(null);
         assertEquals(List.of("user got null"), run.phase("config"), "the null is still passed on");
         assertEquals(List.of("Recipes.backend Backend [Recipes.user, null]", "Recipes.input InputBackend kept []"),
                 reported, "once each, the viewer left out: FRAMES does not build it");
@@ -3560,10 +3632,10 @@ class VexelProcessorTest {
     void theFrameworksMachineryIsNotHandedToAPart() {
         Map<String, String> refused = Map.of(
                 "sibarum.atchung.Atchung", "T4.5: the raw bus is not handed to an application part",
-                "dev.vexelray.framework.shell.Senders", "T4.5: Senders hands out a sender for any topic",
-                "dev.vexelray.framework.core.Lanes", "T2.5: the lanes are the framework's",
+                "dev.vexelray.runtime.core.Senders", "T4.5: Senders hands out a sender for any topic",
+                "dev.vexelray.runtime.core.Lanes", "T2.5: the lanes are the framework's",
                 "dev.vexelray.framework.core.FrameHooks", "T7.1: no application code runs in the frame",
-                "dev.vexelray.framework.core.Disposer", "the disposer runs code at shutdown that nothing declares",
+                "dev.vexelray.runtime.core.Disposer", "the disposer runs code at shutdown that nothing declares",
                 "java.util.concurrent.ExecutorService", "T2.5: an executor runs whatever it is handed");
         for (Map.Entry<String, String> r : refused.entrySet()) {
             onlyError(app("""
@@ -3614,7 +3686,7 @@ class VexelProcessorTest {
                 """, """
                 @Component
                 public final class Composer {
-                    public Composer(Device device, dev.vexelray.framework.core.Timer timer) {}
+                    public Composer(Device device, dev.vexelray.runtime.core.Timer timer) {}
                 }
                 """), "a final class of no state is shareable, and the Timer is the framework's");
     }
@@ -4195,8 +4267,12 @@ class VexelProcessorTest {
                     new java.net.URL[]{out.toUri().toURL(), lib.toUri().toURL()},
                     VexelProcessorTest.class.getClassLoader());
             Class<?> shellType = loader.loadClass("dev.vexelray.framework.shell.Shell");
-            Object shell = shellType.getConstructor(dev.vexelray.framework.core.Launch.class, Map.class)
-                    .newInstance(new dev.vexelray.framework.core.Launch(mode, 0, Map.of(), List.of()), file);
+            // The runtime's launch, whose mode is a String: the stand-in's, as everything of the runtime's is here.
+            Class<?> launchType = loader.loadClass("dev.vexelray.runtime.core.Launch");
+            Object launch = launchType.getConstructor(String.class, int.class, Map.class, List.class)
+                    .newInstance(mode == dev.vexelray.framework.api.RunMode.FRAMES ? "fixed" : "session", 0, Map.of(),
+                            List.of());
+            Object shell = shellType.getConstructor(launchType, Map.class).newInstance(launch, file);
             @SuppressWarnings("unchecked")
             List<String> log = (List<String>) shellType.getField("LOG").get(null);
             log.clear();
@@ -4261,7 +4337,7 @@ class VexelProcessorTest {
         }
 
         String info() throws Exception {
-            return String.valueOf(wiring.getClass().getSuperclass().getMethod("info").invoke(wiring));
+            return String.valueOf(wiring.getClass().getSuperclass().getMethod("app").invoke(wiring));
         }
 
         int hooks() throws Exception {
@@ -4272,7 +4348,7 @@ class VexelProcessorTest {
         /** Close what the wiring registered, leaving what that logged for {@code phase("shutdown")}. */
         void shutdown() throws Exception {
             log.clear();
-            ((dev.vexelray.framework.core.Disposer) shellType.getMethod("disposer").invoke(shell)).close();
+            ((AutoCloseable) shellType.getMethod("disposer").invoke(shell)).close();
             List<String> closed = List.copyOf(log);
             log.clear();
             log.addAll(closed);

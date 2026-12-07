@@ -19,7 +19,7 @@ class MarkTest {
     private static Wiring naming(String icon) {
         return new Wiring() {
             @Override
-            public AppInfo info() {
+            public AppInfo app() {
                 return BARE;
             }
 

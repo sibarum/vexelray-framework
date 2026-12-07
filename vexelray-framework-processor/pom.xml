@@ -31,6 +31,14 @@
         <dependency>
             <groupId>dev.vexelray.framework</groupId>
             <artifactId>vexelray-framework-core</artifactId>
+            <!-- Not the runtime it brings: the processor names the runtime's classes in what it writes and never loads
+                 them, so its path stays lean, and its tests stand in for them as they do for -shell's. -->
+            <exclusions>
+                <exclusion>
+                    <groupId>dev.vexelray.runtime</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
 

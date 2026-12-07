@@ -40,7 +40,7 @@ final class ModifiersTest {
         Window[] out = new Window[1];
         shell = VexelApplication.tree(new Wiring() {
             @Override
-            public AppInfo info() {
+            public AppInfo app() {
                 return DEMO;
             }
 

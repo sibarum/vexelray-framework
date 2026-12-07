@@ -2,6 +2,8 @@ package dev.vexelray.framework.shell;
 
 import dev.vexelray.framework.api.Stability;
 import dev.vexelray.framework.core.Phase;
+import dev.vexelray.runtime.core.BuildInfo;
+import dev.vexelray.runtime.core.RuntimeInfo;
 
 /**
  * What the annotation processor generates, and the only thing {@link VexelApplication} knows about an
@@ -24,7 +26,7 @@ import dev.vexelray.framework.core.Phase;
  * constructor calls in phase order, which is exactly what a hand-written one does, and the template's
  * hand-written wiring was the shape it was written to reproduce.
  *
- * <p><b>A class rather than an interface, because an interface here was a lambda.</b> With {@link #info} the
+ * <p><b>A class rather than an interface, because an interface here was a lambda.</b> With {@code info} the
  * only abstract method and all six phase methods {@code default}, this was a functional interface by accident:
  * {@code VexelApplication.run(() -> myAppInfo, args)} compiled, and produced an application that parsed its
  * flags, opened its settings, built a {@code Gui} and a window, and ran a loop over an empty tree. No phase
@@ -39,18 +41,22 @@ import dev.vexelray.framework.core.Phase;
  * concrete one are the same empty body: <i>most applications have nothing in most phases</i> either way.
  */
 @Stability(Stability.Level.EXPERIMENTAL)
-public abstract class Wiring {
-
-    /** The facts from {@code @VexelApp}, as a constant. Nothing reads the annotation at runtime. */
-    public abstract AppInfo info();
+public abstract class Wiring extends dev.vexelray.runtime.core.Wiring {
 
     /**
-     * What the application was built from, as a constant: the generated wiring bakes in the bill
-     * {@code vexelray-build-maven-plugin} wrote while the application compiled. {@link BuildInfo#UNKNOWN} when it was
-     * built without the plugin.
+     * The facts from {@code @VexelApp}, as a constant: the name and the setting keys, which are the runtime's, and the
+     * window's title and first size. Nothing reads the annotation at runtime.
      */
-    public BuildInfo build() {
-        return BuildInfo.UNKNOWN;
+    public abstract AppInfo app();
+
+    /**
+     * The runtime's facts, from {@link #app} and {@link #formerNames}: what the runtime's {@code Host} is made with
+     * (runtime-migration.md D2). A generated wiring need not write it.
+     */
+    @Override
+    public RuntimeInfo info() {
+        AppInfo app = app();
+        return new RuntimeInfo(app.name(), formerNames(), app.settingKeys());
     }
 
     /**
@@ -82,31 +88,12 @@ public abstract class Wiring {
     }
 
     /**
-     * The message graph the application declares, as the bus-graph text (vexelray-inspector {@code docs/bus-graph.md},
-     * version 2): its parts and their lanes, every way each hears a topic, what each sends, and each topic's kind. The
-     * generated wiring answers a constant, possibly with nothing in it but its header; {@code null}, the default, is a hand-written wiring, which declares no graph at all. The automation
-     * module hands it to the Inspector's {@code bus graph}.
-     */
-    public String busGraph() {
-        return null;
-    }
-
-    /**
-     * The constants of the channels {@link #busGraph} names in its {@code topic} lines, those the wiring can see: what
-     * the automation socket's {@code hear} subscribes to, so a script names a channel by the graph and nothing reflects
-     * to find its constant. The generated wiring answers a list, possibly empty; {@code null}, the default, is a
-     * hand-written wiring, which declares no graph and so nothing to hear.
-     */
-    public java.util.List<sibarum.atchung.Topic<?>> topics() {
-        return null;
-    }
-
-    /**
      * A fresh wiring of the same application, for a replay to build its components again from
      * ({@link Shell#replay}; ROADMAP <i>Done means</i> 5): a new instance, holding nothing this one built. The
      * generated wiring answers {@code new} of itself; {@code null}, the default, is a hand-written wiring, which a
      * replay refuses.
      */
+    @Override
     public Wiring again() {
         return null;
     }
@@ -134,11 +121,12 @@ public abstract class Wiring {
     }
 
     /**
-     * The parts that hear {@link dev.vexelray.framework.core.Answer}, by qualified name: the addresses an
-     * {@link dev.vexelray.framework.core.Ask}'s answer can reach. The generated wiring lists them, possibly none, so a
+     * The parts that hear {@link dev.vexelray.runtime.core.Answer}, by qualified name: the addresses an
+     * {@link dev.vexelray.runtime.core.Ask}'s answer can reach. The generated wiring lists them, possibly none, so a
      * question offering a choice from a part not among them is said in the log, once; {@code null}, the default, is a
      * hand-written wiring, which declares nothing to check against.
      */
+    @Override
     public java.util.List<String> answerHearers() {
         return null;
     }

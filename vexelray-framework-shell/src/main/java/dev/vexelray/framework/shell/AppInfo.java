@@ -50,7 +50,7 @@ public record AppInfo(String name, String title, int width, int height, Set<Stri
      * <p>So in a hand-written wiring the failure the mechanism exists to make impossible is only unlikely — and
      * it is quiet in both directions. A key left out means a real flag refused as a typo. A key left behind after the
      * {@code @Setting} that justified it is gone means a flag accepted and then ignored, which is the exact
-     * failure {@link dev.vexelray.framework.core.Launch#FRAMEWORK_KEYS} is careful about. Neither shows up in
+     * failure {@link dev.vexelray.runtime.core.Launch#FRAMEWORK_KEYS} is careful about. Neither shows up in
      * a test that did not think to look, which is why this is the sharpest single argument for the processor
      * and the first thing that will rot in a hand-written wiring.
      */

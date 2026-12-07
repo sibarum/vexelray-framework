@@ -31,6 +31,12 @@
             <groupId>dev.vexelray.framework</groupId>
             <artifactId>vexelray-framework-core</artifactId>
         </dependency>
+        <!-- The runtime's host: Logs, Relaunch, StackCheck and BugReport, which Shell and VexelApplication use as a
+             headless host does (runtime-migration.md D12, D13, D17). Its -core, Host among it, comes through -core. -->
+        <dependency>
+            <groupId>dev.vexelray.runtime</groupId>
+            <artifactId>vexelray-runtime-host</artifactId>
+        </dependency>
 
         <!-- What is being wired: Gui, GuiApp, Settings, WindowMemory, and the frame loop. -->
         <dependency>

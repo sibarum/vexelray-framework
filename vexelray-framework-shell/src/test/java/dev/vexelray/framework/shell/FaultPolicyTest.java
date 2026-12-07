@@ -9,7 +9,6 @@ import sibarum.atchung.Fatal;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertNotSame;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * An application runs on a fault policy the framework chose, not on the one it would otherwise inherit.
@@ -17,12 +16,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p>{@code Atchung.onFatal} is process-wide and its contract is <i>"call it once, at the application
  * edge"</i>. Nothing on this stack called it, so the answer to <i>what does this application do when the bus
  * cannot continue honestly</i> was {@code Fatal.HALT} by inheritance — which happens to be the right answer
- * and was nobody's decision, and those are two different things. See {@link Faults} for the decision itself,
- * including why it is still a halt.
+ * and was nobody's decision, and those are two different things. See the runtime's
+ * {@code Faults} for the decision itself, including why it is still a halt, and its {@code FaultsTest} for what the
+ * sentence says.
  *
  * <p><b>The policy cannot be run from a test, by construction.</b> It does not return: it halts the JVM, which
- * would take this suite with it. So what is asserted is that the framework installed one and what its sentence
- * says — the two halves that can be checked without the check being fatal.
+ * would take this suite with it. So what is asserted here is that the framework installed one.
  */
 final class FaultPolicyTest {
 
@@ -55,34 +54,6 @@ final class FaultPolicyTest {
         }
     }
 
-    /**
-     * The sentence names the application and repeats what the fault said.
-     *
-     * <p>Both halves earn their place. A process on a desk running three of these applications produces a
-     * report that has to say <em>which</em>; and a report that summarises the cause instead of quoting it is
-     * a second description of a fault that already had one.
-     */
-    @Test
-    void theReportNamesTheApplicationAndTheCause() {
-        String report = Faults.report(DEMO, new IllegalStateException("mailbox 'gui.mutations' full at 1024"));
-
-        assertTrue(report.contains("demo"), report);
-        assertTrue(report.contains("mailbox 'gui.mutations' full at 1024"), report);
-    }
-
-    /**
-     * A cause with no message is named by its type.
-     *
-     * <p>The alternative is a report reading {@code ... past this: null}, which sends whoever is holding the
-     * pager to the framework's formatting code rather than to their own fault.
-     */
-    @Test
-    void aSilentCauseIsStillIdentified() {
-        String report = Faults.report(DEMO, new NullPointerException());
-
-        assertTrue(report.contains("java.lang.NullPointerException"), report);
-    }
-
     /** The precondition the first test rests on: nothing before it has moved the process off the default. */
     private static void assertSameDefaultAsAFreshProcess() {
         Atchung.onFatal(null);
@@ -92,7 +63,7 @@ final class FaultPolicyTest {
     private static final class Bare extends Wiring {
 
         @Override
-        public AppInfo info() {
+        public AppInfo app() {
             return DEMO;
         }
     }

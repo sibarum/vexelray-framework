@@ -1,5 +1,6 @@
 package dev.vexelray.framework.shell;
 
+import dev.vexelray.runtime.core.BuildInfo;
 import dev.vexelray.gui.core.spi.Seams;
 import org.junit.jupiter.api.Test;
 
@@ -57,7 +58,7 @@ class AboutTest {
                 List.of("dev.vexelray.framework:vexelray-framework-shell:0.1.2-SNAPSHOT-with-a-qualifier@1e057d6"),
                 "An Application Whose Proper Name Runs On For A While", "2026-10-24T10:00:00Z",
                 "https://example.dev/NOTICES.txt",
-                Map.of(BuildInfo.FRAMEWORK, "https://github.com/sibarum/vexelray-framework/issues"));
+                Map.of(About.FRAMEWORK, "https://github.com/sibarum/vexelray-framework/issues"));
         // Its opening width and narrower, at zoom 1. Under the window's minimum the page is laid out at the minimum and
         // the window scrolls as a whole, which was asked for; nothing inside it may scroll sideways on its own. The
         // acceptance run adds a zoomed one.

@@ -100,6 +100,9 @@
         <atchung.version>1.5-SNAPSHOT</atchung.version>
         <tactroller.version>1.4-SNAPSHOT</tactroller.version>
         <kronometer.version>1.4-SNAPSHOT</kronometer.version>
+        <!-- The runtime this framework is the GUI profile of (docs/plans/runtime-migration.md): -core takes its -core
+             (D7), -shell its -host (D12, D13, D17). -->
+        <vexelray-runtime.version>0.1.0-SNAPSHOT</vexelray-runtime.version>
         <!-- SupirVast: the plugin -shell pre-compiles FrameworkShader with. Must match vexelray's own. -->
         <supirvast.version>0.2.4-SNAPSHOT</supirvast.version>
 
@@ -234,6 +237,22 @@
                 <groupId>sibarum.tactroller</groupId>
                 <artifactId>tactroller-clipboard</artifactId>
                 <version>${tactroller.version}</version>
+            </dependency>
+
+            <dependency>
+                <groupId>dev.vexelray.runtime</groupId>
+                <artifactId>vexelray-runtime-api</artifactId>
+                <version>${vexelray-runtime.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.vexelray.runtime</groupId>
+                <artifactId>vexelray-runtime-core</artifactId>
+                <version>${vexelray-runtime.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.vexelray.runtime</groupId>
+                <artifactId>vexelray-runtime-host</artifactId>
+                <version>${vexelray-runtime.version}</version>
             </dependency>
 
             <dependency>

@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5's runtime side done the same day; gui-automation's rebuild on it moved to M4 on 2026-12-07, so M1 is done and M2 is next. D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5's runtime side done the same day; gui-automation's rebuild on it moved to M4 on 2026-12-07, so M1 is done. M2 done the same day (§5); M3 is next. D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
 yes.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
@@ -318,6 +318,39 @@ package names and nothing else. `pontif-framework`'s hand-written wiring is port
 **Why this before the profile:** it is the half with the most code (11.1k lines of
 `-shell`) and it is checked by running applications, not by comparing source; doing it under a processor that is
 known to be right keeps one variable at a time.
+
+What M2 found, done 2026-12-07 (runtime a06c3e7):
+
+- **The split.** `-core` lost `Lanes`, `Watchdog`, `Timer`, `Disposer`, `Stalled`, `MainThreadBeat`, `WakeSource`,
+  `Launch`, `Ask` and `Answer`. `-shell` lost `Logic`, `Crew`, `Inboxes`, `Jobs`, `Sources`, `Destinations`,
+  `Senders`, `Absences`, `Faults`, `UncleanExits`, `InputRecording`, `Replay` and `BuildInfo` (to
+  `dev.vexelray.runtime.core`), and `StackCheck`, `Logs`, `Relaunch` and `BugReport` (to `dev.vexelray.runtime.host`).
+  Their tests went with them; the runtime already held copies. `Pacing`, `DeadlineSource`, `FrameHooks`, `Phase` and
+  the window messages stay, and so do `Stalls`, `Closes` and `LivenessPolicy`, whole: each is the GUI's (D16 ruled
+  out). `-core` depends on `vexelray-runtime-core` (D7), `-shell` on `vexelray-runtime-host`.
+- **D2 as built.** The GUI `Wiring` extends the runtime's and declares `abstract AppInfo app()`; `info()` is derived
+  from it as the `RuntimeInfo` (name, former names, setting keys). `Shell.info()` is the runtime's; `Shell.appInfo()`
+  answers the `AppInfo`, and the processor's table names it so. `Shell` overrides `start()` (it connects the window's
+  wake to the logic lane, then the watchdog), `rebuild` (`CONFIG` then `MODEL`), `replayHost()`, and `closeBound()`
+  (the larger of the liveness bound and the runtime's). The runtime needed one change for it: `Host.onLogicWake`
+  keeps the wake and does not make the logic lane, so a GUI with no `@Component` on the logic lane makes none.
+- **D1's stages wait for M3.** `Shell` still runs its GUI phases itself; firing them through `Host.stages()` needs a
+  hook that names a GUI stage, and only the profile has one.
+- **The processor** keeps `-core` on its class path with the runtime excluded: it names the runtime's classes and
+  never loads them, and its tests stub the doors in `dev.vexelray.runtime.core`. A `@Source` whose `run` takes the
+  framework's `Closer` is handed the runtime's through an adapter (`closer::closeOnStop`) until `-api` loses its
+  generic types at M4. The stub `Sources` had taken the framework's `Closer`, so 262 tests passed and maistro did not
+  compile: its two sources were the only `Closer` takers in the bar.
+- **The tool.** `tools/migrate-to-runtime/Migrate.java` carries M2's rows and rewrote 31 files across the bar's
+  consumers, none by hand. By hand: `pontif-host`'s `PontifWiring` (`info()` to `app()`) and MainFrame's `ViewTest`
+  (`shell.info().height()` to `shell.appInfo()`). Left alone: `vexelray-codec-feeds` (a feature branch),
+  `vexelray-sim-fluid` (0.1.3, MQ4) and `vexelray-designer` (not tracked).
+- **The golden diff** against M0, with the build bill masked and the moved names applied to the baseline: the
+  doors' package names, `info()` to `app()`, the bus graph's lines re-sorted under the new names, and maistro's
+  `Closer` adapter. Nothing else.
+- **Run, not compared.** The framework's build and `-Pacceptance` pass. Every consumer in the bar builds with
+  `mvn install` and its tests pass: 5,179 tests in 16 builds (`pontif-host` with the modules it needs, 2,204 of them),
+  none failing.
 
 **M3. The GUI profile, beside the old processor.** `vexelray-framework-profile` built and table-tested
 (`ProfileTableTest`, replacing `FrameworkTableTest`). `VexelProcessorTest`'s GUI cases ported onto `-testing`'s

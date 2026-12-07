@@ -11,8 +11,8 @@ import sibarum.atchung.Sender;
  * open, a folder, or a place to save. The framework's own does both over the main window; an application, or a test,
  * may put its own in place.
  *
- * <p><b>Most parts never take this.</b> A question that is only words is an {@link dev.vexelray.framework.core.Ask}
- * message, answered by an {@link dev.vexelray.framework.core.Answer}; a picker is a {@link PickFile}, answered by a
+ * <p><b>Most parts never take this.</b> A question that is only words is an {@link dev.vexelray.runtime.core.Ask}
+ * message, answered by an {@link dev.vexelray.runtime.core.Answer}; a picker is a {@link PickFile}, answered by a
  * {@link Picked}. Any part sends those, a component on the logic lane as well as a view, and the framework hands each
  * to the dialogs here. A view that wants a dialog of its own shape, a {@code Modal} whose buttons send its own
  * messages, takes this and calls {@link #ask}. A {@code Modal} is data: its buttons name the messages they send, so

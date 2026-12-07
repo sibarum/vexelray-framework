@@ -1,6 +1,6 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.core.Ask;
+import dev.vexelray.runtime.core.Ask;
 import dev.vexelray.framework.core.PickFile;
 import sibarum.atchung.Atchung;
 
@@ -8,7 +8,7 @@ import java.util.List;
 
 /**
  * <b>The framework's own questions</b>, sent as any part sends one: an {@link Ask} on the application's bus, answered
- * by an {@link dev.vexelray.framework.core.Answer} that whoever asked hears in a frame. So the framework's prompts (the
+ * by an {@link dev.vexelray.runtime.core.Answer} that whoever asked hears in a frame. So the framework's prompts (the
  * slow-frames offer, undo's failures, the bug report) go to whichever {@link Dialogs} answer the application, a test's
  * or a kiosk's as well as the framework's, and run nothing of their own at the press. A place to save is asked the same
  * way, as a {@link PickFile} answered by a {@link dev.vexelray.framework.core.Picked}.

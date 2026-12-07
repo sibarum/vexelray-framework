@@ -18,19 +18,19 @@ final class Framework {
     static final String SHELL = "dev.vexelray.framework.shell.Shell";
     static final String WIRING = "dev.vexelray.framework.shell.Wiring";
     static final String APP_INFO = "dev.vexelray.framework.shell.AppInfo";
-    static final String BUILD_INFO = "dev.vexelray.framework.shell.BuildInfo";
+    static final String BUILD_INFO = "dev.vexelray.runtime.core.BuildInfo";
     /** What generated code calls to report a {@code @Provides} method that returned null; see {@code Absences}. */
-    static final String ABSENCES = "dev.vexelray.framework.shell.Absences";
+    static final String ABSENCES = "dev.vexelray.runtime.core.Absences";
     /** What the generated wiring calls to subscribe a {@code @Job} to its topic on the offload lane. */
-    static final String JOBS = "dev.vexelray.framework.shell.Jobs";
+    static final String JOBS = "dev.vexelray.runtime.core.Jobs";
     /** What the generated wiring calls to put a {@code @Source} on its topics, and to make its senders. */
-    static final String SOURCES = "dev.vexelray.framework.shell.Sources";
+    static final String SOURCES = "dev.vexelray.runtime.core.Sources";
     /** What the generated wiring calls to put a {@code @Destination} on its topics, a connection per key. */
-    static final String DESTINATIONS = "dev.vexelray.framework.shell.Destinations";
+    static final String DESTINATIONS = "dev.vexelray.runtime.core.Destinations";
     /** A component's inbox on the logic lane: a component takes one in its constructor, and nothing else may. */
     static final String INBOX = "sibarum.atchung.Inbox";
     /** What the generated wiring calls to put a component on the logic lane: its inbox, mailboxes and senders. */
-    static final String INBOXES = "dev.vexelray.framework.shell.Inboxes";
+    static final String INBOXES = "dev.vexelray.runtime.core.Inboxes";
     /** What the generated wiring calls to give a {@code @View} its mailboxes on the GUI thread; see {@code Views}. */
     static final String VIEWS = "dev.vexelray.framework.shell.Views";
     /** What a {@code @Draw} method is asked for and sets its nodes through: vexelray-gui's, named and not imported. */
@@ -59,7 +59,7 @@ final class Framework {
      * What a person answered a question with, addressed to the part that asked: each part that hears it is handed only
      * its own, by its qualified name, as each part's turn of {@code CloseRequested} is.
      */
-    static final String ANSWER = "dev.vexelray.framework.core.Answer";
+    static final String ANSWER = "dev.vexelray.runtime.core.Answer";
 
     /**
      * A value the framework owns and hands out through a {@code Shell} accessor, from the phase that accessor
@@ -92,10 +92,10 @@ final class Framework {
      */
     static final List<Root> ROOTS = List.of(
             new Root(SHELL, "", Phase.ATTACH, false),
-            new Root("dev.vexelray.framework.core.Launch", "launch", Phase.CONFIG, false),
-            new Root(APP_INFO, "info", Phase.CONFIG, false),
+            new Root("dev.vexelray.runtime.core.Launch", "launch", Phase.CONFIG, false),
+            new Root(APP_INFO, "appInfo", Phase.CONFIG, false),
             // Hands no code to anyone: it publishes, and a subscriber hears it on its own lane (T7.2).
-            new Root("dev.vexelray.framework.core.Timer", "timer", Phase.CONFIG, false),
+            new Root("dev.vexelray.runtime.core.Timer", "timer", Phase.CONFIG, false),
             new Root("dev.vexelray.framework.shell.PointerLock", "pointerLock", Phase.CONFIG, false),
             // From the first phase and not the main thread's: what it hands out holds a question until there is a
             // window to ask it in, and asks whichever dialogs end up answering.
@@ -176,13 +176,13 @@ final class Framework {
             "sibarum.atchung.Atchung", "T4.5: the raw bus is not handed to an application part, because a send"
                     + " through it is one no declaration shows. Take a Sender<T> for each topic it sends on, and the"
                     + " wiring builds it",
-            "dev.vexelray.framework.shell.Senders", "T4.5: Senders hands out a sender for any topic, which no"
+            "dev.vexelray.runtime.core.Senders", "T4.5: Senders hands out a sender for any topic, which no"
                     + " declaration shows. Take a Sender<T> for each topic it sends on, and the wiring builds it",
-            "dev.vexelray.framework.core.Lanes", "T2.5: the lanes are the framework's. Work that blocks is a @Job,"
+            "dev.vexelray.runtime.core.Lanes", "T2.5: the lanes are the framework's. Work that blocks is a @Job,"
                     + " a component that needs a core declares @Component(lane = ...), and nothing else picks a thread",
             "dev.vexelray.framework.core.FrameHooks", "T7.1: no application code runs in the frame. Work over time"
                     + " belongs to a @Component hearing a Timer, and what changes on screen to a view",
-            "dev.vexelray.framework.core.Disposer", "the disposer runs code at shutdown that nothing declares. A"
+            "dev.vexelray.runtime.core.Disposer", "the disposer runs code at shutdown that nothing declares. A"
                     + " part that holds a resource implements AutoCloseable, and the wiring closes it");
 
     /** The framework's own packages: a starter there (the automation driver, the host's) may still take the shell. */
@@ -215,6 +215,18 @@ final class Framework {
      */
     static String method(Phase phase) {
         return phase.name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    /**
+     * The runtime's name for a run mode, as generated code compares it with {@code shell.launch().mode()}: the launch is
+     * the runtime's, whose mode is a {@code String} (runtime-migration.md §4, MQ2), and {@code @OnMode} still names the
+     * GUI's {@code RunMode} until M4.
+     */
+    static String mode(dev.vexelray.framework.api.RunMode mode) {
+        return switch (mode) {
+            case WINDOWED -> "dev.vexelray.runtime.core.Launch.SESSION";
+            case FRAMES -> "dev.vexelray.runtime.core.Launch.FIXED";
+        };
     }
 
     private Framework() {

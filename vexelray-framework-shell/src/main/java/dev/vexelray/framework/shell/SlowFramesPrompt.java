@@ -1,6 +1,6 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.core.Answer;
+import dev.vexelray.runtime.core.Answer;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.app.SlowFrames;
 
@@ -13,7 +13,7 @@ import java.util.function.Consumer;
  * The framework's answer to {@link SlowFrames.Offer}: when an application's frames are repeatedly too slow to draw
  * fifteen a second, ask the user whether to switch to simplified graphics.
  *
- * <p>As any part asks: an {@link dev.vexelray.framework.core.Ask} ({@link OwnAsks}), so an application that provides
+ * <p>As any part asks: an {@link dev.vexelray.runtime.core.Ask} ({@link OwnAsks}), so an application that provides
  * its own dialogs (a test that answers, a kiosk that answers nothing) is the one asked here too, and its
  * {@link Answer}, heard in the main window's frame. The frame loop's {@code answer} stays here under the question's id
  * and is told on the main thread, so it never crosses a lane and no button runs code. A question, not an error:

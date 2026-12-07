@@ -1,6 +1,6 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.core.Launch;
+import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.framework.core.Open;
 import dev.vexelray.framework.core.Opened;
 import org.junit.jupiter.api.Test;

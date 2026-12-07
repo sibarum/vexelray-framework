@@ -54,7 +54,7 @@ final class KeyBindingsTest {
     private void run(Appearance look, Consumer<Shell> tree) {
         shell = VexelApplication.tree(new Wiring() {
             @Override
-            public AppInfo info() {
+            public AppInfo app() {
                 return DEMO;
             }
 

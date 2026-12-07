@@ -1,8 +1,8 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.core.Answer;
-import dev.vexelray.framework.core.Ask;
-import dev.vexelray.framework.core.Launch;
+import dev.vexelray.runtime.core.Answer;
+import dev.vexelray.runtime.core.Ask;
+import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.framework.core.Phase;
 import dev.vexelray.framework.core.PickFile;
 import dev.vexelray.framework.core.Picked;
@@ -80,7 +80,7 @@ final class DialogsTest {
     private static Wiring wiring(Recording recording, Consumer<Shell> tree) {
         return new Wiring() {
             @Override
-            public AppInfo info() {
+            public AppInfo app() {
                 return DEMO;
             }
 
@@ -156,7 +156,7 @@ final class DialogsTest {
         Recording recording = new Recording();
         shell =VexelApplication.tree(new Wiring() {
             @Override
-            public AppInfo info() {
+            public AppInfo app() {
                 return DEMO;
             }
 

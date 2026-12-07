@@ -32,7 +32,7 @@ import java.util.Objects;
  * nothing, quiescence is the return of the call, and what remains is the walk. The no-allocation rigour above
  * is right and should stay — but it is a property of the frame budget, not an argument that the shape is
  * final, and without this paragraph it will be defended into one. See <i>the concurrency model</i> in
- * {@code docs/architecture.md}; a placed component's work happens on {@link Lanes}, and what reaches a frame
+ * {@code docs/architecture.md}; a placed component's work happens on {@link dev.vexelray.runtime.core.Lanes}, and what reaches a frame
  * from it is drained at {@code FrameStage.APP} rather than run here.
  */
 @Stability(Stability.Level.EXPERIMENTAL)

@@ -1,6 +1,6 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.core.Launch;
+import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.framework.core.Phase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -42,7 +42,7 @@ final class OneBusPerApplicationTest {
     private static final class Bare extends Wiring {
 
         @Override
-        public AppInfo info() {
+        public AppInfo app() {
             return DEMO;
         }
     }

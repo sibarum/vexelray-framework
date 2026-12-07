@@ -7,7 +7,7 @@ import ${packageName}.core.EditorMessages;
 import ${packageName}.core.EditorMessages.Status;
 import ${packageName}.core.NavigatorMessages;
 import ${packageName}.core.NavigatorMessages.Go;
-import dev.vexelray.framework.core.Answer;
+import dev.vexelray.runtime.core.Answer;
 import dev.vexelray.framework.core.CloseAnswer;
 import dev.vexelray.framework.core.CloseRequested;
 import dev.vexelray.framework.core.PickFile;

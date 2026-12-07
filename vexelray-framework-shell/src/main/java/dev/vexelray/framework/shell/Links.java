@@ -1,5 +1,6 @@
 package dev.vexelray.framework.shell;
 
+import dev.vexelray.runtime.core.Jobs;
 import dev.vexelray.framework.core.Open;
 import dev.vexelray.framework.core.Opened;
 import dev.vexelray.os.NativePlatform;

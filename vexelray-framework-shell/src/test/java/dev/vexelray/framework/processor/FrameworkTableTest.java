@@ -1,9 +1,9 @@
 package dev.vexelray.framework.processor;
 
-import dev.vexelray.framework.core.Launch;
+import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.framework.core.Phase;
 import dev.vexelray.framework.shell.AppInfo;
-import dev.vexelray.framework.shell.Inboxes;
+import dev.vexelray.runtime.core.Inboxes;
 import dev.vexelray.framework.shell.Shell;
 import dev.vexelray.framework.shell.Wiring;
 import org.junit.jupiter.api.Test;
@@ -105,23 +105,23 @@ class FrameworkTableTest {
         assertEquals(Shell.class.getName(), Framework.SHELL);
         assertEquals(Wiring.class.getName(), Framework.WIRING);
         assertEquals(dev.vexelray.framework.shell.AppInfo.class.getName(), Framework.APP_INFO);
-        assertEquals(dev.vexelray.framework.shell.Inboxes.class.getName(), Framework.INBOXES);
+        assertEquals(dev.vexelray.runtime.core.Inboxes.class.getName(), Framework.INBOXES);
         assertEquals(dev.vexelray.framework.shell.Views.class.getName(), Framework.VIEWS);
         assertEquals(dev.vexelray.framework.shell.Appearance.class.getName(), Framework.APPEARANCE);
         assertEquals(dev.vexelray.framework.shell.InputBackend.class.getName(), Framework.INPUT);
         assertEquals(dev.vexelray.framework.shell.ClipboardBackend.class.getName(), Framework.CLIPBOARD);
         assertEquals(dev.vexelray.framework.shell.LivenessPolicy.class.getName(), Framework.LIVENESS);
-        assertEquals(Framework.INBOX, Inboxes.class.getMethod("of", Shell.class, String.class, String.class,
+        assertEquals(Framework.INBOX, Inboxes.class.getMethod("of", dev.vexelray.runtime.core.Host.class, String.class, String.class,
                 sibarum.atchung.Topic[].class).getReturnType().getName());
-        Inboxes.class.getMethod("mailbox", Shell.class, String.class, String.class, String.class,
+        Inboxes.class.getMethod("mailbox", dev.vexelray.runtime.core.Host.class, String.class, String.class, String.class,
                 sibarum.atchung.Topic.class, sibarum.atchung.Subscriber.class, int.class, String[].class);
-        assertEquals(Channels.SENDER, Inboxes.class.getMethod("sender", Shell.class, String.class, String.class,
+        assertEquals(Channels.SENDER, Inboxes.class.getMethod("sender", dev.vexelray.runtime.core.Host.class, String.class, String.class,
                 sibarum.atchung.Topic.class).getReturnType().getName());
         dev.vexelray.framework.shell.Views.class.getMethod("mailbox", dev.vexelray.gui.core.Gui.class, String.class,
                 sibarum.atchung.Topic.class, sibarum.atchung.Subscriber.class, int.class, String[].class);
-        assertEquals(dev.vexelray.framework.shell.Absences.class.getName(), Framework.ABSENCES);
+        assertEquals(dev.vexelray.runtime.core.Absences.class.getName(), Framework.ABSENCES);
         for (String report : new String[]{"provided", "handedBack"}) {
-            dev.vexelray.framework.shell.Absences.class.getMethod(report, String.class, String.class, String[].class);
+            dev.vexelray.runtime.core.Absences.class.getMethod(report, String.class, String.class, String[].class);
         }
         Shell.class.getMethod("appearance", dev.vexelray.framework.shell.Appearance.class);
         for (Class<?> type : new Class<?>[]{String.class, int.class, long.class, float.class, boolean.class}) {
@@ -133,11 +133,11 @@ class FrameworkTableTest {
     /** The lane names the processor refuses are the ones the framework places its own lanes under. */
     @Test
     void theReservedLanesAreTheFrameworksOwn() throws Exception {
-        java.lang.reflect.Field logic = Class.forName("dev.vexelray.framework.shell.Logic").getDeclaredField("LANE");
-        java.lang.reflect.Field replay = Shell.class.getDeclaredField("REPLAY_LANE");
+        java.lang.reflect.Field logic = Class.forName("dev.vexelray.runtime.core.Logic").getDeclaredField("LANE");
+        java.lang.reflect.Field replay = dev.vexelray.runtime.core.Host.class.getDeclaredField("REPLAY_LANE");
         logic.setAccessible(true);
         replay.setAccessible(true);
-        assertEquals(Set.of((String) logic.get(null), dev.vexelray.framework.core.Lanes.JOB_LANE,
+        assertEquals(Set.of((String) logic.get(null), dev.vexelray.runtime.core.Lanes.JOB_LANE,
                 (String) replay.get(null)), Declarations.RESERVED_LANES);
     }
 }

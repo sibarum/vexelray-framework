@@ -98,7 +98,7 @@ class ComponentsWitnessTest {
                 "hears " + p + "Echo#ping topic=" + p + "Ping by=mailbox",
                 "hears " + p + "Worker#job topic=" + p + "Job by=mailbox",
                 "hears " + p + "Shown#pressed topic=dev.vexelray.gui.widget.Button.Pressed by=mailbox",
-                "hears " + p + "Shown#stalled topic=dev.vexelray.framework.core.Stalled by=mailbox",
+                "hears " + p + "Shown#stalled topic=dev.vexelray.runtime.core.Stalled by=mailbox",
                 "sends " + p + "Shown topic=" + p + "Job",
                 "sends " + p + "Shown topic=dev.vexelray.framework.core.WindowCommand",
                 "sends " + p + "Wedger topic=" + p + "Wedging",

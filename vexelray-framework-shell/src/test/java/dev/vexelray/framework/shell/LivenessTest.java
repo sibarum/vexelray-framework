@@ -1,7 +1,10 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.core.Launch;
-import dev.vexelray.framework.core.Stalled;
+import dev.vexelray.runtime.host.Logs;
+import dev.vexelray.framework.api.Component;
+import dev.vexelray.runtime.core.Inboxes;
+import dev.vexelray.runtime.core.Launch;
+import dev.vexelray.runtime.core.Stalled;
 import org.junit.jupiter.api.Test;
 import sibarum.atchung.Topic;
 
@@ -56,12 +59,12 @@ final class LivenessTest {
                     reported.countDown();
                 }
             });
-            shell.inbox("app.Compose", "compose").subscribe(WORK, msg -> {
+            Inboxes.of(shell, "app.Compose", "compose", WORK).subscribe(WORK, msg -> {
                 wedged.countDown();
                 await(release);
             }, 1);
 
-            shell.startComponents();
+            shell.start();
             shell.bus().publish(WORK, "hangs");
 
             assertTrue(reported.await(5, TimeUnit.SECONDS), "a wedged lane was never reported");
@@ -94,9 +97,9 @@ final class LivenessTest {
                 heard.set(s);
                 reported.countDown();
             });
-            shell.inbox("app.Compose", "compose").subscribe(WORK, msg -> await(release), 1);
+            Inboxes.of(shell, "app.Compose", "compose", WORK).subscribe(WORK, msg -> await(release), 1);
 
-            shell.startComponents();
+            shell.start();
             shell.bus().publish(WORK, "hangs");
 
             assertTrue(reported.await(5, TimeUnit.SECONDS), "a wedged lane was never published");
@@ -124,7 +127,7 @@ final class LivenessTest {
                     context.interrupt(stall.lane());
                 }
             });
-            shell.inbox("app.Compose", "compose").subscribe(WORK, msg -> {
+            Inboxes.of(shell, "app.Compose", "compose", WORK).subscribe(WORK, msg -> {
                 try {
                     Thread.sleep(60_000);
                 } catch (InterruptedException e) {
@@ -132,7 +135,7 @@ final class LivenessTest {
                 }
             }, 1);
 
-            shell.startComponents();
+            shell.start();
             shell.bus().publish(WORK, "hangs");
 
             assertTrue(interrupted.await(5, TimeUnit.SECONDS), "the policy's interrupt never reached the lane");
@@ -166,7 +169,7 @@ final class LivenessTest {
                             && context.interrupt(LivenessPolicy.LOGIC_LANE));
                 }
             });
-            shell.inbox("app.Compose").subscribe(WORK, msg -> {
+            Inboxes.of(shell, "app.Compose", Component.DEFAULT_LANE, WORK).subscribe(WORK, msg -> {
                 try {
                     Thread.sleep(60_000);
                 } catch (InterruptedException e) {
@@ -174,7 +177,7 @@ final class LivenessTest {
                 }
             }, 1);
 
-            shell.startComponents();
+            shell.start();
             shell.bus().publish(WORK, "hangs");
 
             assertTrue(interrupted.await(5, TimeUnit.SECONDS), "neither name reached the logic lane");
@@ -217,8 +220,8 @@ final class LivenessTest {
 
     /** A wedged logic lane, released by {@code release}. */
     private static void wedge(Shell shell, CountDownLatch release) {
-        shell.inbox("app.Compose").subscribe(WORK, msg -> await(release), 1);
-        shell.startComponents();
+        Inboxes.of(shell, "app.Compose", Component.DEFAULT_LANE, WORK).subscribe(WORK, msg -> await(release), 1);
+        shell.start();
         shell.bus().publish(WORK, "hangs");
     }
 
@@ -320,7 +323,7 @@ final class LivenessTest {
                 seen.set(stall);
                 reported.countDown();
             }, laneStalls));
-            shell.startComponents();
+            shell.start();
             shell.frame();   // a frame begins and never finishes: no park, no next frame
 
             assertTrue(reported.await(5, TimeUnit.SECONDS), "a stuck main thread was never reported");
@@ -337,7 +340,7 @@ final class LivenessTest {
         Shell shell = recording(new CopyOnWriteArrayList<>(), new CountDownLatch(1));
         try {
             shell.liveness(onMain((stall, context) -> reported.countDown(), new CopyOnWriteArrayList<>()));
-            shell.startComponents();
+            shell.start();
             shell.frame();
             shell.nanosUntilNextFrame();   // the loop parks: render on demand, with nothing due
             assertFalse(reported.await(400, TimeUnit.MILLISECONDS), "a quiet window was taken for a wedge");
@@ -358,7 +361,7 @@ final class LivenessTest {
                     return Duration.ofMillis(50);
                 }
             });
-            shell.startComponents();
+            shell.start();
             shell.frame();
             assertTrue(halted.await(10, TimeUnit.SECONDS), "a stuck main thread was not ended");
             assertEquals(List.of("halt 1"), events, "the default for a stuck main thread is a halt and nothing else");
@@ -375,7 +378,7 @@ final class LivenessTest {
         try {
             assumeRestartable(shell);
             shell.liveness(onMain((stall, context) -> context.restart(), new CopyOnWriteArrayList<>()));
-            shell.startComponents();
+            shell.start();
             shell.frame();
             assertTrue(halted.await(10, TimeUnit.SECONDS));
             assertEquals(List.of("start " + shell.relaunch().command(), "halt 1"), events);

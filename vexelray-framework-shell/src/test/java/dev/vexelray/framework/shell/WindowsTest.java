@@ -2,7 +2,7 @@ package dev.vexelray.framework.shell;
 
 import dev.vexelray.framework.core.CloseAnswer;
 import dev.vexelray.framework.core.CloseRequested;
-import dev.vexelray.framework.core.Launch;
+import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.framework.core.Phase;
 import dev.vexelray.framework.core.WindowCommand;
 import dev.vexelray.framework.core.WindowOpened;
@@ -64,7 +64,7 @@ final class WindowsTest {
     private static Wiring wiring(Appearance look, Consumer<Shell> tree) {
         return new Wiring() {
             @Override
-            public AppInfo info() {
+            public AppInfo app() {
                 return DEMO;
             }
 
@@ -222,7 +222,7 @@ final class WindowsTest {
     void aMainWindowThatStartsHiddenAppearsWhenShown() {
         Wiring hidden = new Wiring() {
             @Override
-            public AppInfo info() {
+            public AppInfo app() {
                 return DEMO;
             }
 
@@ -356,7 +356,7 @@ final class WindowsTest {
     private static Wiring answering(List<String> hearers, Consumer<Shell> tree) {
         return new Wiring() {
             @Override
-            public AppInfo info() {
+            public AppInfo app() {
                 return DEMO;
             }
 

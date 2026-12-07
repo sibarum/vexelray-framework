@@ -214,7 +214,7 @@ final class DriverTest {
     private static final class BareWiring extends Wiring {
 
         @Override
-        public AppInfo info() {
+        public AppInfo app() {
             return new AppInfo(NAME, "Driver Test", 400, 300);
         }
     }

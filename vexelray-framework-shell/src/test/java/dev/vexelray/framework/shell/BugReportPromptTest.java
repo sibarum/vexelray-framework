@@ -1,7 +1,8 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.core.Answer;
-import dev.vexelray.framework.core.Ask;
+import dev.vexelray.runtime.core.UncleanExits;
+import dev.vexelray.runtime.core.Answer;
+import dev.vexelray.runtime.core.Ask;
 import dev.vexelray.framework.core.PickFile;
 import dev.vexelray.framework.core.Picked;
 import org.junit.jupiter.api.BeforeEach;
@@ -104,7 +105,7 @@ class BugReportPromptTest {
         };
         Shell shell = VexelApplication.tree(new Wiring() {
             @Override
-            public AppInfo info() {
+            public AppInfo app() {
                 return demo;
             }
 

@@ -810,7 +810,7 @@ final class Generator {
         for (Slot s : slots) {
             src.append("    private ").append(s.type).append(' ').append(s.field).append(";\n");
         }
-        src.append("\n    @Override\n    public ").append(Framework.APP_INFO).append(" info() {\n")
+        src.append("\n    @Override\n    public ").append(Framework.APP_INFO).append(" app() {\n")
                 .append("        return INFO;\n    }\n");
         // What the application was built from: vexelray-build-maven-plugin wrote its bill into the class output before
         // anything compiled, and it becomes a constant here, so nothing is read at run time and a native image needs
@@ -982,7 +982,7 @@ final class Generator {
                 guarded |= !b.modes.equals(EVERY_MODE);
             }
             if (guarded) {
-                src.append("        dev.vexelray.framework.api.RunMode mode = shell.launch().mode();\n");
+                src.append("        String mode = shell.launch().mode();\n");
             }
             for (Binding b : here) {
                 statement(b, src);
@@ -1026,7 +1026,7 @@ final class Generator {
             src.append(indent).append("if (");
             String or = "";
             for (RunMode m : b.modes) {
-                src.append(or).append("mode == dev.vexelray.framework.api.RunMode.").append(m.name());
+                src.append(or).append(Framework.mode(m)).append(".equals(mode)");
                 or = " || ";
             }
             src.append(") {\n");
@@ -1121,10 +1121,12 @@ final class Generator {
             after.add(destination(app, b.destination, field));
         } else if (b.job != null && graph.isSource(b.component)) {
             // A run per key of the request, each on a thread of its own: Sources. A run that takes no Closer is handed
-            // one all the same, and ignores it.
+            // one all the same, and ignores it. Sources hands the runtime's Closer; a run takes the framework's, the
+            // same one method, until the generic annotations move at M4.
             Channels.JobChannel j = b.job;
             TypeMirror stop = channels.stopType(b.component);
-            String run = j.run().getParameters().size() == 2 ? field + "::run"
+            String run = j.run().getParameters().size() == 2
+                    ? "(request, closer) -> " + field + ".run(request, closer::closeOnStop)"
                     : "(request, closer) -> " + field + ".run(request)";
             after.add(Framework.SOURCES + ".run(shell, " + literal(j.name()) + ", "
                     + literal(threadName(Mirrors.simple(b.component))) + ", " + topic(app, j.run(), j.request()) + ", "
@@ -1187,7 +1189,7 @@ final class Generator {
             call.append('(');
             String or = "";
             for (RunMode m : d.modes) {
-                call.append(or).append("shell.launch().mode() == dev.vexelray.framework.api.RunMode.").append(m.name());
+                call.append(or).append(Framework.mode(m)).append(".equals(shell.launch().mode())");
                 or = " || ";
             }
             call.append(" ? ").append(literal(d.where())).append(" : null)");

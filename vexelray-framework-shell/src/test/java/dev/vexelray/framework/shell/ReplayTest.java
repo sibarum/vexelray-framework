@@ -1,7 +1,8 @@
 package dev.vexelray.framework.shell;
 
+import dev.vexelray.runtime.core.Inboxes;
 import dev.vexelray.framework.api.Component;
-import dev.vexelray.framework.core.Launch;
+import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.framework.core.Phase;
 import org.junit.jupiter.api.Test;
 import sibarum.atchung.Inbox;
@@ -40,17 +41,17 @@ class ReplayTest {
         }
 
         @Override
-        public AppInfo info() {
+        public AppInfo app() {
             return DEMO;
         }
 
         @Override
         public void model(Shell shell) {
-            Inbox counter = shell.inbox("app.Counter", Component.DEFAULT_LANE);
+            Inbox counter = Inboxes.of(shell, "app.Counter", Component.DEFAULT_LANE, ASKED);
             Sender<String> answer = counter.sender(ANSWERED);
             int[] mine = {0};
             counter.subscribe(ASKED, q -> answer.send(q + " #" + (leaks ? LEAKED.incrementAndGet() : ++mine[0])), 8);
-            Inbox reporter = shell.inbox("app.Reporter", Component.DEFAULT_LANE);
+            Inbox reporter = Inboxes.of(shell, "app.Reporter", Component.DEFAULT_LANE, ANSWERED);
             Sender<String> report = reporter.sender(REPORTED);
             reporter.subscribe(ANSWERED, a -> report.send(a.toUpperCase()), 8);
         }
@@ -72,7 +73,7 @@ class ReplayTest {
             shell.phase(Phase.MODEL);
             wiring.model(shell);
             shell.again(wiring.again());
-            shell.startComponents();
+            shell.start();
             for (String q : new String[]{"a", "bb", "ccc"}) {
                 shell.bus().publish(ASKED, q);
                 long until = System.nanoTime() + TimeUnit.SECONDS.toNanos(5);

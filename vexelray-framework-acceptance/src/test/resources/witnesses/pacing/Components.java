@@ -3,7 +3,7 @@ package ${packageName};
 import dev.vexelray.framework.api.Component;
 import dev.vexelray.framework.api.Job;
 import dev.vexelray.framework.api.Subscribe;
-import dev.vexelray.framework.core.Timer;
+import dev.vexelray.runtime.core.Timer;
 import sibarum.atchung.Sender;
 import sibarum.atchung.Topic;
 

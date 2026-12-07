@@ -1,6 +1,6 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.core.MainThreadBeat;
+import dev.vexelray.runtime.core.MainThreadBeat;
 import dev.vexelray.framework.core.PickFile;
 import dev.vexelray.framework.core.Picked;
 import dev.vexelray.gui.core.app.GuiApp;

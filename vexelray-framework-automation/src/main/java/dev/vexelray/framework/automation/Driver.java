@@ -10,7 +10,7 @@ import dev.vexelray.gui.automation.Hearing;
 import dev.vexelray.gui.automation.Sockets;
 import dev.vexelray.gui.automation.Timeline;
 import dev.vexelray.gui.automation.Windows;
-import dev.vexelray.framework.shell.Relaunch;
+import dev.vexelray.runtime.host.Relaunch;
 import dev.vexelray.gui.automation.window.AutomationButton;
 import dev.vexelray.gui.core.WindowInstrument;
 import dev.vexelray.gui.icons.Icon;
@@ -312,7 +312,7 @@ public final class Driver implements AutoCloseable {
             dev.vexelray.gui.automation.Replays.declare(shell::replay);
             // Named after @VexelApp, so the discovery file and hello say "calculator" rather than the main class,
             // and ottermate --app calculator finds it (vexelray-gui docs/plans/discovery.md).
-            sockets = new Sockets(windows, shell.info().name(), shell.info().title(), System.out, available)
+            sockets = new Sockets(windows, shell.appInfo().name(), shell.appInfo().title(), System.out, available)
                     // The Inspector's link beside whichever socket serves diagnostics (vexelray-gui
                     // docs/plans/flight-recorder.md section 6). -Dautomation.link=off leaves it out.
                     .attach(Capability.DIAGNOSTICS, server -> InspectorLink.start(server, windows));

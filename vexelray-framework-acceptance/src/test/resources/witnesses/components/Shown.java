@@ -2,7 +2,7 @@ package ${packageName};
 
 import dev.vexelray.framework.api.Subscribe;
 import dev.vexelray.framework.api.View;
-import dev.vexelray.framework.core.Stalled;
+import dev.vexelray.runtime.core.Stalled;
 import dev.vexelray.framework.core.WindowCommand;
 import dev.vexelray.gui.widget.Button;
 import sibarum.atchung.Sender;

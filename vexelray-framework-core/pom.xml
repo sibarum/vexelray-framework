@@ -24,7 +24,14 @@
             <groupId>dev.vexelray.framework</groupId>
             <artifactId>vexelray-framework-api</artifactId>
         </dependency>
-        <!-- The bus, which is itself JDK-only: the Timer names a Topic (architecture.md, "-api and -core"). -->
+        <!-- The runtime's core: the lanes, the timer, the launch, the disposer and the rest of what moved out of here
+             (runtime-migration.md D7). JDK and atchung only, which its own architecture guard holds, so -core still
+             takes no GUI and still tests with no GPU. -->
+        <dependency>
+            <groupId>dev.vexelray.runtime</groupId>
+            <artifactId>vexelray-runtime-core</artifactId>
+        </dependency>
+        <!-- The bus, which is itself JDK-only: the window messages name a Topic (architecture.md, "-api and -core"). -->
         <dependency>
             <groupId>sibarum.atchung</groupId>
             <artifactId>atchung-core</artifactId>

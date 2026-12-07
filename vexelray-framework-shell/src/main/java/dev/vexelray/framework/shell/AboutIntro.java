@@ -1,5 +1,6 @@
 package dev.vexelray.framework.shell;
 
+import dev.vexelray.runtime.core.Jobs;
 import dev.vexelray.canvas.Color;
 import dev.vexelray.canvas.DistanceField;
 import dev.vexelray.canvas.shadelet.Look;

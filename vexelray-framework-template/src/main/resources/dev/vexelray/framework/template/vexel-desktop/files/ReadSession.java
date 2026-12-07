@@ -3,7 +3,7 @@ package ${packageName}.core;
 import ${packageName}.core.SessionMessages.Recall;
 import ${packageName}.core.SessionMessages.Recalled;
 import dev.vexelray.framework.api.Job;
-import dev.vexelray.framework.core.Launch;
+import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.gui.core.app.Settings;
 
 import java.nio.file.InvalidPathException;

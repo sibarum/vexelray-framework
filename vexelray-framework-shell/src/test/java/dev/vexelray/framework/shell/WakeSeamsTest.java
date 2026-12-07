@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * <p><b>What could not be tested before this.</b> {@code VexelApplication} registers a wake and two
  * deadlines on the application's behalf — {@code krono.kron()::onWork}, {@code kron().sleepTimeout()} and
  * {@code memory::nanosUntilSettle} — and {@code GuiApp} wires each tree's own wake; they are the lines
- * {@link dev.vexelray.framework.core.WakeSource} describes as <i>"unremarkable to write and catastrophic to
+ * {@link dev.vexelray.runtime.core.WakeSource} describes as <i>"unremarkable to write and catastrophic to
  * omit"</i>. {@code -core}'s {@code PacingTest} proves the arithmetic that combines them and cannot prove that
  * they are connected to anything. Nothing else could: a test that draws its own frames passes whether or not a
  * wake arrives, which
@@ -158,7 +158,7 @@ final class WakeSeamsTest {
         volatile Shell shell;
 
         @Override
-        public AppInfo info() {
+        public AppInfo app() {
             return new AppInfo("vexelray-framework-waketest", "Wake Seams", 400, 300);
         }
 

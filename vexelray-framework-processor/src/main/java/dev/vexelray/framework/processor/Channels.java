@@ -594,7 +594,7 @@ final class Channels {
     static final String GRAPH_HEADER = "# vexelray bus graph 2";
 
     /** The framework's timer, which a component that takes one sends through. */
-    private static final String TIMER = "dev.vexelray.framework.core.Timer";
+    private static final String TIMER = "dev.vexelray.runtime.core.Timer";
 
     /**
      * The graph as text, but for its {@code topic} lines: {@code lines} the header and the {@code part}, {@code hears}
