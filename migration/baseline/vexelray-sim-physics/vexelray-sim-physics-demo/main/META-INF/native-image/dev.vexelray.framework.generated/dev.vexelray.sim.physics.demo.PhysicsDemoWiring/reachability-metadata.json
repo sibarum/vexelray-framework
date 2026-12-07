@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "physics-sim.ico"
+    },
+    {
+      "glob": "physics-sim-window.ico"
+    },
+    {
+      "glob": "physics-sim-background.ico"
+    },
+    {
+      "glob": "physics-sim.sdgb"
+    },
+    {
+      "glob": "physics-sim.pair"
+    },
+    {
+      "glob": "physics-sim-*.vxpx"
+    }
+  ]
+}

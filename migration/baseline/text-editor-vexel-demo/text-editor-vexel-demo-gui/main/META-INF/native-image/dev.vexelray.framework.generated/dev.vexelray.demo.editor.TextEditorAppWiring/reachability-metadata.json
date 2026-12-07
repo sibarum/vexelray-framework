@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "editor.ico"
+    },
+    {
+      "glob": "editor-window.ico"
+    },
+    {
+      "glob": "editor-background.ico"
+    },
+    {
+      "glob": "editor.sdgb"
+    },
+    {
+      "glob": "editor.pair"
+    },
+    {
+      "glob": "editor-*.vxpx"
+    }
+  ]
+}

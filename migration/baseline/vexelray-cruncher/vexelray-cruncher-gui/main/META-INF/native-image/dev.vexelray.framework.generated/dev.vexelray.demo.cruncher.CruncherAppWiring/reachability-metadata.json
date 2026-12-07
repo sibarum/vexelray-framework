@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "calculator.ico"
+    },
+    {
+      "glob": "calculator-window.ico"
+    },
+    {
+      "glob": "calculator-background.ico"
+    },
+    {
+      "glob": "calculator.sdgb"
+    },
+    {
+      "glob": "calculator.pair"
+    },
+    {
+      "glob": "calculator-*.vxpx"
+    }
+  ]
+}

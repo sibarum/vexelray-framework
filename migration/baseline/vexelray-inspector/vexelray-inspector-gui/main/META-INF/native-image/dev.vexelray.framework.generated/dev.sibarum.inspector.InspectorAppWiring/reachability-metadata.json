@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "vexelray-inspector.ico"
+    },
+    {
+      "glob": "vexelray-inspector-window.ico"
+    },
+    {
+      "glob": "vexelray-inspector-background.ico"
+    },
+    {
+      "glob": "vexelray-inspector.sdgb"
+    },
+    {
+      "glob": "vexelray-inspector.pair"
+    },
+    {
+      "glob": "vexelray-inspector-*.vxpx"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "mainframe.ico"
+    },
+    {
+      "glob": "mainframe-window.ico"
+    },
+    {
+      "glob": "mainframe-background.ico"
+    },
+    {
+      "glob": "mainframe.sdgb"
+    },
+    {
+      "glob": "mainframe.pair"
+    },
+    {
+      "glob": "mainframe-*.vxpx"
+    }
+  ]
+}

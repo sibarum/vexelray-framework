@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "vexelray-maistro.ico"
+    },
+    {
+      "glob": "vexelray-maistro-window.ico"
+    },
+    {
+      "glob": "vexelray-maistro-background.ico"
+    },
+    {
+      "glob": "vexelray-maistro.sdgb"
+    },
+    {
+      "glob": "vexelray-maistro.pair"
+    },
+    {
+      "glob": "vexelray-maistro-*.vxpx"
+    }
+  ]
+}

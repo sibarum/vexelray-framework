@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06.** This is the plan `vexelray-runtime`'s
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1 next.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
 built yet. §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
@@ -159,6 +159,29 @@ Each is green before the next starts, and each ends with a commit on `develop` i
 - Diff each copied file forward from its copy commit (`3aded73`, `65fb61e`) and port what changed into the runtime
   (§1). `copied.md` records the new source commit.
 - Tag `vexelray-framework` `archive/pre-runtime`, so the old processor can be rebuilt for comparison at any point.
+
+**M0 done (2026-12-06).** What it found, beyond the list above:
+
+- **The bumps.** `vex-4mat` (`172fd57`) and `phasearray` (`0a59bdc`) moved their whole stack to the BOM's versions,
+  framework, GUI, engine, tactroller and codec, since 0.2.1 needs the stack it was built with; `pontif-framework`'s
+  `pontif-host` (`d19ff9cc`) moved the framework and atchung. Each passes `mvn verify` on them (84, 346 and 17
+  tests). `vex-4mat` has no remote either, as `phasearray` has none.
+- **The baseline**: 37 files across 16 rows of `MANIFEST.tsv`, from the framework at `5bbb48e`. Two captures of the
+  same commits are the same files, once each wiring's build-bill time is written `<built>` (the tool does it).
+  M3 should expect each bill's module commits to differ too, since the framework's will have moved.
+- **One more consumer:** `vexelray-codec/demos/video-player`, an application outside codec's reactor that §6 did
+  not list; the tool captures it on its own. `vexelray-codec` itself writes no wiring (its `ImageStarter` is a
+  starter), and nor does `vexelray-game-engine`, which takes `-api` only.
+- **`pontif-framework` is captured as `pontif-host` alone.** Its full reactor does not compile today, for a reason of
+  its own (`pontif-playground`'s `App` calls a `requiresModule` that moved into `pontif-tooling`'s `PontifProblems`).
+  `pontif-host` writes nothing either: its wiring is hand-written, and its 17 tests passing are its baseline for M2.
+- **Three consumers were captured with uncommitted changes.** `vexelray-scheduler` and `vexplore`: their builds
+  rewrite `THIRD-PARTY-NOTICES.txt`, nothing else. `vexelray-maistro`: work in progress in its tree (four changed
+  files, five new, around git tools), changing while it was captured. Its wiring was the same in both captures but
+  for the tree's stamp. Recapture it once that work is committed: `capture.sh --no-install vexelray-maistro`.
+- **The drift** was §1's list and one more, `918b92b`'s exemption in `Declarations`, which belongs to the
+  `returnsAnInterface` rule the runtime does not have. One fix to port: `Timer`'s (runtime `24b1a81`). `copied.md`
+  says what was compared and why the rest stays.
 
 **M1. The runtime's gaps** (§3, D3–D5 and D8–D10), in `vexelray-runtime`, each with its test, and a made-up profile in
 `-testing` that writes a member, drives a view and adds a body check.

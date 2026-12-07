@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "pix.ico"
+    },
+    {
+      "glob": "pix-window.ico"
+    },
+    {
+      "glob": "pix-background.ico"
+    },
+    {
+      "glob": "pix.sdgb"
+    },
+    {
+      "glob": "pix.pair"
+    },
+    {
+      "glob": "pix-*.vxpx"
+    }
+  ]
+}

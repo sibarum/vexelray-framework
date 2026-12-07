@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "vexelray-scheduler-app.ico"
+    },
+    {
+      "glob": "vexelray-scheduler-app-window.ico"
+    },
+    {
+      "glob": "vexelray-scheduler-app-background.ico"
+    },
+    {
+      "glob": "vexelray-scheduler-app.sdgb"
+    },
+    {
+      "glob": "vexelray-scheduler-app.pair"
+    },
+    {
+      "glob": "vexelray-scheduler-app-*.vxpx"
+    }
+  ]
+}

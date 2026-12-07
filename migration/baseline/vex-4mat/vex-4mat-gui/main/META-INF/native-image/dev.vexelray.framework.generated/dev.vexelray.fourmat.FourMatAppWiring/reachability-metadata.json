@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "vex-4mat.ico"
+    },
+    {
+      "glob": "vex-4mat-window.ico"
+    },
+    {
+      "glob": "vex-4mat-background.ico"
+    },
+    {
+      "glob": "vex-4mat.sdgb"
+    },
+    {
+      "glob": "vex-4mat.pair"
+    },
+    {
+      "glob": "vex-4mat-*.vxpx"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "phasearray.ico"
+    },
+    {
+      "glob": "phasearray-window.ico"
+    },
+    {
+      "glob": "phasearray-background.ico"
+    },
+    {
+      "glob": "phasearray.sdgb"
+    },
+    {
+      "glob": "phasearray.pair"
+    },
+    {
+      "glob": "phasearray-*.vxpx"
+    }
+  ]
+}

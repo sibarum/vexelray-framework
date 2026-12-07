@@ -1,0 +1,22 @@
+{
+  "resources": [
+    {
+      "glob": "vexplore.ico"
+    },
+    {
+      "glob": "vexplore-window.ico"
+    },
+    {
+      "glob": "vexplore-background.ico"
+    },
+    {
+      "glob": "vexplore.sdgb"
+    },
+    {
+      "glob": "vexplore.pair"
+    },
+    {
+      "glob": "vexplore-*.vxpx"
+    }
+  ]
+}

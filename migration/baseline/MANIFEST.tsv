@@ -1,0 +1,17 @@
+repo	commit	clean	framework	captured	files
+Pix	340909a	yes	5bbb48e	2026-12-07T02:54Z	2
+calculator-vexel-demo	2c8e2f4	yes	5bbb48e	2026-12-07T02:53Z	2
+mainframe	7968d8f	yes	5bbb48e	2026-12-07T02:53Z	6
+phasearray	0a59bdc	yes	5bbb48e	2026-12-07T02:55Z	2
+pontif-framework:pontif-host	d19ff9cc	yes	5bbb48e	2026-12-07T02:55Z	0
+text-editor-vexel-demo	1ab79cb	yes	5bbb48e	2026-12-07T02:54Z	3
+vex-4mat	172fd57	yes	5bbb48e	2026-12-07T02:55Z	3
+vexelray-codec	4d37e1b	yes	5bbb48e	2026-12-07T02:54Z	0
+vexelray-codec/demos/video-player	4d37e1b	yes	5bbb48e	2026-12-07T02:54Z	1
+vexelray-cruncher	3ceb084	yes	5bbb48e	2026-12-07T02:54Z	3
+vexelray-game-engine	686650d	yes	5bbb48e	2026-12-07T02:55Z	0
+vexelray-inspector	7745472	yes	5bbb48e	2026-12-07T02:54Z	2
+vexelray-maistro	9fcb9f1	no	5bbb48e	2026-12-07T02:54Z	2
+vexelray-scheduler	30290b4	no	5bbb48e	2026-12-07T02:54Z	2
+vexelray-sim-physics	29b5191	yes	5bbb48e	2026-12-07T02:54Z	4
+vexplore	a68d0e2	no	5bbb48e	2026-12-07T02:54Z	3
