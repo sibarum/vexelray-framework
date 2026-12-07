@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; gui-core's side of D14 and MQ5 next. D16 ruled out the same day. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5 next. D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
 yes.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
@@ -106,7 +106,9 @@ class's body for what it names of the GUI.
   builds `vexelray-runtime` before `vexelray-gui`). **Why its own artifact and not `-core`:** gui-core then takes a
   JDK-only jar, not the runtime's lanes and bus, so no new edge reaches the GUI. **The cost:** a package move for
   every application that names them. The tool's table (D11) takes the row, and it is the same kind of import
-  rewrite §4 already asks for. M1 in the runtime and `vexelray-gui`, M4 for applications.
+  rewrite §4 already asks for. M1 in the runtime; `vexelray-gui-core` and the applications at M4, together (the author,
+  2026-12-06): gui-core's copies go when the applications' imports are rewritten, so no application builds against
+  two `Settings` in between.
 - **D15. Replay and its recording move to the runtime.** `InputRecording` names nothing of the GUI. `Replay` builds
   the application again on a shell of its own and runs its logic tick by tick, which is `Wiring.again()` (already the
   runtime's) on a `Host`, with the runtime's lifecycle stages where it calls `Phase.CONFIG` and `Phase.MODEL`. What it
@@ -240,7 +242,7 @@ Each is green before the next starts, and each ends with a commit on `develop` i
 **M1. The runtime's gaps** (§3, D3–D5 and D8–D10), in `vexelray-runtime`, each with its test, and a made-up profile in
 `-testing` that writes a member, drives a view and adds a body check. Then the operational half (§2, D13–D17), each
 shown working on `Headless` first: the acceptance runtime logs to its file, reads a stored setting, replays a run, and
-writes a bug report. `vexelray-gui-core` takes `vexelray-runtime-home` (D14) and drops its own copies. Last,
+writes a bug report. Last,
 automation's generic half (MQ5) moves to `vexelray-runtime-automation`, and `ottermate` drives the acceptance
 runtime headless (`replay`, the log level, the bus, a clean shutdown) before `vexelray-gui-automation` is rebuilt on
 it and drives a window as before.
@@ -278,7 +280,8 @@ D9 (986ed40), with `-testing`'s `KioskProfile` (a member, a view, `@Paint`) and 
 - **D16, ruled out** (the author, 2026-12-06): `LivenessPolicy` stays whole in the framework, a GUI-only guard that
   mediates what a person sees. A headless runtime keeps reporting a stall and running.
 
-Left in M1: `vexelray-gui-core` taking `vexelray-runtime-home` (D14's other half), and MQ5.
+Left in M1: MQ5. `vexelray-gui-core` taking `vexelray-runtime-home` (D14's other half) moved to M4 (the author,
+2026-12-06).
 
 **M2. `Shell` on `Host`** (D1, D2, D7, D12, and the framework's side of D13 and D15–D17). Inside the framework only: `-shell`'s generic half is deleted, `Shell extends
 Host`, `-core`'s moved types are deleted and their users import the runtime's. The old processor stays and now writes
@@ -299,7 +302,7 @@ left are named ones.
 
 **M4. The switch.** In one sitting, because the processor artifact is shared: `vexelray-framework-processor` is
 emptied to its two dependencies; `-api` loses the generic annotations; the tool runs on every consumer and the
-template's `files/`; every consumer builds and its tests pass. One commit per repository. A consumer that fails is
+template's `files/`; `vexelray-gui-core` drops its `Settings` and `AppHome` for `vexelray-runtime-home`'s (D14); every consumer builds and its tests pass. One commit per repository. A consumer that fails is
 fixed forward the same day or the sitting is undone (each repository's commit reverted) and M3 resumes. **Why not
 consumer by consumer:** two annotation vocabularies in the stack at once means two processors on one class path,
 which the runtime's profile selection refuses, and keeping both alive is the legacy v1 forbids.
