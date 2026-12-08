@@ -226,8 +226,8 @@ plugin) name a version of their own, because a BOM cannot manage a plugin.
 
 | what | why it is here |
 | --- | --- |
-| `vexelray-framework-api`, `vexelray-gui-core` | all `-core` builds against: the framework's annotations, and the values (a span, a colour, the settings store) and the bus that are safe from any thread |
-| `vexelray-framework-shell`, `-automation`, `-processor` | the application edge, the driving socket, and the processor that checks both modules and writes the wiring |
+| `vexelray-framework-api`, `vexelray-gui-core` | all `-core` builds against: the annotations (the window's, and the runtime's generic ones, `dev.vexelray.runtime.api`, which `-api` brings), and the values (a span, a colour, the settings store) and the bus that are safe from any thread |
+| `vexelray-framework-shell`, `-automation`, `-processor` | the application edge, the driving socket, and the processor that checks both modules and writes the wiring (`vexelray-runtime`'s, with the framework's GUI profile) |
 | `vexelray-gui-widget` | the widgets: `Tabs`, `TreeView`, `TextField`, `SplitPane`, `StatusBar`, `Cues` |
 | `vexelray-gui-krono` | the clock: every transition and cue |
 | `vexelray-gui-automation` | driving the running app the way a person does — a debugging instrument |

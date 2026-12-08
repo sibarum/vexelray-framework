@@ -174,7 +174,11 @@ frame loop, the dialogs, the command line and closing everything in order are th
 
 After a build, open `my-app-gui/target/generated-sources/annotations/.../MyAppAppWiring.java` (the `@VexelApp`
 class's name, plus `Wiring`). It is the code the framework wrote from `Recipes.java`, the components and the jobs,
-and it shows exactly which part is built when, and on which lane.
+and it shows exactly which part is built when, and on which lane. The annotations come from two packages:
+`@VexelApp`, `@Draw` and `@InWindow` are the window's, in `dev.vexelray.framework.api`; the rest (`@Component`,
+`@Configuration`, `@Provides`, `@Job`, `@Subscribe`, `@View`, `@Setting`, …) are the runtime the framework sits
+on, in `dev.vexelray.runtime.api`, and the wiring is written by the runtime's processor with the framework's GUI
+profile.
 
 ### Adding a part
 

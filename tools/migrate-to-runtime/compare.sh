@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Since M6 the baseline it is compared with (golden.sh) is only at the tag archive/pre-runtime.
 # M3's comparison (docs/plans/runtime-migration.md): every consumer compiled with vexelray-runtime's processor and the
 # GUI profile, its wiring captured to set beside M0's baseline. Nothing outside <out> changes: not the checkouts, and not
 # ~/.m2, which the scratch builds read through and never write.

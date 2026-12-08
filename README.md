@@ -40,7 +40,10 @@ public static void main(String[] args) {
 works out what has to exist before what, builds each part once in that order, and refuses at compile time what
 would otherwise fail at startup or, worse, silently at runtime. The rest of an application is parts that talk only
 by messages: a `@Component` that decides (on the logic lane, never the main thread), a `@View` that shows what it
-decided, and a `@Job` for anything slow. The generated project has one of each to read.
+decided, and a `@Job` for anything slow. The generated project has one of each to read. Underneath is
+[vexelray-runtime](https://github.com/sibarum/vexelray-runtime), the stack's runtime model for any jar or native
+binary: those generic annotations, the lanes, jobs and watchdog, and the processor are its, and this framework is its
+GUI profile, adding the window, views, draws and the `Shell`.
 
 - **Java 25, Maven, GraalVM native-image.** An application compiles to a native binary with no reflection
   metadata of the framework's own, and starts as fast as a hand-written `main` would.
@@ -150,9 +153,10 @@ Windows is the complete platform. The engine's Linux and macOS backends are skel
 
 | Module | What it is |
 | --- | --- |
-| `vexelray-framework-api` | The annotations an application writes. JDK-only |
-| `vexelray-framework-core` | Phases, launch, frame stages, pacing, disposal, threads, the watchdog and the timer. The JDK and the bus only, testable with no GPU |
-| `vexelray-framework-processor` | The annotation processor: compile-time checks, then the generated wiring |
+| `vexelray-framework-api` | The window's annotations: `@VexelApp`, `@Draw`, `@InWindow`. The generic ones (`@Component`, `@Configuration`, `@Provides`, `@Subscribe`, `@View`, …) are `vexelray-runtime-api`'s, which it brings. JDK-only |
+| `vexelray-framework-core` | Phases, frame stages, pacing and the GUI's messages, over `vexelray-runtime-core`'s launch, disposal, lanes, watchdog and timer. The JDK, the bus and the runtime's core only, testable with no GPU |
+| `vexelray-framework-profile` | The GUI profile for the runtime's processor: the `Shell`'s roots and parts, the `@Draw` checks, the rules on view code, the icon |
+| `vexelray-framework-processor` | What an application puts on its processor path: the runtime's processor and the GUI profile, no code of its own |
 | `vexelray-framework-shell` | The application edge: input, clipboard, window memory, the frame loop, windows, chrome, dialogs |
 | `vexelray-framework-automation` | The automation sockets (remote control and diagnostics), in every build and off until asked for |
 | `vexelray-framework-template` | The project generator, and the reference application it writes |
@@ -160,10 +164,10 @@ Windows is the complete platform. The engine's Linux and macOS backends are skel
 
 ## Working on the framework
 
-`-api`, `-core`, `-processor` and `-template` need nothing else installed:
+`-api`, `-core`, `-profile`, `-processor` and `-template` need only `vexelray-runtime` (and `atchung`) installed:
 
 ```bash
-mvn test -pl vexelray-framework-api,vexelray-framework-core,vexelray-framework-processor,vexelray-framework-template
+mvn test -pl vexelray-framework-api,vexelray-framework-core,vexelray-framework-profile,vexelray-framework-processor,vexelray-framework-template
 ```
 
 A bare `mvn test` goes on to `-shell` and stops there without the stack. Everything else needs the sibling
@@ -176,7 +180,7 @@ mvn clean install -Pacceptance
 ```
 
 [CLAUDE.md](CLAUDE.md) holds the constraints on this repository's own code (nothing reflects, nothing allocates in
-the frame, `-api` stays JDK-only and `-core` takes only the bus besides) and where each comes from.
+the frame, `-api` and `-core` take the JDK, the bus and the runtime's own `-api` and `-core` only) and where each comes from.
 
 The applications are published from [vexelray-dist](https://github.com/sibarum/vexelray-dist): its installers, their
 manifests and the binaries' releases. How a release goes out is its

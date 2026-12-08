@@ -406,7 +406,7 @@
           <tr>
             <td class="repo">The wire protocol</td>
             <td><span class="pill p-full">Ready</span></td>
-            <td class="note">Framing, <code>ok</code>/<code>err</code> and twenty-three verbs, exercised by a real window on every acceptance run; <code>zoom</code> and <code>resize</code> landed. What is still asked for (<code>keydown</code>/<code>keyup</code>, <code>await</code> on existence) is additive.</td>
+            <td class="note">Framing, <code>ok</code>/<code>err</code> and twenty-three verbs, exercised by a real window on every acceptance run; <code>zoom</code> and <code>resize</code> landed. What is still asked for (<code>keydown</code>/<code>keyup</code>, <code>await</code> on existence) is additive. Its windowless half is <code>vexelray-runtime-automation</code>'s since the runtime migration, and freezes as the runtime's.</td>
           </tr>
           <tr>
             <td class="repo">Shell and the phases</td>
@@ -421,7 +421,7 @@
           <tr>
             <td class="repo">The annotations and the processor's semantics</td>
             <td><span class="pill p-part">Decisions open</span></td>
-            <td class="note">Exact-type matching, what a <code>null</code> provider does, and the two promises that need a method body are unargued. Every new check is a way to break a build that was accepted, so the checks that exist must be the checks v1 keeps.</td>
+            <td class="note">Exact-type matching, what a <code>null</code> provider does, and the two promises that need a method body are unargued. Every new check is a way to break a build that was accepted, so the checks that exist must be the checks v1 keeps. Since the runtime migration the processor is <code>vexelray-runtime</code>'s, and the generic annotations <code>vexelray-runtime-api</code>'s, whose drafts are marked experimental; both freeze with this surface (MQ1).</td>
           </tr>
           <tr>
             <td class="repo">The component model</td>
@@ -1217,6 +1217,24 @@
           </p>
         </div>
       </div>
+      <div class="step done">
+        <span class="num">07</span>
+        <div>
+          <h3>Move onto the runtime <span class="landed">landed</span></h3>
+          <p>
+            The framework is <code>vexelray-runtime</code>'s GUI profile (2026-12-08): the generic annotations,
+            the lanes, jobs, watchdog, settings and the automation socket's windowless half are the runtime's, the
+            processor is the runtime's with <code>GuiProfile</code>, and <code>-api</code> keeps the window's
+            <code>@VexelApp</code>, <code>@Draw</code> and <code>@InWindow</code>. Every consumer moved by its
+            imports, with its tests passing, and MainFrame, the generated project and the component witness run
+            native with no hand-written reachability config.
+            <span class="why">Ruled to land before v1 (<a href="plans/runtime-migration.md">MQ1</a>): after it,
+            the package move would be a breaking change whose only softening is the legacy v1 forbids. v1 now
+            freezes <code>vexelray-runtime-api</code> and the runtime processor's semantics with the
+            framework's.</span>
+          </p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1229,7 +1247,7 @@
     </p>
     <div class="path">
       <div class="step now">
-        <span class="num">07</span>
+        <span class="num">08</span>
         <div>
           <h3>Finish the component model</h3>
           <p>
@@ -1244,7 +1262,7 @@
         </div>
       </div>
       <div class="step">
-        <span class="num">08</span>
+        <span class="num">09</span>
         <div>
           <h3>Decide what nobody has argued</h3>
           <p>
@@ -1257,7 +1275,7 @@
         </div>
       </div>
       <div class="step">
-        <span class="num">09</span>
+        <span class="num">10</span>
         <div>
           <h3>Settle the boundary with the siblings</h3>
           <p>
@@ -1270,7 +1288,7 @@
         </div>
       </div>
       <div class="step">
-        <span class="num">10</span>
+        <span class="num">11</span>
         <div>
           <h3>Add witnesses</h3>
           <p>
@@ -1284,7 +1302,7 @@
         </div>
       </div>
       <div class="step">
-        <span class="num">11</span>
+        <span class="num">12</span>
         <div>
           <h3>The build shape</h3>
           <p>
@@ -1297,7 +1315,7 @@
         </div>
       </div>
       <div class="step">
-        <span class="num">12</span>
+        <span class="num">13</span>
         <div>
           <h3>Sweep legacy</h3>
           <p>
@@ -1311,7 +1329,7 @@
         </div>
       </div>
       <div class="step">
-        <span class="num">13</span>
+        <span class="num">14</span>
         <div>
           <h3>Freeze</h3>
           <p>

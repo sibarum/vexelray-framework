@@ -17,7 +17,8 @@ before this repo sees it.
 
 | Repo | What it holds |
 | --- | --- |
-| **vexelray-gui** | What this framework wires: `Gui`, `GuiApp` (the frame loop), `Settings`, `AppHome`, `WindowMemory`. Read its `CLAUDE.md` first — its constraints are this framework's requirements |
+| **vexelray-runtime** | **Underneath this framework since M4** ([runtime-migration.md](docs/plans/runtime-migration.md)): the generic vocabulary (`@Component`, `@Configuration`, `@Provides`, `@Subscribe`, `@View`, `@Setting`, … in `dev.vexelray.runtime.api`), `Host` (which `Shell` extends), lanes, jobs, sources and destinations, the watchdog, `Settings` and `AppHome` (`-home`), the automation socket's generic half (`-automation`), and the annotation processor itself. This framework is its **GUI profile**. Read its `README.md` and `docs/copied.md` |
+| **vexelray-gui** | What this framework wires: `Gui`, `GuiApp` (the frame loop), `WindowMemory`, and the GUI's automation verbs. Read its `CLAUDE.md` first — its constraints are this framework's requirements |
 | **vexelray** | The engine: Vulkan runtime, `Canvas`, MSDF text, windowing |
 | **tactroller** | Input. **Every** device event flows through it; there is no side channel |
 | **atchung** | The typed bus. Also `elektroq` — **the house precedent for this repo's mechanism**: annotate a record, a processor emits code, native-image needs no `reflect-config.json` |
@@ -46,11 +47,18 @@ invented rather than needed. The load-bearing ones:
 
 ## Constraints on this repo specifically
 
-- **`-api` stays JDK-only, and `-core` takes nothing but the JDK and `atchung-core`.** Not for
-  portability — it is where the dependency edges fall, and it is what makes the container testable with no
+- **`-api` takes the JDK and `vexelray-runtime-api` only, and `-core` takes the JDK, `atchung-core` and
+  `vexelray-runtime-core`, and logs nothing itself** (D7 in [runtime-migration.md](docs/plans/runtime-migration.md)).
+  Not for portability — it is where the dependency edges fall, and it is what makes the container testable with no
   GPU. The bus is JDK-only itself, and `-core` takes it (ruled 2026-10-28) because `Timer` names a `Topic`
-  and an application's own `-core` module, which cannot reach `-shell`, has to be able to take one. A
-  graphics import in either is a layering break, not a convenience. Vulkan-aware code goes in `-shell`.
+  and an application's own `-core` module, which cannot reach `-shell`, has to be able to take one; the runtime's
+  `-api` and `-core` are JDK and atchung only, which its architecture guard enforces. A graphics import in either is
+  a layering break, not a convenience. Vulkan-aware code goes in `-shell`.
+- **The processor is the runtime's; what is the window's is the profile.** `vexelray-framework-processor` has no code:
+  it is `vexelray-runtime-processor` plus `vexelray-framework-profile` (`GuiProfile`), under the name applications put
+  on their `annotationProcessorPaths`. A rule about generic parts (lanes, colour, channels, deliveries) belongs in the
+  runtime; a rule about the window, views, draws, widgets or the `Shell` belongs in the profile, which names `-shell`
+  and `-api` by string so it stays off their path. Its cases are `-shell`'s tests (`GuiProfileTest`, `GuiRulesTest`).
 - **Nothing reflects.** No `Class.forName`, no `MethodHandles` on the startup path, no runtime
   annotation reads. Retention is `CLASS`, deliberately, and `package-info.java` in `-api` explains why
   it is neither `RUNTIME` nor `SOURCE`.
@@ -69,11 +77,11 @@ invented rather than needed. The load-bearing ones:
 
 ## Building
 
-`-api`, `-core`, `-processor` and `-template` need no siblings installed; a bare `mvn test` goes on to `-shell` and
-stops there without them:
+`-api`, `-core`, `-profile`, `-processor` and `-template` need only `vexelray-runtime` (and `atchung`) installed; a
+bare `mvn test` goes on to `-shell` and stops there without the GUI's siblings:
 
 ```bash
-mvn test -pl vexelray-framework-api,vexelray-framework-core,vexelray-framework-processor,vexelray-framework-template
+mvn test -pl vexelray-framework-api,vexelray-framework-core,vexelray-framework-profile,vexelray-framework-processor,vexelray-framework-template
 ```
 
 The siblings, in dependency order, cloned beside this repo if missing (it also builds `imagelib-wrapper`'s native

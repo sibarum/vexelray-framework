@@ -6,7 +6,7 @@ which ones you can leave out. [Getting started](getting-started.md) has the comm
 
 ## Needed
 
-A project made from the `vexel-desktop` template builds against these, all but `vexelray-runtime`.
+A project made from the `vexel-desktop` template builds against all of these.
 `vexelray-framework/bootstrap.sh` clones and installs them in this order, because each needs the ones before it:
 
 | Repository | What it is for |
@@ -15,7 +15,7 @@ A project made from the `vexel-desktop` template builds against these, all but `
 | [`intrabuf`](https://github.com/sibarum/intrabuf) | Serialization the message bus carries its envelopes in |
 | [`vexelray-fields`](https://github.com/sibarum/vexelray-fields) | Shapes as fields: signed distance fields (SDF, MSDF, MTSDF) and the SDG drawing format, which `vexelray`'s canvas draws |
 | [`atchung`](https://github.com/sibarum/atchung) | The typed message bus and the logger nearly every repository uses, with elektroq, the queue and transports under the bus |
-| [`vexelray-runtime`](https://github.com/sibarum/vexelray-runtime) | The runtime model without the GUI: daemons, profiles, and runtimes that spawn and link to each other. A template project does not use it yet; `bootstrap.sh` installs it for what is built on it (a headless server, the knowledge engine), and the framework is planned to move onto it |
+| [`vexelray-runtime`](https://github.com/sibarum/vexelray-runtime) | The runtime model underneath the framework: the generic annotations an application writes (`@Component`, `@Configuration`, `@Provides`, `@Subscribe`, `@View`, …), the lanes, jobs and watchdog, settings, the automation socket, and the annotation processor that writes the wiring, for which the framework is the GUI profile. Also what a headless program is built on: daemons, and runtimes that spawn and link to each other |
 | [`supirvast`](https://github.com/sibarum/supirvast) | The expression language the engine's shaders are written in |
 | [`dxgi-bridge`](https://github.com/sibarum/dxgi-bridge) | Presentation on Windows |
 | [`kronometer`](https://github.com/sibarum/kronometer) | Time and animation: one logical clock drives every animation |

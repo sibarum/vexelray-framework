@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Since M6, migration/baseline/ and the old processor are only at the tag archive/pre-runtime: check it out to rerun this.
 # Captures what vexelray-framework's processor writes for every consumer: the runtime migration's baseline
 # (docs/plans/runtime-migration.md, M0) and, run again at M3, the comparison.
 #

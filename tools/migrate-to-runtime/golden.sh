@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Since M6, migration/baseline/ and the old processor are only at the tag archive/pre-runtime: check it out to rerun this.
 # M3's golden diff (docs/plans/runtime-migration.md §5): each wiring compare.sh captured, set beside M0's baseline, with
 # every named text difference normalized away. Prints nothing for a wiring that matches.
 #   content: the wiring as a sorted multiset of lines, so a statement that moved is not a difference here

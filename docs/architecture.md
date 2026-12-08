@@ -22,6 +22,28 @@ comment warning the reader not to open `Settings` twice, because nothing stops t
 So the target is not "Spring Boot, ported". It is: **the decisions in that file, taken by default,
 checked at compile time, and overridable one at a time.**
 
+## The runtime underneath
+
+Since 2026-12-08 ([plans/runtime-migration.md](plans/runtime-migration.md)) this framework is the **GUI profile of
+`vexelray-runtime`**, the stack's runtime model for any jar or native binary. What was generic here moved there, in
+the framework's own shapes and names, so an application's code changed by its imports:
+
+- **The vocabulary.** `@Component`, `@Configuration`, `@Provides`, `@Default`, `@Subscribe`, `@Hears`, `@Publishes`,
+  `@Job`, `@Source`, `@Destination`, `@Setting`, `@View`, `@MainThread`, `@OnMode` and the rest are
+  `dev.vexelray.runtime.api`'s. `-api` keeps the window's: `@VexelApp`, `@Draw`, `@InWindow`.
+- **The machinery.** `Host` is the generic half of `Shell`, which extends it; lanes, the tick, jobs, sources and
+  destinations, the timer, launch, the disposer and the watchdog are `vexelray-runtime-core`'s; logging setup,
+  relaunch and the bug report are `-host`'s; `Settings` and `AppHome` are `-home`'s; the automation socket's
+  windowless half is `-automation`'s, under which `vexelray-gui-automation` serves the GUI's verbs.
+- **The processor.** `vexelray-runtime-processor` reads the declarations into a wiring model, checks it and writes
+  the `Wiring`; a *profile* says what a kind of executable adds. `vexelray-framework-profile`'s `GuiProfile` is the
+  window's: the `Shell`'s roots and parts, what a `@VexelApp` is, the `@Draw` checks, the rules on view code, the
+  icon. `vexelray-framework-processor` is the two together, under the name applications already used.
+
+What follows was written before the move and is kept as the decision record: where it says *the framework's
+processor*, read the runtime's processor with this profile, and the runtime's `docs/copied.md` says where each
+moved piece departed from what is described here.
+
 ## Why none of Spring Boot's mechanisms come along
 
 GraalVM native-image removes exactly the four capabilities Spring Boot is built on — a runtime
@@ -92,8 +114,8 @@ So the default lives in `-shell`, beside a setter that replaces it — `Shell.ap
 `Shell.clipboard` — and the processor hands a provided value to that setter, the same way the look always
 worked. What the processor adds is the timing: each setter is accepted only up to the phase before the
 framework reaches for its own (`CONFIG`, `TREE` and `WINDOW` respectively), so a provider built later is a
-compile error naming the phase. The table of these is `Framework.HAND_BACKS`, and `FrameworkTableTest` holds
-it against the setters' own phase gates.
+compile error naming the phase. The table of these is the GUI profile's `handBacks()` (`Framework.HAND_BACKS` before the runtime
+migration), and `ApiWalkTest` and `GuiProfileTableTest` hold it against the setters' own phase gates.
 
 `Default` keeps the case it was written for: a starter's provider that an application may back off, where the
 framework does not consume the value itself. `AutomationStarter` is the first of those — `-shell` cannot name a
@@ -1875,16 +1897,17 @@ from the messages its input sends, and an overlay is the nodes laid over the pan
 
 ```
 vexelray-framework                    parent (pom)
-├─ vexelray-framework-api        the vocabulary: annotations only, JDK-only          [built]
-├─ vexelray-framework-core       phases, launch, frame stages, pacing, disposal,
-│                                  lanes, the timer; the JDK and atchung-core only     [built]
+├─ vexelray-framework-api        the window's annotations; brings vexelray-runtime-api [built]
+├─ vexelray-framework-core       phases, frame stages, pacing, the GUI's messages;
+│                                  the JDK, atchung-core and vexelray-runtime-core     [built]
 ├─ vexelray-framework-shell      the absorbed edge: input, clipboard, memory, loop,
 │                                and the window chrome                              [built]
 ├─ vexelray-framework-automation the driving socket, off unless asked for            [built]
 ├─ vexelray-framework-highlight  syntax highlighting as a starter: TM4E, the bundled
 │                                grammars and their metadata; -api and gui-core only  [built]
 ├─ vexelray-framework-template   the project builder, and the acceptance loop's input [built]
-├─ vexelray-framework-processor  annotation processor: checks, then the generated wiring  [built]
+├─ vexelray-framework-profile    the GUI profile for vexelray-runtime's processor      [built]
+├─ vexelray-framework-processor  no code: the runtime's processor and the profile       [built]
 └─ vexelray-framework-diagnostics  the Actuator analogue: frame budget, bean graph   [planned]
 ```
 
@@ -1909,8 +1932,9 @@ replaced. `-Pacceptance` builds and drives it.
 phase where everything exists is the last one. *A part that takes nothing is built in `CONFIG`*: the phase
 is the latest of anything it takes, and of nothing that is the first. *The framework's values are a table in
 the processor, named by string* — the one place in the stack a string stands for a type — because depending on
-`-shell` would put the graphics stack on every application's processor path; `FrameworkTableTest` holds it
-against `Shell`. And *a package-private class of the application's own may be provided as it is*: the
+`-shell` would put the graphics stack on every application's processor path; `FrameworkTableTest` held it
+against `Shell`, and since the runtime migration the table is the GUI profile's and `GuiProfileTableTest` holds it.
+And *a package-private class of the application's own may be provided as it is*: the
 interface rule protects call sites, and nothing outside a package can hold one against a class it cannot see.
 
 What changed is whose hand. That role was held by three applications' wirings — `CalculatorWiring`,
@@ -1920,7 +1944,8 @@ applications were deleted on purpose, because a witness that must be hand-mainta
 change to the thing it witnesses, and the template's `vexel-desktop` tree is the same artefact without
 the tax: a `Wiring` per phase, written out longhand, regenerated rather than maintained.
 
-`-api` is **JDK-only** and `-core` takes the JDK and `atchung-core` alone, and not as an agnosticism
+`-api` takes the JDK and `vexelray-runtime-api` only, and `-core` the JDK, `atchung-core` and
+`vexelray-runtime-core` (D7 of the runtime migration; both of the runtime's are JDK and atchung only), and not as an agnosticism
 goal — it is simply where the dependency edges fall. A phase enum and a topological sort do not need a
 Vulkan device. The bus came into `-core` with `Timer` (2026-10-28): a timer that sends a message names a
 `Topic`, an application's own `-core` module has to be able to take one, and that module reaches the

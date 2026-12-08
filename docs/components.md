@@ -552,6 +552,12 @@ Optional<T>* cases.
 
 ### 14. Daemons: a component off the tick, talking with the application both ways for as long as it runs (ruled 2026-11-12, not built)
 
+**Its framing is superseded** (the author, 2026-11-17; vexelray-runtime's clean-slate plan, Q1). A daemon is not a
+kind of framework component: it is `vexelray-runtime`'s basic unit, `@Daemon` in `dev.vexelray.runtime.api`, fixed at
+compile time and built there, which this framework now sits on as the GUI profile. The mechanics below (what it
+sends, how it is told to stop, why it is off the tick) are what the runtime's daemon was designed from, and stay as
+the record of why; where they call it a component kind, or say the framework builds it, read the runtime.
+
 **Found designing vexelray-gui's `Progress` widget:** nothing in the framework runs a long computation that reports
 as it goes. A `@Job` answers once and may not take a sender (`VexelProcessorTest.aJobAnswersWithItsReplyAndTakesNoSender`).
 A `@Source` may send, but it is for what reads from outside: its run is a thread per request, which oversubscribes the

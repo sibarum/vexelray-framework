@@ -675,23 +675,9 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
       **Left:** what `Shell` exposes of the siblings is reach rather than legacy, and is the *seventh surface* entry
       above. Run v1.md's word list (`for now`, `until`, `deliberately not`, `reserved`) again at the freeze pass.
 
-- [ ] **The framework is not yet the runtime's GUI profile.** [plans/runtime-migration.md](plans/runtime-migration.md),
-      drafted 2026-12-05: the generic annotations, `Lanes`, `Timer`, `Launch`, `Ask`/`Answer` and the processor's
-      generic half come from `vexelray-runtime`, and what stays here is the window's. **Why this blocks v1** (ruled,
-      the author, 2026-12-05, MQ1): every application's imports change, and after v1 that is a breaking change whose
-      only softening, a compatibility shim, is the legacy v1 forbids. So it lands before v1 or never. **What it
-      costs:** v1 then freezes `vexelray-runtime-api` too, so the runtime drafts an application can name (the
-      bindings' names, BQ8; `@Local`, `@Deadline`, `@IdempotencyKey`) are ruled or marked experimental first, and
-      the freeze pass below covers the runtime's surface. MQ2 (`session`/`fixed`), MQ3 (the close round stays the GUI's) and
-      MQ4 (every consumer on 0.2.x and `develop`) ruled, and M0 is done. **Widened 2026-12-06:** the plan's §2
-      now also moves the operational half (logging setup, the settings file and `AppHome`, replay, liveness, restart,
-      the bug report: D12–D17), which a headless runtime had none of. `Settings` and `AppHome` leave
-      `vexelray-gui-core` (D14), so that is one more import every application changes before v1. MQ5 ruled yes (the
-      author, 2026-12-06): automation's windowless half becomes the runtime's, so `ottermate` drives a headless
-      runtime too, and v1 freezes its protocol as the runtime's contract.
-
 - [ ] **The public surface has not had a freeze pass.** When the rest of this section is done: read every
-      public type and ask whether anything would be renamed or restructured today, fix it, then mark what
+      public type, `vexelray-runtime-api`'s and the runtime processor's semantics included (the framework is its GUI
+      profile since the migration, and MQ1 ruled that v1 freezes them too; their drafts are marked experimental), and ask whether anything would be renamed or restructured today, fix it, then mark what
       is frozen. This is the step that turns *nothing known is wrong* into 1.0. It cannot start early,
       because it is meaningless while something above is open.
 

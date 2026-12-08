@@ -1,11 +1,11 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5's runtime side done the same day; gui-automation's rebuild on it moved to M4 on 2026-12-07, so M1 is done. M2 done the same day (§5); M3 done 2026-12-08 (§5), with D1's stages carried to M4; M4 is next. D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5's runtime side done the same day; gui-automation's rebuild on it moved to M4 on 2026-12-07, so M1 is done. M2 done the same day (§5); M3 done 2026-12-08 (§5); M4, M5 and M6 done the same day (§5), so the migration is done, with D1's stages still carried (M4 says why). D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
 yes.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
-and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
-built yet. §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
+and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. All of it is
+built now (M0–M6, §5). §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
 reason, and can be argued with where the reason is weak.
 
 **What it does.** The framework becomes the runtime's GUI profile, as clean-slate §3.2 drew it. Every generic
@@ -491,6 +491,29 @@ now the runtime's, by number), `docs/components.md` §14 (Q1's note that its dae
 `docs/getting-started.md`, `docs/repositories.md` (a template project builds against `vexelray-runtime` now),
 `docs/v1.md` (MQ1), `CLAUDE.md` (D7, and the processor's place), `status.html`; the runtime's `copied.md` closed and
 its clean-slate §4.2 pointed here as done.
+
+**What M6 did** (done 2026-12-08):
+
+- **Deleted:** `migration/baseline/`. The old processor's sources went at M4. Both are at the tag
+  `archive/pre-runtime`, which stays; `capture.sh`, `compare.sh` and `golden.sh` say so in their first line, since
+  they need that tag to run. `Migrate.java` stays on `develop`, for any application not yet moved.
+- **Updated in this repository:** `CLAUDE.md` (a `vexelray-runtime` row in the siblings, D7's reworded dependency
+  rule, the processor's place, and the build line); `README.md` (the runtime underneath, the module table with
+  `-profile`); `docs/architecture.md` (*The runtime underneath*, after the thesis, and the module tree, the dependency
+  rule and the hand-back table at their places); `docs/threading.md` (whose rule each T-number is, the runtime's or the
+  profile's, and where the old processor's test names cited as *held by* now are); `docs/components.md` §14 (its
+  framing superseded, Q1); `docs/getting-started.md` (which package an annotation comes from); `docs/repositories.md`
+  (a template project builds against `vexelray-runtime`); `docs/v1.md` (the annotations and the wire protocol freeze
+  the runtime's too, MQ1 and MQ5; `Settings` is runtime-home's); `docs/status.html` (a landed step for the move, and
+  the two ledger rows); `docs/TODO.md` (the migration's entry deleted as done, its cost folded into the freeze pass:
+  the runtime's drafts are all marked experimental); the template's `README.md` (its dependency table), which every
+  generated project carries.
+- **In `vexelray-runtime`:** `docs/copied.md` closed (nothing fixed at a source after its last diff-forward is
+  unported: every framework commit since is the migration's, and the copied GUI files did not change before their
+  deletion); clean-slate §4.2 marked done and pointed here; its `README.md` says the framework is its GUI profile.
+- **Left as they are:** the old processor's test names in `docs/threading.md`, `docs/components.md` and `ROADMAP.md`,
+  which are history and which threading.md now says where to find; the runtime clean-slate plan's other mentions of
+  *the later migration*, which are its record.
 
 ## 6. The consumers
 

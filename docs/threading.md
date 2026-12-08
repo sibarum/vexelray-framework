@@ -27,6 +27,26 @@ reader's memory."* A rule here is one of:
 rule takes the next free number in its section. Code and documents cite these numbers, so renumbering would
 silently point them at a different rule.
 
+**Whose rule it is, since the runtime migration** ([plans/runtime-migration.md](plans/runtime-migration.md), M4,
+2026-12-08). The lanes, the bus and the processor are `vexelray-runtime`'s now, and this framework is its GUI profile,
+so a rule is held in one of two places. Its number, its text and its status here do not change.
+
+- **The runtime's** (`vexelray-runtime-core`, and `vexelray-runtime-processor`'s checks on the model and on a
+  component's deliveries): T1.1–T1.7 (lanes), T2.1–T2.7 (colour), T3.3–T3.7 (a component's state and the tree),
+  T4.1–T4.5 and T4.8 (channels), T5.1, T5.3 and T5.5–T5.8 (completion and the tick; T5.4 is its consequence),
+  T6.1–T6.5 (lifecycle, the watchdog; T6.5's window half is the GUI's), and T7.2's generic half (no callback in what a
+  part is handed).
+- **The GUI profile's and this framework's** (`vexelray-framework-profile`'s checks, `-shell` and `-core`): T3.1 and
+  T3.2 (the main thread's device and the timeline), T3.8 and T3.9 (widgets), T4.6 and T4.7 (`Gui` trees, and the main
+  thread never waiting), T5.2 (`FrameStage.APP`), T6.6 (the lent device queue), T7.1 (the refusal of application code
+  on the main thread, and `@BeforeFrame`'s), T7.2's GUI half (handlers handed to `Gui`, display functions), T7.3, and
+  T7.4–T7.6 (views, the dispatcher, the frame contract).
+
+Where an entry below says a rule is *held by* `VexelProcessorTest`, `DrawCheckTest`, `StepCheckTest` or
+`TechniqueCallsTest`, it names the old processor's tests, which are at the tag `archive/pre-runtime`. Their cases are
+now the runtime processor's own tests for the runtime's rules, and `-shell`'s `GuiProfileTest` and `GuiRulesTest` for
+the profile's.
+
 ---
 
 ## 0. The model, and the rulings it rests on
