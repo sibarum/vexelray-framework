@@ -1,0 +1,247 @@
+package dev.vexelray.framework.profile;
+
+import dev.vexelray.runtime.processor.RuntimeProcessor;
+import dev.vexelray.runtime.testing.Compilation;
+import dev.vexelray.runtime.testing.Compilation.Compiled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Locale;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/**
+ * The old processor's GUI cases (VexelProcessorTest's), run by the runtime's processor with the GUI profile it finds on
+ * its path, against the real Shell and widgets rather than the stubs the old tests compiled beside them (framework
+ * migration plan M3). Each compiles an application and reads its wiring or its errors.
+ */
+final class GuiProfileTest {
+
+    @TempDir
+    Path out;
+
+    static final String IMPORTS = "package app;\nimport dev.vexelray.runtime.api.*;\n"
+            + "import dev.vexelray.framework.api.VexelApp;\nimport dev.vexelray.framework.api.Draw;\n"
+            + "import dev.vexelray.framework.api.InWindow;\n";
+
+    static final String APP = IMPORTS + "@VexelApp(name = \"demo\", title = \"Demo\")\npublic final class DemoApp {}\n";
+
+    Compiled compile(String... sources) {
+        return Compilation.of(sources).processors(new RuntimeProcessor()).in(out).run();
+    }
+
+    static List<String> errors(Compiled c) {
+        return c.errors().stream().map(d -> d.getMessage(Locale.ROOT)).toList();
+    }
+
+    static void hasError(Compiled c, String fragment) {
+        assertTrue(errors(c).stream().anyMatch(e -> e.contains(fragment)), c.toString());
+    }
+
+    // --- views ------------------------------------------------------------------------------------------------
+
+    /** A view hears a widget's message on the GUI thread, by the channel the widget declares on itself (T7.4). */
+    @Test
+    void aViewHearsAWidgetOnTheGuiThreadWithTheWidgetsOwnTopic() {
+        Compiled c = compile(APP, IMPORTS + """
+                @View
+                public final class Panel {
+                    public Panel(dev.vexelray.gui.core.Gui gui) {}
+                    @Subscribe public void pressed(dev.vexelray.gui.widget.Button.Pressed p) {}
+                }
+                """);
+        assertTrue(c.ok(), c.toString());
+        assertTrue(c.generated("app/DemoAppWiring.java").contains("dev.vexelray.framework.shell.Views.mailbox(host,"
+                + " \"app.Panel#pressed\", dev.vexelray.gui.widget.Button.PRESSED, panel::pressed, 64);"), c.toString());
+    }
+
+    static String drawn(String annotations, String state, String body) {
+        return IMPORTS + """
+                %s
+                public final class Panel {
+                    public record State(%s) {}
+                    public State state = null;
+                    public Panel(dev.vexelray.gui.core.Gui gui) {}
+                    @Draw public static long draw(State state, dev.vexelray.gui.core.Frame frame,
+                            dev.vexelray.gui.core.Drawn out) {
+                        %s
+                        return 0;
+                    }
+                }
+                """.formatted(annotations, state, body);
+    }
+
+    /** The asked half is handed the view's state as its field holds it on each frame, by the main window's tree. */
+    @Test
+    void aViewsDrawIsAskedWithTheStateItsFieldHoldsOnEachFrame() {
+        Compiled c = compile(APP, drawn("@View", "int n", ""));
+        assertTrue(c.ok(), c.toString());
+        String wiring = c.generated("app/DemoAppWiring.java");
+        assertTrue(wiring.contains("dev.vexelray.framework.shell.Views.draw(host.gui(), (frame, out) ->"
+                + " app.Panel.draw(panel.state, frame, out));"), wiring);
+    }
+
+    /** A view in another window is asked by that window's tree (Q3: @InWindow, which was View.window). */
+    @Test
+    void aViewNamingItsWindowIsAskedByThatWindowsTree() {
+        Compiled c = compile(APP, drawn("@View @InWindow(\"tools\")", "int n", ""));
+        assertTrue(c.ok(), c.toString());
+        assertTrue(c.generated("app/DemoAppWiring.java").contains("dev.vexelray.framework.shell.Views.draw("
+                + "dev.vexelray.framework.shell.Views.tree(host, \"tools\"), (frame, out) ->"), c.toString());
+    }
+
+    /** Drawn state holds its nodes and a feed as handles, a technique view too; anything mutable is refused. */
+    @Test
+    void aViewsDrawnStateMayHoldNodesAndHandlesAndNothingMutable() {
+        assertTrue(compile(APP, drawn("@View", "dev.vexelray.gui.core.Node node, dev.vexelray.gui.core.Feed feed,"
+                + " dev.vexelray.gui.core.TechniqueView technique", "")).ok());
+        hasError(compile(APP, drawn("@View", "java.util.ArrayList<String> rows", "")), "is not deeply immutable");
+    }
+
+    /** The asked half allocates nothing and calls nothing on a node, since it runs in every frame. */
+    @Test
+    void aDrawsBodyIsHeldToTheFrame() {
+        Compiled c = compile(APP, drawn("@View", "dev.vexelray.gui.core.Node node",
+                "int[] a = new int[4]; state.node().id();"));
+        assertFalse(c.ok(), c.toString());
+        assertTrue(errors(c).stream().allMatch(e -> e.startsWith("@Draw Panel.draw()")), c.toString());
+        hasError(c, "A node in an asked half is a handle");
+    }
+
+    @Test
+    void aDrawIsStaticReturnsALongAndIsOnAView() {
+        hasError(compile(APP, drawn("@View", "int n", "").replace("public static long", "public long")),
+                "is not static");
+        hasError(compile(APP, drawn("@Component", "int n", "")), "is not on a @View");
+    }
+
+    // --- the window's facts -------------------------------------------------------------------------------------
+
+    /** T3.1: the window is the main thread's, and its GuiApp carries no annotation: the profile's roots say so. */
+    @Test
+    void aComponentAskingForTheWindowIsAnError() {
+        hasError(compile(APP, IMPORTS + """
+                @Component(lane = "compose")
+                public final class Composer { public Composer(dev.vexelray.gui.core.app.GuiApp app) {} }
+                """), "T2.2: Composer takes app, a main-thread value");
+    }
+
+    @Test
+    void aComponentIsLentTheComputeQueue() {
+        Compiled c = compile(APP, IMPORTS + """
+                @Component(lane = "physics")
+                public final class Physics { public Physics(dev.vexelray.gui.core.app.ComputeQueue queue) {} }
+                """);
+        assertTrue(c.ok(), c.toString());
+        assertTrue(c.generated("app/DemoAppWiring.java").contains("public boolean computeQueue() {\n        return"
+                + " true;"), c.toString());
+    }
+
+    /** Every part that hears CloseRequested, by a mailbox or its inbox, is asked in turn by name; each answers. */
+    @Test
+    void everyPartThatHearsCloseRequestedIsAskedInTurnByNameAndAnswers() {
+        String zeta = IMPORTS + """
+                @Component
+                public final class Zeta {
+                    public Zeta(sibarum.atchung.Sender<dev.vexelray.framework.core.CloseAnswer> answer) {}
+                    @Subscribe public void asked(dev.vexelray.framework.core.CloseRequested r) {}
+                }
+                """;
+        Compiled c = compile(APP, zeta, IMPORTS + """
+                @Component @Hears(dev.vexelray.framework.core.CloseRequested.class)
+                @Publishes(dev.vexelray.framework.core.CloseAnswer.class)
+                public final class Alpha {
+                    public Alpha(sibarum.atchung.Inbox inbox) {
+                        sibarum.atchung.Ledger.Builder<String> b = sibarum.atchung.Ledger.of("");
+                        b.on(dev.vexelray.framework.core.CloseRequested.TOPIC, b.step("asked", Alpha::asked));
+                        b.build(inbox, "alpha", 16);
+                    }
+                    private static String asked(String s, dev.vexelray.framework.core.CloseRequested r,
+                            sibarum.atchung.Out out) {
+                        out.send(dev.vexelray.framework.core.CloseAnswer.TOPIC,
+                                new dev.vexelray.framework.core.CloseAnswer(r.ticket(), true));
+                        return s;
+                    }
+                }
+                """);
+        assertTrue(c.ok(), c.toString());
+        assertTrue(c.generated("app/DemoAppWiring.java").contains("return java.util.List.of(\"app.Alpha\","
+                + " \"app.Zeta\");"), c.toString());
+        hasError(compile(APP, IMPORTS + """
+                @Component
+                public final class Guard { @Subscribe public void asked(dev.vexelray.framework.core.CloseRequested r) {} }
+                """), "Guard hears CloseRequested, and does not send CloseAnswer");
+    }
+
+    /** The shell is the framework's: an application part may not take it. */
+    @Test
+    void anApplicationPartMayNotTakeTheShell() {
+        hasError(compile(APP, IMPORTS + """
+                @Configuration
+                public final class Recipes {
+                    @Provides public String title(dev.vexelray.framework.shell.Shell shell) { return ""; }
+                }
+                """), "the Shell. The Shell is the framework's");
+    }
+
+    @Test
+    void formerNamesAreBakedIn() {
+        Compiled c = compile(IMPORTS + "@VexelApp(name = \"demo\", title = \"Demo\", formerNames = \"old\")\n"
+                + "public final class DemoApp {}\n");
+        assertTrue(c.ok(), c.toString());
+        String wiring = c.generated("app/DemoAppWiring.java");
+        assertTrue(wiring.contains("public java.util.List<String> formerNames() {\n        return"
+                + " java.util.List.of(\"old\");"), wiring);
+        assertTrue(wiring.contains("java.util.List.of(\"old\"), java.util.Set.of())"), "and the host's info has it");
+    }
+
+    // --- the icon -----------------------------------------------------------------------------------------------
+
+    static final String ICON_APP = IMPORTS + "@VexelApp(name = \"demo\", title = \"Demo\", icon = \"%s\")\n"
+            + "public final class DemoApp {}\n";
+
+    Path resource(String path) throws IOException {
+        Path at = out.resolve("classes").resolve(path);
+        Files.createDirectories(at.getParent());
+        return Files.write(at, new byte[] {0, 0, 1, 0});
+    }
+
+    @Test
+    void aNamedIconIsHandedToTheShellAndRegisteredForNativeImage() throws IOException {
+        resource("app/demo.ico");
+        Compiled c = compile(ICON_APP.formatted("demo.ico"));
+        assertTrue(c.ok(), c.toString());
+        assertTrue(c.generated("app/DemoAppWiring.java").contains("public String icon() {\n        return"
+                + " \"demo.ico\";"), c.toString());
+        String json = Files.readString(out.resolve("classes/META-INF/native-image/dev.vexelray.framework.generated/"
+                + "app.DemoAppWiring/reachability-metadata.json"));
+        assertEquals(Icon.metadata(List.of("app/demo.ico", "app/demo-window.ico", "app/demo-background.ico",
+                "app/demo.sdgb", "app/demo.pair", "app/demo-*.vxpx")), json);
+    }
+
+    @Test
+    void anAbsoluteIconNameIsResolvedFromTheRoot() throws IOException {
+        resource("marks/demo.png");
+        assertTrue(compile(ICON_APP.formatted("/marks/demo.png")).ok());
+    }
+
+    @Test
+    void anIconThatIsNotThereOrIsNotAnIcoOrAPngIsACompileError() {
+        hasError(compile(ICON_APP.formatted("missing.ico")), "there is no resource app/missing.ico");
+        hasError(compile(ICON_APP.formatted("demo.svg")), "an icon is an .ico or a .png");
+    }
+
+    @Test
+    void anApplicationNamingNoIconLeavesItToTheFramework() {
+        Compiled c = compile(APP);
+        assertTrue(c.ok(), c.toString());
+        assertFalse(c.generated("app/DemoAppWiring.java").contains("icon()"), c.toString());
+        assertFalse(Files.exists(out.resolve("classes/META-INF/native-image")));
+    }
+}

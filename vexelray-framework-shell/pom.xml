@@ -27,6 +27,17 @@
             <artifactId>vexelray-framework-processor</artifactId>
             <scope>test</scope>
         </dependency>
+        <!-- The same for the GUI profile, the runtime's processor's table (GuiProfileTableTest). -->
+        <dependency>
+            <groupId>dev.vexelray.framework</groupId>
+            <artifactId>vexelray-framework-profile</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>dev.vexelray.runtime</groupId>
+            <artifactId>vexelray-runtime-testing</artifactId>
+            <scope>test</scope>
+        </dependency>
         <dependency>
             <groupId>dev.vexelray.framework</groupId>
             <artifactId>vexelray-framework-core</artifactId>

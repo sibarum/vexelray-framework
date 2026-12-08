@@ -27,7 +27,8 @@ set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
 framework="$(cd "$here/../.." && pwd)"
-github="$(cd "$framework/.." && pwd)"
+# Where the consumers are: GitHub/ beside this checkout, or CAPTURE_GITHUB, where compare.sh keeps its migrated copies.
+github="${CAPTURE_GITHUB:-$(cd "$framework/.." && pwd)}"
 out="$framework/migration/baseline"
 install=1
 repos=()
@@ -72,9 +73,9 @@ for spec in "${repos[@]}"; do
     if [ ! -f "$dir/pom.xml" ]; then
         echo "!! $spec: no pom.xml at $dir"; failed+=("$spec"); continue
     fi
-    commit="$(git -C "$dir" rev-parse --short HEAD)"
+    commit="$(git -C "$dir" rev-parse --short HEAD 2>/dev/null || echo copy)"
     clean=yes
-    [ -z "$(git -C "$dir" status --porcelain -- .)" ] || clean=no
+    [ "$commit" = copy ] || [ -z "$(git -C "$dir" status --porcelain -- .)" ] || clean=no
     echo "== $spec @ $commit (clean: $clean)"
 
     # Every module's output the processor's run must recreate. .claude/ holds worktrees, not modules.

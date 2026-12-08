@@ -1,7 +1,7 @@
 # Moving `vexelray-framework` onto `vexelray-runtime`
 
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
-GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5's runtime side done the same day; gui-automation's rebuild on it moved to M4 on 2026-12-07, so M1 is done. M2 done the same day (§5); M3 is next. D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
+GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5's runtime side done the same day; gui-automation's rebuild on it moved to M4 on 2026-12-07, so M1 is done. M2 done the same day (§5); M3 done 2026-12-08 (§5), with D1's stages carried to M4; M4 is next. D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
 yes.** This is the plan `vexelray-runtime`'s
 [clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. Nothing in it is
@@ -359,6 +359,54 @@ each is compiled with the runtime's processor and the GUI profile, and each wiri
 Every difference is either in §4's list, or a bug fixed in the runtime or the profile, or a bug fixed in the
 application (in its own repository, under the old processor, before the switch). M3 ends when the only differences
 left are named ones.
+
+**What M3 found** (done 2026-12-08):
+
+- **The profile.** `vexelray-framework-profile` is `GuiProfile`, a `dev.vexelray.runtime.spi.Profile`, with three
+  checks of its own: `Icon` (the named icon is an `.ico` or `.png` on the class path, and its reachability metadata is
+  written for native image, as the old processor wrote it), `Draws` (a `@Draw` is static on a `@View`, returns a
+  `long`, takes the view's state, a `Frame` and a `Drawn`; its state is deeply immutable but for nodes and handles; its
+  body is held to the frame by the runtime's `BodyCheck`, as the runtime's own `PaintingKiosk` test models) and the
+  close round (every part hearing `CloseRequested`, by a mailbox or its inbox, sends `CloseAnswer`). `BusGraph` adds
+  the GUI's topics. It sits on the processor path only and names `-shell` and `-api` by string, so it does not depend
+  on them; its table test (`GuiProfileTableTest`, the plan's `ProfileTableTest`; `FrameworkTableTest` goes with the old processor at M4), checking that every type and annotation it names exists) and its
+  cases (`GuiProfileTest`, `VexelProcessorTest`'s GUI cases on `-testing`'s `Compilation`, 15 of them, against the real
+  `Shell` and widgets) live in `-shell`'s tests, which can see all three. `-api` now depends on `vexelray-runtime-api`,
+  and gained `@InWindow` (Q3).
+- **The runtime's SPI grew, additively.** A profile's `members` and `after` may read the model; `trustedHandles()`
+  sits beside `trustedValues()` (Paint, Role, Ink are values everywhere; Feed, ImageSdg and TechniqueView are handles,
+  allowed only where a crossing is checked; Node only in drawn state, the profile's own check); the environment knows
+  the views' own packages and whether views drain on the main thread (a view hears its own driver's messages and takes
+  what a recipe takes); `@Publishes` is read, its payloads are on the surface and must have a channel; a channel may be
+  declared on the payload's enclosing type.
+- **Bugs the comparison found, fixed in the runtime's generator:** a provided value's field is named for its
+  provider's method before its type, and both before a configuration; a source's thread is named in kebab case; a
+  source or a reading destination is handed `Sources.sender`; an absence names only the parts built with the null,
+  not `@All` or optional takers; a component that is `AutoCloseable` and that nothing takes is closed by the wiring.
+  None needed an application fixed. The tool gained M4's last spelling (`VexelProcessor` to `RuntimeProcessor`), for
+  the codec's `ImageStarterTest`, the one consumer test that names the processor.
+- **How it is compared.** `tools/migrate-to-runtime/compare.sh` copies each consumer, runs the tool, compiles it with
+  the runtime's processor and the profile and captures its wirings; `golden.sh` compares them with
+  `migration/baseline/`. File sets and native-image JSON are byte equal. Content is compared as a multiset of lines
+  with the moved names applied (as M2's diff did) and these named text differences masked, none of which an
+  application reads: indentation; the `@Surface` annotation; no `appId()`; `answerHearers()` not written when empty;
+  `INFO`/`info()` as D2 built them; an absence's dependents in build order (§4.1); list items re-sorted under the new
+  names; MainFrame's `shell2` field and accessor now `shell`, freed by the phase parameter's rename to `host` (no test
+  calls it). Order is compared per phase.
+- **§4.1's order moves:** in 11 of 16 consumers' wirings (Pix, Calculator, MainFrame, PhaseArray, TextEditor,
+  4mat, Cruncher, Inspector, Maistro, Scheduler, Vexplore), always configurations or trees reordered inside one phase:
+  every field is built in the same phase as before, and still after everything it takes. No consumer's test observes
+  it; M4 runs them all.
+- **Carried to M4: D1's stages.** No consumer names a GUI stage and the profile declares none, so firing `Shell`'s
+  phases through `Host.stages()` has nothing to compare here; it moves with the switch.
+- **Left for M4's hands, by the tool's report.** `import dev.vexelray.framework.api.*;` inside the Java sources that
+  starter tests compile as strings (the framework's `AutomationStarterTest`, `HighlightStarterTest` and
+  `ProvidedAbsenceTest`, the codec's `ImageStarterTest`): each needs `dev.vexelray.runtime.api.*` beside it. The
+  framework's own `RunMode`, in `VexelApplication`, goes with `-api`'s generic types. The rest are comments (the
+  inspector's `GraphView`, the tool's own source). No consumer's main code has anything to settle but that comment.
+- **Run.** All 16 consumers in the bar migrate and compile under the runtime's processor and the profile; `golden.sh`
+  shows no content difference and the 11 order moves above. The runtime's build
+  passes (592 tests) and the framework's (675, one skipped), none failing.
 
 **M4. The switch.** In one sitting, because the processor artifact is shared: `vexelray-framework-processor` is
 emptied to its two dependencies; `-api` loses the generic annotations; the tool runs on every consumer and the

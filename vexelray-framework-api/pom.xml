@@ -18,4 +18,14 @@
         compile classpath, and a processor path that pulled in a Vulkan device would be a build that
         needs a GPU to compile.
     </description>
+
+    <dependencies>
+        <!-- The runtime's vocabulary, JDK-only too and with no dependency of its own: the generic annotations an
+             application writes are the runtime's (runtime-migration.md §2), and these, the window's, sit beside
+             them. Taken from M3, so a module that names only -api reaches both. -->
+        <dependency>
+            <groupId>dev.vexelray.runtime</groupId>
+            <artifactId>vexelray-runtime-api</artifactId>
+        </dependency>
+    </dependencies>
 </project>

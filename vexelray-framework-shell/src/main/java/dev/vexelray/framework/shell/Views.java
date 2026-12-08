@@ -31,6 +31,15 @@ public final class Views {
     }
 
     /**
+     * {@link #mailbox(Gui, String, Topic, Subscriber, int, String...)} on the shell's main tree: the GUI profile's view
+     * drainer, as the runtime's generator calls it, with the host where the old processor passed {@code shell.gui()}.
+     */
+    public static <T> void mailbox(Shell shell, String mailbox, Topic<T> topic, Subscriber<T> subscriber, int capacity,
+                                   String... keys) {
+        mailbox(shell.gui(), mailbox, topic, subscriber, capacity, keys);
+    }
+
+    /**
      * A view's {@code @Draw} method, registered with the tree to be asked on every frame it draws (T7.6,
      * vexelray-gui's {@code docs/plans/frame-contract.md}). The generated {@code part} reads the view's state field and
      * calls the static method with it; the processor has checked the method's body, so this is the one place

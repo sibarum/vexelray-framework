@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>dev.vexelray.framework</groupId>
+        <artifactId>vexelray-framework</artifactId>
+        <version>0.2.1-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>vexelray-framework-profile</artifactId>
+
+    <description>
+        The GUI profile for vexelray-runtime's annotation processor: what a @VexelApp is, as the runtime's
+        Profile SPI asks it (runtime-migration.md §2, D3-D10). Its phases and roots are -shell's, named by
+        string; its members, draws and rules are the window's. On the processor path only, beside the
+        runtime's processor, so it takes nothing of the framework or the GUI. Its table test is -shell's
+        (GuiProfileTableTest), where the strings are held against the classes they name: -shell's tests take
+        the processor, which takes this, so this taking -shell would be a cycle.
+    </description>
+
+    <dependencies>
+        <dependency>
+            <groupId>dev.vexelray.runtime</groupId>
+            <artifactId>vexelray-runtime-processor</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>dev.vexelray.runtime</groupId>
+            <artifactId>vexelray-runtime-testing</artifactId>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <!-- Its own service file is on this module's output path, beside the runtime's processor. -->
+                    <proc>none</proc>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

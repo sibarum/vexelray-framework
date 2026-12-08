@@ -60,6 +60,10 @@
              because a processor path is part of every application's compile. An application names it on its
              annotationProcessorPaths — since JDK 23, javac runs no processor it merely finds on the class path. -->
         <module>vexelray-framework-processor</module>
+        <!-- The GUI profile for vexelray-runtime's processor (runtime-migration.md, M3): today's processor table
+             written as a dev.vexelray.runtime.spi.Profile. Beside the old processor until the switch (M4), when
+             -processor becomes a dependency on the runtime's processor and this. Processor path only. -->
+        <module>vexelray-framework-profile</module>
     </modules>
 
     <profiles>
@@ -145,6 +149,11 @@
             <dependency>
                 <groupId>dev.vexelray.framework</groupId>
                 <artifactId>vexelray-framework-processor</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.vexelray.framework</groupId>
+                <artifactId>vexelray-framework-profile</artifactId>
                 <version>${project.version}</version>
             </dependency>
 
@@ -252,6 +261,21 @@
             <dependency>
                 <groupId>dev.vexelray.runtime</groupId>
                 <artifactId>vexelray-runtime-host</artifactId>
+                <version>${vexelray-runtime.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.vexelray.runtime</groupId>
+                <artifactId>vexelray-runtime-spi</artifactId>
+                <version>${vexelray-runtime.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.vexelray.runtime</groupId>
+                <artifactId>vexelray-runtime-processor</artifactId>
+                <version>${vexelray-runtime.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.vexelray.runtime</groupId>
+                <artifactId>vexelray-runtime-testing</artifactId>
                 <version>${vexelray-runtime.version}</version>
             </dependency>
 
