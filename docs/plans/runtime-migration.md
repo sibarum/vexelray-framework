@@ -466,6 +466,25 @@ which the runtime's profile selection refuses, and keeping both alive is the leg
 witness as before. The acceptance application and one consumer (MainFrame) build native with no hand-written
 reachability config, as clean-slate §4.2's bar asks. The template's generated project is built native once.
 
+**What M5 found** (done 2026-12-08), with GraalVM 25.0.3 on Windows, each the debug build
+(`native-build.cmd -Pnative package`, a console for the automation port line), each then run and driven:
+
+- **`-Pacceptance`** passes, 10 tests (M4's last item: its wiring checks now name the phase parameter `host`).
+- **MainFrame** builds native in 49 s, and `checks/main-path.sh` passes on the binary: a tab opened and renamed,
+  Settings' text size changed, a workspace's tabs opened, a workspace made, named, undone and redone, its files on disk.
+- **The template's generated project** (`vexel-acceptance`, as `-Pacceptance` generates it) builds native in 44 s and,
+  driven as `GeneratedProjectTest` drives it on the JVM, opens a folder, switches files, edits one and saves it from
+  its tab's menu: the `WriteFile` job's `Written` is heard, the status says so, and the file on disk has the edit.
+- **The component witness** (`vexel-witness-components`, the acceptance application with components on four lanes)
+  builds native in 39 s; its counter, tap, worker job and echo each answer through their lanes, wedging the isolated
+  lane leaves the rest working, and under `witness.policy=exit` a wedged default lane is reported by the watchdog and
+  ends the process. `BackgroundDesk` (M4) announces the run's notification-area icon from the binary.
+- **No hand-written reachability config**: none of the three has `META-INF/native-image` in its sources. What they need
+  comes from the libraries' jars and from the metadata the GUI profile's `Icon` check writes, as the old processor
+  did. No library's metadata names a class M4 moved or deleted, and the runtime's jars need none. No run's log has a
+  `Missing…RegistrationError` or any error. The release builds (`-Pnative-release`, no console) differ only in link
+  options, and were not built.
+
 **M6. Docs and the rest.** `archive/pre-runtime` stays; `migration/baseline/` and the old processor's sources are
 deleted. Updated: `README.md`, `docs/architecture.md` (the runtime underneath), `docs/threading.md` (which T-rules are
 now the runtime's, by number), `docs/components.md` §14 (Q1's note that its daemon framing is superseded),
