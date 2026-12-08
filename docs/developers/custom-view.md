@@ -99,10 +99,10 @@ The component that decides, beside `Editor`. Add it to `Core`'s list
 (`@Configuration(components = {Editor.class, Planner.class}, ...)`), or nothing builds it.
 
 ```java
-import dev.vexelray.framework.api.Component;
-import dev.vexelray.framework.api.Hears;
-import dev.vexelray.framework.api.Publishes;
 import dev.vexelray.framework.core.WindowOpened;
+import dev.vexelray.runtime.api.Component;
+import dev.vexelray.runtime.api.Hears;
+import dev.vexelray.runtime.api.Publishes;
 import sibarum.atchung.Inbox;
 import sibarum.atchung.Ledger;
 import sibarum.atchung.Out;
@@ -253,9 +253,9 @@ The view. The framework finds it by its annotation, builds it after `Ui`, and ha
 type its constructor names:
 
 ```java
-import dev.vexelray.framework.api.Subscribe;
-import dev.vexelray.framework.api.View;
 import dev.vexelray.gui.core.Gui;
+import dev.vexelray.runtime.api.Subscribe;
+import dev.vexelray.runtime.api.View;
 import sibarum.atchung.Sender;
 
 /** The timeline's view: what the planner decided, shown, and a bar pressed, told. It decides nothing. */

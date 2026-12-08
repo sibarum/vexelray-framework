@@ -70,8 +70,8 @@ class WindowsWitnessTest {
 
         String generated = Files.readString(project.wiring());
         // The finding the seam exists for: two windows and nothing main-thread, so nothing waits for WINDOW.
-        assertTrue(generated.contains("shell.windows()"), "no recipe was handed the windows\n" + generated);
-        assertFalse(generated.contains("shell.app()"), "a recipe still takes the GuiApp\n" + generated);
+        assertTrue(generated.contains("host.windows()"), "no recipe was handed the windows\n" + generated);
+        assertFalse(generated.contains("host.app()"), "a recipe still takes the GuiApp\n" + generated);
     }
 
     /**

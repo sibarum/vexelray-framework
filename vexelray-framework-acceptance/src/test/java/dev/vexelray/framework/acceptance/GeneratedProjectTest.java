@@ -170,7 +170,7 @@ class GeneratedProjectTest {
         String generated = Files.readString(wiring);
         assertTrue(generated.contains("new dev.vexelray.acceptance.vexelacceptance.core.Editor("),
                 "the editor from -core is not built:\n" + generated);
-        assertTrue(generated.contains("Jobs.reply(shell, \"dev.vexelray.acceptance.vexelacceptance.core.ReadFile\""),
+        assertTrue(generated.contains("Jobs.reply(host, \"dev.vexelray.acceptance.vexelacceptance.core.ReadFile\""),
                 "the jobs from -core are not subscribed:\n" + generated);
         // The mark: on the class path where @VexelApp(icon) names it, and registered for native-image by the processor.
         assertTrue(Files.isRegularFile(gui.resolve(Support.BUILD_DIRECTORY + "/classes/" + ARTIFACT + ".ico")),

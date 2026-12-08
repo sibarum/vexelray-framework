@@ -68,6 +68,6 @@ class LongRunWitnessTest {
         String p = project.packageName() + ".";
         assertTrue(generated.contains("\"part component " + p + "Metronome lane=metronome"),
                 "the metronome is not on its lane\n" + generated);
-        assertFalse(generated.contains("shell.hooks().add("), "an application's code is in the frame\n" + generated);
+        assertFalse(generated.contains("host.hooks().add("), "an application's code is in the frame\n" + generated);
     }
 }

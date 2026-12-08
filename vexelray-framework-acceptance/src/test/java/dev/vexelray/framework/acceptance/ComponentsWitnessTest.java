@@ -81,7 +81,7 @@ class ComponentsWitnessTest {
         Path wiring = project.wiring();
         assertTrue(Files.isRegularFile(wiring), "the processor did not generate " + wiring);
         String generated = Files.readString(wiring);
-        assertTrue(generated.contains("shell.liveness("), "the liveness policy was not handed back\n" + generated);
+        assertTrue(generated.contains("host.liveness("), "the liveness policy was not handed back\n" + generated);
 
         // The declared graph (vexelray-inspector docs/bus-graph.md): every component on its lane, the view on the GUI
         // thread's, each @Subscribe as a way of hearing, every send, each read from a constructor's senders (fork 5),

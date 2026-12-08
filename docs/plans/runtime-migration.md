@@ -459,7 +459,8 @@ which the runtime's profile selection refuses, and keeping both alive is the leg
   the framework (414, one skipped: the old processor's tests went with it) and all 16 consumers in the bar (5209 between
   them; pontif as `pontif-host` and what it needs, the video player having none), none failing. Two architecture
   guards met the moves: the runtime's home-names-only-the-JDK guard now admits `Settings`'s `@Stability` marks, and
-  gui's console allow-list lost `Sockets`, which went to the runtime. `-Pacceptance` and native builds are M5's.
+  gui's console allow-list lost `Sockets`, which went to the runtime. Then `-Pacceptance`: its four wiring checks named the phase parameter `shell`, now `host`, and with that its 10
+  tests pass, the generated editor driven in a real window among them. Native builds are M5's.
 
 **M5. Native and acceptance.** `mvn clean install -Pacceptance` drives the generated project and the component
 witness as before. The acceptance application and one consumer (MainFrame) build native with no hand-written
