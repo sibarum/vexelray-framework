@@ -343,7 +343,7 @@ What M2 found, done 2026-12-07 (runtime a06c3e7):
   compile: its two sources were the only `Closer` takers in the bar.
 - **The tool.** `tools/migrate-to-runtime/Migrate.java` carries M2's rows and rewrote 31 files across the bar's
   consumers, none by hand. By hand: `pontif-host`'s `PontifWiring` (`info()` to `app()`) and MainFrame's `ViewTest`
-  (`shell.info().height()` to `shell.appInfo()`). Left alone: `vexelray-codec-feeds` (a feature branch),
+  (`shell.info().height()` to `shell.appInfo()`). Left alone: `vexelray-codec-feeds` (a stale worktree, since removed),
   `vexelray-sim-fluid` (0.1.3, MQ4) and `vexelray-designer` (not tracked).
 - **The golden diff** against M0, with the build bill masked and the moved names applied to the baseline: the
   doors' package names, `info()` to `app()`, the bus graph's lines re-sorted under the new names, and maistro's
@@ -405,7 +405,7 @@ artifact yet.
 | `vex-4mat` | `develop` | **0.2.0** | `Ask`/`Answer`, `CloseRequested`/`CloseAnswer`, `Launch` |
 | `vexelray-mini` | `develop` | **0.1.2** | `@MainThread` |
 | `vexelray-sim-fluid`, `vexelray-sim-rigid` | `develop` | **0.1.3** | `@MainThread`, `@BeforeFrame`; superseded by the copies inside `vexelray-sim-physics` |
-| `vexelray-codec-feeds` | `textures-on-feeds` | 0.2.1 | a second clone of `vexelray-codec` on a feature branch |
+| ~~`vexelray-codec-feeds`~~ | `textures-on-feeds` | 0.2.1 | not a repository: a worktree of `vexelray-codec`, its branch already in `develop`; removed 2026-12-07 |
 | `vexelray-designer` | `develop`, 2 uncommitted | 0.2.1 | a hand-written `Wiring`, `FrameStage`, `Lanes`; not tracked (CLAUDE.md) |
 
 What the table changes in the plan:
@@ -457,7 +457,8 @@ Asked one at a time, in this order, each with the recommendation and why.
   fifteen rows of §6, `pontif-framework`, `phasearray` and `vex-4mat` included, after a bump from 0.2.0 to 0.2.1 at
   M0). **Left out, each for its reason:**
   - `vexelray-mini`, `vexelray-sim-fluid` and `vexelray-sim-rigid`: they are on 0.1.x and refused by 0.2 already.
-  - `vexelray-codec-feeds`: a clone on a feature branch, which follows `vexelray-codec` when it merges.
+  - `vexelray-codec-feeds`: a clone on a feature branch, which follows `vexelray-codec` when it merges. It was a
+    worktree of `vexelray-codec` whose branch had merged, and was removed 2026-12-07.
   - `vexelray-designer`: not tracked.
 
   **Where to doubt it:** if any of the 0.1.x three is still wanted, its catch-up to 0.2 should come before M0, so the
