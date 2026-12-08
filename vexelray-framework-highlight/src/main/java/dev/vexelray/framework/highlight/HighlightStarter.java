@@ -1,10 +1,10 @@
 package dev.vexelray.framework.highlight;
 
-import dev.vexelray.framework.api.All;
-import dev.vexelray.framework.api.Configuration;
-import dev.vexelray.framework.api.Default;
-import dev.vexelray.framework.api.Provides;
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.All;
+import dev.vexelray.runtime.api.Configuration;
+import dev.vexelray.runtime.api.Default;
+import dev.vexelray.runtime.api.Provides;
+import dev.vexelray.runtime.api.Stability;
 
 /**
  * Syntax highlighting, as a starter: name it and an application has {@link Highlighting} for the job that colours its

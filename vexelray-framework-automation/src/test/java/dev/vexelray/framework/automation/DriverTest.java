@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Path;
-import dev.vexelray.gui.automation.Capability;
-import dev.vexelray.gui.automation.Sockets;
+import dev.vexelray.runtime.automation.Capability;
+import dev.vexelray.runtime.automation.Sockets;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;

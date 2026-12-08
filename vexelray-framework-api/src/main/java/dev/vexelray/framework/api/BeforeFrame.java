@@ -1,5 +1,7 @@
 package dev.vexelray.framework.api;
 
+import dev.vexelray.runtime.api.Stability;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -28,14 +30,11 @@ import java.lang.annotation.Target;
  * before it is read.
  *
  * <p><b>No component's.</b> The frame is the main thread's, and no component enters it — a hook on a
- * {@link Component} would run on the main thread against state that belongs to the component's own. Publish to
+ * {@link dev.vexelray.runtime.api.Component} would run on the main thread against state that belongs to the component's own. Publish to
  * the component instead.
  *
- * <p><b>Checked and generated.</b> {@code vexelray-framework-processor} rejects a hook that takes parameters,
- * declares a thrown exception, is private, or sits on a component. The generated wiring adds one
- * {@code shell.hooks().add(stage, value::method)} for each hook on the type of something it builds — a provider's
- * return type, or anything it inherits — and a hook on a type nothing builds is a compile error, because it would
- * never run. See {@link dev.vexelray.framework.api} for which half of this package is built.
+ * <p><b>Refused.</b> Since M4 the refusal is the GUI profile's ({@code vexelray-framework-profile}, on the
+ * processor path through {@code vexelray-framework-processor}), and nothing generates a hook any more.
  *
  * @see FrameStage for why the stage is a named position rather than an integer priority
  */

@@ -1,8 +1,8 @@
 package ${packageName};
 
-import dev.vexelray.framework.api.Component;
-import dev.vexelray.framework.api.Setting;
-import dev.vexelray.framework.api.Subscribe;
+import dev.vexelray.runtime.api.Component;
+import dev.vexelray.runtime.api.Setting;
+import dev.vexelray.runtime.api.Subscribe;
 import dev.vexelray.runtime.core.Answer;
 import dev.vexelray.runtime.core.Ask;
 import dev.vexelray.framework.core.CloseAnswer;

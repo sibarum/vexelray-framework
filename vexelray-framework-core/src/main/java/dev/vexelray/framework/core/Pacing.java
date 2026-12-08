@@ -1,6 +1,6 @@
 package dev.vexelray.framework.core;
 
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;

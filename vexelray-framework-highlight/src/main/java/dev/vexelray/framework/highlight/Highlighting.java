@@ -1,6 +1,6 @@
 package dev.vexelray.framework.highlight;
 
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 import dev.vexelray.gui.core.style.Paint;
 import dev.vexelray.gui.core.text.Span;
 import org.eclipse.tm4e.core.grammar.IGrammar;

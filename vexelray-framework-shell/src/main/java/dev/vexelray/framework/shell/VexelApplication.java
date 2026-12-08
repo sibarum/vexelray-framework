@@ -3,8 +3,7 @@ package dev.vexelray.framework.shell;
 import dev.vexelray.gui.widget.spi.WidgetSeams;
 import dev.vexelray.diag.Diagnostics;
 import dev.vexelray.framework.api.FrameStage;
-import dev.vexelray.framework.api.RunMode;
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 import dev.vexelray.runtime.core.BuildInfo;
 import dev.vexelray.runtime.core.Disposer;
 import dev.vexelray.runtime.core.Faults;
@@ -17,9 +16,9 @@ import dev.vexelray.framework.core.Phase;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.WindowControls;
 import dev.vexelray.gui.core.WindowInstrument;
-import dev.vexelray.gui.core.app.AppHome;
+import dev.vexelray.runtime.home.AppHome;
 import dev.vexelray.gui.core.app.GuiApp;
-import dev.vexelray.gui.core.app.Settings;
+import dev.vexelray.runtime.home.Settings;
 import dev.vexelray.gui.core.app.WindowMemory;
 import dev.vexelray.gui.keymap.Keymap;
 import dev.vexelray.gui.krono.KronoGui;
@@ -198,7 +197,7 @@ public final class VexelApplication {
      * no way to ask for it. So the one thing the phase exists to make possible was the one thing the framework
      * could not do.
      *
-     * <p>Deliberately not a run mode. {@link RunMode} records why the framework's own {@code CAPTURE} mode was
+     * <p>Deliberately not a run mode. {@code RunMode}, until M4 made run modes {@code Launch}'s strings, recorded why the framework's own {@code CAPTURE} mode was
      * removed: {@code GuiApp.capture} is static, builds its own device, and so photographs a marched viewport
      * as the framework's placeholder texture — <i>"correct about the chrome and silently wrong about the
      * content"</i>. That has not stopped being true, which is why what comes back from here is a {@code Shell}

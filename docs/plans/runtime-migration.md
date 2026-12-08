@@ -417,6 +417,50 @@ fixed forward the same day or the sitting is undone (each repository's commit re
 consumer by consumer:** two annotation vocabularies in the stack at once means two processors on one class path,
 which the runtime's profile selection refuses, and keeping both alive is the legacy v1 forbids.
 
+**What M4 did** (done 2026-12-08):
+
+- **The processor is hollow.** `vexelray-framework-processor` has no sources; its POM depends on
+  `vexelray-runtime-processor` and `vexelray-framework-profile`, so an application's `annotationProcessorPaths` entry
+  is unchanged. `FrameworkTableTest` went with it; `ApiWalkTest` moved to `-shell`'s `profile` package and reads the
+  profile's roots and hand-backs.
+- **A gap M3 left, found here and closed before the old processor was deleted.** M3 compared the wiring of code that
+  compiles, so the old processor's *refusals* of GUI code were never ported. The runtime reads only a component's
+  `@Subscribe` deliveries (clean-slate §2.2 puts the GUI's rules in the profile), so the profile gained `ViewCode`:
+  `@BeforeFrame` refused; a `@View` naming the widget libraries' SPI seam (FN-34); a view's `@Subscribe` held to the
+  delivery rules; lambdas and method references handed to `Gui` held as deliveries, and those handed to the widget
+  library or typed as a widget function held as display functions; a technique's `realize`/`record`/`close` called
+  from outside a technique. `GuiRulesTest` (16 cases, ported from the old processor's tests) runs them against the
+  real `Shell`, widgets and engine. The old `DrawCheckTest`'s body cases were not ported one by one: a `@Draw`'s body
+  is the runtime's `BodyCheck` frame rules, which the runtime's own tests (`PaintingKiosk`) cover.
+- **`-api` is the window's half only:** `VexelApp`, `Draw`, `InWindow`, `BeforeFrame`, `FrameStage`. The generic
+  annotations and `RunMode` are deleted; what is left imports `dev.vexelray.runtime.api.Stability`.
+- **D14: `Settings` and `AppHome` are `vexelray-runtime-home`'s.** gui-core depends on it and deleted its copies.
+  `Settings` keeps the stability marks gui-core's copy had, as `dev.vexelray.runtime.api.Stability` on its members
+  (the runtime's `@Stability` may now mark members too), and gui's `StabilityMarks` reader accepts either marker.
+- **MQ5: gui-automation's generic half is the runtime's.** `AutomationServer`, `BusGraph`, `Capability`, `Commands`,
+  `Discovery`, `Hearing`, `Replays`, `Schema`, `Sockets` and `Timeline` are deleted from gui and imported from
+  `dev.vexelray.runtime.automation`. What stays is the GUI's: `Verbs` lists its verbs' help, which of them act, and their
+  schema fields, which `Automation` and `Windows` answer through the runtime's `Commands`; `BackgroundDesk` is the
+  `Desk` filled from `BackgroundRun`, installed when either is loaded. The runtime made `Schema` public (a host reads
+  its own schema) and `BusGraph.clear()` and `Replays.clear()` public (a host's tests share one process).
+  `CheckInTest` moved to the runtime with the check-in it tests; gui's tests of the moved classes were cut to their
+  GUI cases.
+- **The tool** (`Migrate --through M4`) gained the GUI's two moves as rows and ran on every module but `-api` and the
+  processor, the template's `files/`, and every consumer. Settled by hand: the starter tests' string sources take
+  `dev.vexelray.runtime.api.*` beside `framework.api.*` (framework ×3, codec ×1), `VexelApplication`'s `RunMode`
+  comment, the inspector's `GraphView` comment, and Pix's `docs/settings.md`.
+- **Tests that met the runtime's processor for the first time.** Wording: an absence and a refusal name a provider as
+  `Recipes.backend()`, and the phase parameter is `host` (`ProvidedAbsenceTest`, `AutomationStarterTest`).
+  `AutomationStarterTest`'s channel came from a bare `@Publishes` class, which names a topic only on a component's
+  ledger now; the test's channel is a component's `@Subscribe` instead.
+- **D1's stages, still carried.** No consumer names a GUI stage and the profile declares none, so `Shell` firing its
+  phases through `Host.stages()` has nothing to do yet; it is picked up when a profile or an application declares one.
+- **Run.** Each with `mvn -o clean install`, in bootstrap order: the runtime (585 tests), the GUI (2426, two skipped),
+  the framework (414, one skipped: the old processor's tests went with it) and all 16 consumers in the bar (5209 between
+  them; pontif as `pontif-host` and what it needs, the video player having none), none failing. Two architecture
+  guards met the moves: the runtime's home-names-only-the-JDK guard now admits `Settings`'s `@Stability` marks, and
+  gui's console allow-list lost `Sockets`, which went to the runtime. `-Pacceptance` and native builds are M5's.
+
 **M5. Native and acceptance.** `mvn clean install -Pacceptance` drives the generated project and the component
 witness as before. The acceptance application and one consumer (MainFrame) build native with no hand-written
 reachability config, as clean-slate §4.2's bar asks. The template's generated project is built native once.

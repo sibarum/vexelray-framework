@@ -1,6 +1,6 @@
 package dev.vexelray.framework.highlight;
 
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 
 /**
  * A language's own token scan, for a language that is not a TextMate grammar: given a document, it says where each

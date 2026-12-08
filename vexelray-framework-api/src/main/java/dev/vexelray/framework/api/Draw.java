@@ -1,12 +1,14 @@
 package dev.vexelray.framework.api;
 
+import dev.vexelray.runtime.api.Stability;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * A {@link View}'s asked half (T7.6, vexelray-gui's {@code docs/plans/frame-contract.md}): the function the GUI thread
+ * A {@link dev.vexelray.runtime.api.View}'s asked half (T7.6, vexelray-gui's {@code docs/plans/frame-contract.md}): the function the GUI thread
  * calls on every frame the window draws, to choose what the view's nodes show at the frame's present time.
  *
  * <pre>{@code

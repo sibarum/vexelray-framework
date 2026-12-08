@@ -5,7 +5,7 @@ import ${packageName}.core.examples.later.LaterMessages.RemindMe;
 import ${packageName}.core.examples.later.LaterMessages.Reminders;
 import ${packageName}.core.examples.later.LaterMessages.Settled;
 import ${packageName}.core.examples.later.LaterMessages.Typed;
-import dev.vexelray.framework.api.Subscribe;
+import dev.vexelray.runtime.api.Subscribe;
 import dev.vexelray.gui.widget.Button;
 import dev.vexelray.gui.widget.TextField;
 import sibarum.atchung.Sender;
@@ -14,7 +14,7 @@ import sibarum.atchung.Sender;
  * The <i>later</i> example's view: every keystroke and press told to {@code Later} as it happens, and what
  * {@code Later} decides shown. It decides nothing, and in particular it does not wait: the waiting is the chain's.
  */
-@dev.vexelray.framework.api.View
+@dev.vexelray.runtime.api.View
 public final class LaterView {
 
     private final LaterPanel panel;

@@ -1,7 +1,7 @@
 package dev.vexelray.framework.shell;
 
 import dev.vexelray.runtime.host.Logs;
-import dev.vexelray.framework.api.Component;
+import dev.vexelray.runtime.api.Component;
 import dev.vexelray.runtime.core.Inboxes;
 import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.runtime.core.Stalled;
@@ -165,7 +165,7 @@ final class LivenessTest {
                 @Override
                 public void onStall(Stall stall, Context context) {
                     reportedAs.set(stall.lane());
-                    found.set(context.interrupt(dev.vexelray.framework.api.Component.DEFAULT_LANE)
+                    found.set(context.interrupt(dev.vexelray.runtime.api.Component.DEFAULT_LANE)
                             && context.interrupt(LivenessPolicy.LOGIC_LANE));
                 }
             });

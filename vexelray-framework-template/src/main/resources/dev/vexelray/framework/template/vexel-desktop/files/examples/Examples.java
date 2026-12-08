@@ -1,8 +1,8 @@
 package ${packageName}.examples;
 
-import dev.vexelray.framework.api.All;
-import dev.vexelray.framework.api.Configuration;
-import dev.vexelray.framework.api.Provides;
+import dev.vexelray.runtime.api.All;
+import dev.vexelray.runtime.api.Configuration;
+import dev.vexelray.runtime.api.Provides;
 import dev.vexelray.framework.shell.Window;
 import dev.vexelray.framework.shell.Windows;
 

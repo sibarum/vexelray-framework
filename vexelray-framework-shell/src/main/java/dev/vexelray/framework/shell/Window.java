@@ -1,6 +1,6 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 import dev.vexelray.framework.core.Modifiers;
 import dev.vexelray.framework.core.WindowClosed;
 import dev.vexelray.framework.core.WindowCommand;

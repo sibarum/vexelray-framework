@@ -13,47 +13,19 @@
     <artifactId>vexelray-framework-processor</artifactId>
 
     <description>
-        The annotation processor that reads -api's vocabulary while an application compiles. Today it checks
-        and generates nothing: every rule the annotations' Javadoc calls a compile error, and that can be
-        decided from declarations alone, is one. JDK-only, like the vocabulary it reads — a processor path
-        that pulled in a Vulkan device would be a build that needs a GPU to compile.
+        Since M4, no code of its own: the runtime's processor, which reads the generic vocabulary and writes the
+        wiring, and the GUI profile, which it finds through ServiceLoader and which adds the GUI's roots, parts and
+        rules. Kept under this name so an application's processor path is the one artifact it always named.
     </description>
 
     <dependencies>
         <dependency>
-            <groupId>dev.vexelray.framework</groupId>
-            <artifactId>vexelray-framework-api</artifactId>
+            <groupId>dev.vexelray.runtime</groupId>
+            <artifactId>vexelray-runtime-processor</artifactId>
         </dependency>
-        <!-- For Phase, so the order generated wiring builds in is the enum itself rather than a copy of it.
-             JDK-only like -api, so the processor path still needs no GPU. -shell is named only by string, in
-             Framework, because depending on it would put the graphics stack on every application's
-             processor path. -->
         <dependency>
             <groupId>dev.vexelray.framework</groupId>
-            <artifactId>vexelray-framework-core</artifactId>
-            <!-- Not the runtime it brings: the processor names the runtime's classes in what it writes and never loads
-                 them, so its path stays lean, and its tests stand in for them as they do for -shell's. -->
-            <exclusions>
-                <exclusion>
-                    <groupId>dev.vexelray.runtime</groupId>
-                    <artifactId>*</artifactId>
-                </exclusion>
-            </exclusions>
+            <artifactId>vexelray-framework-profile</artifactId>
         </dependency>
     </dependencies>
-
-    <build>
-        <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <configuration>
-                    <!-- Not while building the processor itself: its own service file is on this module's
-                         output path, and javac would try to run a processor it is halfway through compiling.
-                         Same as elektroq-codegen. -->
-                    <proc>none</proc>
-                </configuration>
-            </plugin>
-        </plugins>
-    </build>
 </project>

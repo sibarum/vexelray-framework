@@ -1,6 +1,6 @@
 package ${packageName}.examples;
 
-import dev.vexelray.framework.api.All;
+import dev.vexelray.runtime.api.All;
 import dev.vexelray.framework.shell.Window;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.Node;

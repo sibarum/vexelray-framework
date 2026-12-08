@@ -2,9 +2,9 @@ package ${packageName}.core;
 
 import ${packageName}.core.SessionMessages.Recall;
 import ${packageName}.core.SessionMessages.Recalled;
-import dev.vexelray.framework.api.Job;
+import dev.vexelray.runtime.api.Job;
 import dev.vexelray.runtime.core.Launch;
-import dev.vexelray.gui.core.app.Settings;
+import dev.vexelray.runtime.home.Settings;
 
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;

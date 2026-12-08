@@ -1,8 +1,8 @@
 package dev.vexelray.framework.automation;
 
-import dev.vexelray.framework.processor.VexelProcessor;
-import dev.vexelray.gui.automation.Hearing;
-import dev.vexelray.gui.automation.Timeline;
+import dev.vexelray.runtime.processor.RuntimeProcessor;
+import dev.vexelray.runtime.automation.Hearing;
+import dev.vexelray.runtime.automation.Timeline;
 import dev.vexelray.gui.automation.Windows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -42,6 +42,7 @@ final class AutomationStarterTest {
     private static final String APP = """
             package app;
             import dev.vexelray.framework.api.*;
+            import dev.vexelray.runtime.api.*;
             import dev.vexelray.framework.automation.AutomationStarter;
             @VexelApp(name = "demo", title = "Demo", starters = AutomationStarter.class)
             public final class DemoApp {}
@@ -55,8 +56,8 @@ final class AutomationStarterTest {
         String wiring = compiled.wiring();
         // ATTACH, inferred from the Shell parameter: the driver needs the window's real controls.
         String attach = wiring.substring(wiring.indexOf("public void attach("));
-        assertTrue(attach.contains("driver = automationStarter.driver(shell);"), wiring);
-        assertTrue(attach.contains("shell.disposer().register(driver);"), wiring);
+        assertTrue(attach.contains("driver = automationStarter.driver(host);"), wiring);
+        assertTrue(attach.contains("host.disposer().register(driver);"), wiring);
     }
 
     /**
@@ -69,6 +70,7 @@ final class AutomationStarterTest {
         Compiled compiled = compile(out, Map.of("app.DemoApp", APP, "app.Recipes", """
                 package app;
                 import dev.vexelray.framework.api.*;
+                import dev.vexelray.runtime.api.*;
                 import dev.vexelray.framework.automation.Driver;
                 @Configuration
                 final class Recipes {
@@ -76,7 +78,7 @@ final class AutomationStarterTest {
                 }
                 """));
         assertEquals(1, compiled.errors().size(), String.join("\n", compiled.errors()));
-        assertTrue(compiled.errors().get(0).contains("Recipes.driver takes shell, a Shell"), compiled.errors().get(0));
+        assertTrue(compiled.errors().get(0).contains("Recipes.driver() takes shell, the Shell"), compiled.errors().get(0));
     }
 
     @Test
@@ -106,8 +108,11 @@ final class AutomationStarterTest {
                 """, "app.Saver", """
                 package app;
                 import dev.vexelray.framework.api.*;
-                @Publishes(Messages.Saved.class)
-                public final class Saver {}
+                import dev.vexelray.runtime.api.*;
+                @Component
+                public final class Saver {
+                    @Subscribe void saved(Messages.Saved saved) {}
+                }
                 """));
         assertEquals(List.of(), compiled.errors());
         try (java.net.URLClassLoader loader = new java.net.URLClassLoader(
@@ -161,7 +166,7 @@ final class AutomationStarterTest {
             }
             JavaCompiler.CompilationTask task = javac.getTask(null, files, diagnostics,
                     List.of("-classpath", System.getProperty("java.class.path")), null, units);
-            task.setProcessors(List.of(new VexelProcessor()));
+            task.setProcessors(List.of(new RuntimeProcessor()));
             task.call();
         }
         List<String> errors = new ArrayList<>();

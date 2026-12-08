@@ -21,7 +21,7 @@ import ${packageName}.core.NavigatorMessages.Go;
 import ${packageName}.core.NavigatorMessages.Listed;
 import ${packageName}.core.NavigatorMessages.Listing;
 import ${packageName}.core.NavigatorMessages.ShowFolder;
-import dev.vexelray.framework.api.Subscribe;
+import dev.vexelray.runtime.api.Subscribe;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.input.Shortcut;
 import dev.vexelray.gui.keymap.Keymap;
@@ -73,7 +73,7 @@ import java.util.List;
  * <p>Reading a folder for the tree and colouring a Markdown file are the jobs' ({@code ListFolder},
  * {@code MarkText}): the view asks and acts on the answer, because its time is the frame's.
  */
-@dev.vexelray.framework.api.View
+@dev.vexelray.runtime.api.View
 final class View {
 
     private final Gui gui;

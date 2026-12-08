@@ -1,6 +1,6 @@
 package dev.vexelray.framework.highlight;
 
-import dev.vexelray.framework.processor.VexelProcessor;
+import dev.vexelray.runtime.processor.RuntimeProcessor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -35,6 +35,7 @@ final class HighlightStarterTest {
     private static final String APP = """
             package app;
             import dev.vexelray.framework.api.*;
+            import dev.vexelray.runtime.api.*;
             import dev.vexelray.framework.highlight.HighlightStarter;
             @VexelApp(name = "demo", title = "Demo", starters = HighlightStarter.class)
             public final class DemoApp {}
@@ -48,7 +49,7 @@ final class HighlightStarterTest {
 
         String wiring = compiled.wiring();
         assertTrue(wiring.contains("highlightStarter.colours()"), wiring);
-        assertTrue(wiring.contains("highlightStarter.highlighting(colours, dev.vexelray.framework.api.All.<dev.vexelray.framework.highlight.Language>of())"),
+        assertTrue(wiring.contains("highlightStarter.highlighting(colours, dev.vexelray.runtime.api.All.<dev.vexelray.framework.highlight.Language>of())"),
                 wiring);
         // Built from nothing the framework makes, so in the first phase, before the Gui.
         String config = wiring.substring(wiring.indexOf("public void config("));
@@ -62,6 +63,7 @@ final class HighlightStarterTest {
         Compiled compiled = compile(out, Map.of("app.DemoApp", APP, "app.Recipes", """
                 package app;
                 import dev.vexelray.framework.api.*;
+                import dev.vexelray.runtime.api.*;
                 import dev.vexelray.framework.highlight.*;
                 @Configuration
                 final class Recipes {
@@ -84,6 +86,7 @@ final class HighlightStarterTest {
         Compiled compiled = compile(out, Map.of("app.DemoApp", APP, "app.Recipes", """
                 package app;
                 import dev.vexelray.framework.api.*;
+                import dev.vexelray.runtime.api.*;
                 import dev.vexelray.framework.highlight.*;
                 @Configuration
                 final class Recipes {
@@ -99,7 +102,7 @@ final class HighlightStarterTest {
         assertEquals(List.of(), compiled.errors(), "two providers of a type taken as All<T> are a set, not a conflict");
 
         String wiring = compiled.wiring();
-        assertTrue(wiring.contains("dev.vexelray.framework.api.All.<dev.vexelray.framework.highlight.Language>of(ledger, toy)"), wiring);
+        assertTrue(wiring.contains("dev.vexelray.runtime.api.All.<dev.vexelray.framework.highlight.Language>of(ledger, toy)"), wiring);
     }
 
     @Test
@@ -107,6 +110,7 @@ final class HighlightStarterTest {
         Compiled compiled = compile(out, Map.of("app.DemoApp", APP, "app.Recipes", """
                 package app;
                 import dev.vexelray.framework.api.*;
+                import dev.vexelray.runtime.api.*;
                 import dev.vexelray.framework.highlight.*;
                 @Configuration
                 final class Recipes {
@@ -128,6 +132,7 @@ final class HighlightStarterTest {
         Compiled compiled = compile(out, Map.of("app.DemoApp", """
                 package app;
                 import dev.vexelray.framework.api.*;
+                import dev.vexelray.runtime.api.*;
                 import dev.vexelray.framework.highlight.HighlightStarter;
                 @VexelApp(name = "demo", title = "Demo", starters = HighlightStarter.class)
                 @Configuration(jobs = Mark.class)
@@ -145,6 +150,7 @@ final class HighlightStarterTest {
                 """, "app.Mark", """
                 package app;
                 import dev.vexelray.framework.api.*;
+                import dev.vexelray.runtime.api.*;
                 import dev.vexelray.framework.highlight.Highlighting;
                 @Job
                 public final class Mark {
@@ -157,6 +163,7 @@ final class HighlightStarterTest {
                 """, "app.Asker", """
                 package app;
                 import dev.vexelray.framework.api.*;
+                import dev.vexelray.runtime.api.*;
                 @Component @Publishes(Ask.class)
                 public final class Asker {
                     @Subscribe public void marked(Marked m) {}
@@ -176,6 +183,7 @@ final class HighlightStarterTest {
         Compiled compiled = compile(out, Map.of("app.DemoApp", APP, "app.Holder", """
                 package app;
                 import dev.vexelray.framework.api.*;
+                import dev.vexelray.runtime.api.*;
                 import dev.vexelray.framework.highlight.Highlighting;
                 @Component
                 public final class Holder {
@@ -183,7 +191,7 @@ final class HighlightStarterTest {
                 }
                 """, "app.Parts", """
                 package app;
-                @dev.vexelray.framework.api.Configuration(components = Holder.class)
+                @dev.vexelray.runtime.api.Configuration(components = Holder.class)
                 final class Parts {}
                 """));
         assertEquals(1, compiled.errors().size(), String.join("\n", compiled.errors()));
@@ -213,7 +221,7 @@ final class HighlightStarterTest {
             }
             JavaCompiler.CompilationTask task = javac.getTask(null, files, diagnostics,
                     List.of("-classpath", System.getProperty("java.class.path")), null, units);
-            task.setProcessors(List.of(new VexelProcessor()));
+            task.setProcessors(List.of(new RuntimeProcessor()));
             task.call();
         }
         List<String> errors = new ArrayList<>();

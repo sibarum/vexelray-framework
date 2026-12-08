@@ -1,6 +1,6 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.processor.VexelProcessor;
+import dev.vexelray.runtime.processor.RuntimeProcessor;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import sibarum.probe.Level;
@@ -39,6 +39,7 @@ final class ProvidedAbsenceTest {
     private static final String APP = """
             package app;
             import dev.vexelray.framework.api.*;
+            import dev.vexelray.runtime.api.*;
             @VexelApp(name = "absent", title = "Absent")
             public final class DemoApp {}
             """;
@@ -46,6 +47,7 @@ final class ProvidedAbsenceTest {
     private static final String RECIPES = """
             package app;
             import dev.vexelray.framework.api.*;
+            import dev.vexelray.runtime.api.*;
             final class Backend {}
             final class User {
                 static Backend given = new Backend();
@@ -82,9 +84,9 @@ final class ProvidedAbsenceTest {
                     }
                 }
                 assertEquals(2, reports.size(), "once per provider: " + reports);
-                assertTrue(reports.contains("Recipes.backend provided no Backend: absent. Built with the null:"
-                        + " Recipes.user."), reports.toString());
-                assertTrue(reports.contains("Recipes.input provided no InputBackend: absent, so the framework keeps"
+                assertTrue(reports.contains("Recipes.backend() provided no Backend: absent. Built with the null:"
+                        + " Recipes.user()."), reports.toString());
+                assertTrue(reports.contains("Recipes.input() provided no InputBackend: absent, so the framework keeps"
                         + " its own. Nothing is built with it."), reports.toString());
             } finally {
                 shell.disposer().close();
@@ -113,7 +115,7 @@ final class ProvidedAbsenceTest {
             }
             JavaCompiler.CompilationTask task = javac.getTask(null, files, diagnostics,
                     List.of("-classpath", System.getProperty("java.class.path")), null, units);
-            task.setProcessors(List.of(new VexelProcessor()));
+            task.setProcessors(List.of(new RuntimeProcessor()));
             task.call();
         }
         List<String> errors = new ArrayList<>();

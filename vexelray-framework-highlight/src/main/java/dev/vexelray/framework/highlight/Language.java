@@ -1,6 +1,6 @@
 package dev.vexelray.framework.highlight;
 
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 
 import java.util.LinkedHashSet;
 import java.util.Locale;

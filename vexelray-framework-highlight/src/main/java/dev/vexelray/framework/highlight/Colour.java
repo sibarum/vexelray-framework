@@ -1,7 +1,7 @@
 package dev.vexelray.framework.highlight;
 
 import dev.vexelray.canvas.Color;
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 import dev.vexelray.gui.core.style.Paint;
 
 import java.util.Objects;

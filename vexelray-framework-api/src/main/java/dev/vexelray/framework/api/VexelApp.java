@@ -1,5 +1,7 @@
 package dev.vexelray.framework.api;
 
+import dev.vexelray.runtime.api.Stability;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -31,8 +33,8 @@ import java.lang.annotation.Target;
  * remembered.
  *
  * <p><b>Checked and generated.</b> {@code vexelray-framework-processor} allows one per compilation, requires every
- * starter to be a {@link Configuration}, and generates the {@code <Name>Wiring} the {@code main} above names, beside
- * this class: its {@code info()} from these members and every {@link Setting} key, and one phase method per phase
+ * starter to be a {@link dev.vexelray.runtime.api.Configuration}, and generates the {@code <Name>Wiring} the {@code main} above names, beside
+ * this class: its {@code info()} from these members and every {@link dev.vexelray.runtime.api.Setting} key, and one phase method per phase
  * that builds anything. See {@link dev.vexelray.framework.api} for which half of this package is built.
  */
 @Target(ElementType.TYPE)
@@ -95,7 +97,7 @@ public @interface VexelApp {
     String icon() default "";
 
     /**
-     * The {@link Configuration} classes this application is built out of, beyond its own.
+     * The {@link dev.vexelray.runtime.api.Configuration} classes this application is built out of, beyond its own.
      *
      * <p><b>Listed, not discovered, and this is the load-bearing decision of the whole mechanism.</b> A
      * processor sees the elements of the compilation it was handed; it does not see annotated types sitting in

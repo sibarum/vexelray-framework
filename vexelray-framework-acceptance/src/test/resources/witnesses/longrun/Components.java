@@ -1,8 +1,8 @@
 package ${packageName};
 
-import dev.vexelray.framework.api.Component;
-import dev.vexelray.framework.api.Job;
-import dev.vexelray.framework.api.Subscribe;
+import dev.vexelray.runtime.api.Component;
+import dev.vexelray.runtime.api.Job;
+import dev.vexelray.runtime.api.Subscribe;
 import dev.vexelray.runtime.core.Timer;
 import sibarum.atchung.Sender;
 import sibarum.atchung.Topic;

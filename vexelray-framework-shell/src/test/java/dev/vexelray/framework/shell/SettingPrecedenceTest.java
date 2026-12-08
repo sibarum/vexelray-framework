@@ -2,7 +2,7 @@ package dev.vexelray.framework.shell;
 
 import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.framework.core.Phase;
-import dev.vexelray.gui.core.app.Settings;
+import dev.vexelray.runtime.home.Settings;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

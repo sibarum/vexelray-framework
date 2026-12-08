@@ -1,6 +1,6 @@
 package ${packageName}.examples;
 
-import dev.vexelray.framework.api.Subscribe;
+import dev.vexelray.runtime.api.Subscribe;
 import dev.vexelray.framework.core.WindowCommand;
 import dev.vexelray.gui.core.input.Shortcut;
 import dev.vexelray.gui.keymap.Keymap;
@@ -15,7 +15,7 @@ import sibarum.tactroller.api.Key;
  * <p>The chord is a declaration, as the editor's are: F1 sends a {@link WindowCommand} that the framework carries out,
  * and the person can rebind it from the title bar's key button, where it is listed as <i>Examples</i>.
  */
-@dev.vexelray.framework.api.View
+@dev.vexelray.runtime.api.View
 public final class ExamplesView {
 
     private final ExamplesList page;

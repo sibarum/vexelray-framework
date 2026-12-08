@@ -1,4 +1,4 @@
-package dev.vexelray.framework.processor;
+package dev.vexelray.framework.profile;
 
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * reach takes or returns a function or an executor, so no code of an application's runs anywhere the framework did not
  * put it. Read with reflection, which is a test's to use and never the framework's.
  *
- * <p><b>What an application can reach</b> is what the wiring hands a part ({@link Framework#ROOTS}), the annotations it
+ * <p><b>What an application can reach</b> is what the wiring hands a part (the GUI profile's roots), the annotations it
  * writes, and every public type the public members of those mention, transitively. Only {@code dev.vexelray.framework}
  * members are judged here: the widget library's and atchung's are their own repos' walks (vexelray-gui's T7.2 walk),
  * and the {@code Sender} a part is handed is atchung's, which runs nothing of the caller's.
@@ -38,7 +38,7 @@ class ApiWalkTest {
     /**
      * Every door still open, by the phase that closes it. Empty since phase 5 (ROADMAP): the close gate, the dialogs
      * and the windows are messages, a window's standing is a flag, and the Shell, which reaches the frame hooks, the
-     * disposer and the wake source, is refused to an application part (Framework.SHELL_REFUSED). A door found here
+     * disposer and the wake source, is refused to an application part (GuiProfile). A door found here
      * now is a new one, and is closed rather than listed.
      */
     private static final Set<String> OWED = Set.of();
@@ -47,13 +47,13 @@ class ApiWalkTest {
     void noFrameworkTypeAnApplicationReachesTakesOrReturnsAFunction() throws Exception {
         Set<Class<?>> seeds = new LinkedHashSet<>();
         // What an application part can be handed, and what it may hand back: never the Shell, which only the generated
-        // wiring and the framework's own starters take (Framework.SHELL_REFUSED).
-        for (Framework.Root r : Framework.ROOTS) {
-            if (!r.type().equals(Framework.SHELL)) {
+        // wiring and the framework's own starters take (GuiProfile).
+        for (dev.vexelray.runtime.spi.Root r : new GuiProfile().roots()) {
+            if (!r.type().equals(GuiProfile.SHELL)) {
                 seeds.add(Class.forName(r.type()));
             }
         }
-        for (Framework.HandBack h : Framework.HAND_BACKS) {
+        for (dev.vexelray.runtime.spi.HandBack h : new GuiProfile().handBacks()) {
             seeds.add(Class.forName(h.type()));
         }
         Set<Class<?>> seen = new LinkedHashSet<>();

@@ -3,7 +3,7 @@ package ${packageName}.core;
 import ${packageName}.core.NavigatorMessages.Item;
 import ${packageName}.core.NavigatorMessages.Listed;
 import ${packageName}.core.NavigatorMessages.Listing;
-import dev.vexelray.framework.api.Job;
+import dev.vexelray.runtime.api.Job;
 
 import java.io.IOException;
 import java.nio.file.Files;

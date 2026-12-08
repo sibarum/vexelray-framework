@@ -55,15 +55,12 @@
              primary witness, which is why it lives here rather than in a terminal that happens to have
              started it. -->
         <module>vexelray-framework-template</module>
-        <!-- The annotation processor that reads -api's vocabulary. Checks only, so far: every rule the
-             annotations call a compile error that a declaration can decide. JDK-only, depending on -api alone,
-             because a processor path is part of every application's compile. An application names it on its
-             annotationProcessorPaths — since JDK 23, javac runs no processor it merely finds on the class path. -->
-        <module>vexelray-framework-processor</module>
-        <!-- The GUI profile for vexelray-runtime's processor (runtime-migration.md, M3): today's processor table
-             written as a dev.vexelray.runtime.spi.Profile. Beside the old processor until the switch (M4), when
-             -processor becomes a dependency on the runtime's processor and this. Processor path only. -->
+        <!-- The GUI profile for vexelray-runtime's processor: what a @VexelApp is, its roots, parts and rules, as a
+             dev.vexelray.runtime.spi.Profile. Processor path only. -->
         <module>vexelray-framework-profile</module>
+        <!-- Since M4, no code: the runtime's processor and the GUI profile under the name applications put on their
+             annotationProcessorPaths (since JDK 23, javac runs no processor it merely finds on the class path). -->
+        <module>vexelray-framework-processor</module>
     </modules>
 
     <profiles>

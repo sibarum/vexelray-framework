@@ -1,7 +1,7 @@
 package ${packageName};
 
-import dev.vexelray.framework.api.Subscribe;
-import dev.vexelray.framework.api.View;
+import dev.vexelray.runtime.api.Subscribe;
+import dev.vexelray.runtime.api.View;
 import dev.vexelray.runtime.core.Stalled;
 import dev.vexelray.framework.core.WindowCommand;
 import dev.vexelray.gui.widget.Button;

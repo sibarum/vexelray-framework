@@ -1,6 +1,6 @@
 package dev.vexelray.framework.core;
 
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 
 /**
  * The order in which an application comes into existence.

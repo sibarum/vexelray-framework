@@ -108,7 +108,7 @@ public class GuiProfile implements Profile {
                 // From the first phase and not the main thread's: what it hands out holds a question until there is
                 // a window to ask it in.
                 new Root(DIALOGS, "dialogs", "config", false, true),
-                new Root("dev.vexelray.gui.core.app.Settings", "settings", "config", false, true),
+                new Root("dev.vexelray.runtime.home.Settings", "settings", "config", false, true),
                 // Configured in GUI, handed to the application at TREE, so a part that takes it is built after all of
                 // that by ordering. The title bar and the windows reach the Gui, so they move with it.
                 new Root("dev.vexelray.gui.core.Gui", "gui", "tree", false, true),
@@ -201,7 +201,7 @@ public class GuiProfile implements Profile {
     /** The javac half: the icon, and each view's draw, its body read by the frame's rules. */
     @Override
     public List<Check> checks() {
-        return List.of(new Icon(), draws);
+        return List.of(new Icon(), draws, new ViewCode());
     }
 
     /** Each view's draw, handed to the tree of its window once the view is built (D8). */

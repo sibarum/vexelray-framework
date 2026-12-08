@@ -25,7 +25,9 @@ import java.util.stream.Stream;
  * {@code --through} (M2's by default). M2's rows are what moved out of the framework's {@code -core} and {@code -shell}
  * when {@code Shell} became a {@code Host}. M4's are §4's: the generic annotations to {@code dev.vexelray.runtime.api},
  * and four spellings ({@link #spellings}): {@code RunMode}'s constants, {@code @View(window = ...)},
- * {@code launch.mode() ==} and a test's {@code VexelProcessor}. M3 runs them on scratch copies of every consumer and of
+ * {@code launch.mode() ==} and a test's {@code VexelProcessor}; and the GUI's moves, gui-core's {@code Settings} and
+ * {@code AppHome} to vexelray-runtime-home (D14) and gui-automation's windowless half to vexelray-runtime-automation
+ * (MQ5). M3 runs them on scratch copies of every consumer and of
  * the framework (compare.sh); M4 runs them for real.
  */
 public final class Migrate {
@@ -46,7 +48,13 @@ public final class Migrate {
             new Row("M4", "dev.vexelray.framework.api", "dev.vexelray.runtime.api", Set.of(
                     "Configuration", "Provides", "Default", "ConditionalOnType", "All", "Setting", "Withers",
                     "Stability", "Component", "Subscribe", "Hears", "Publishes", "Job", "Source", "Destination",
-                    "Closer", "MainThread", "View", "OnMode")));
+                    "Closer", "MainThread", "View", "OnMode")),
+            // D14's other half: gui-core's copies go, the applications read vexelray-runtime-home's.
+            new Row("M4", "dev.vexelray.gui.core.app", "dev.vexelray.runtime.home", Set.of("Settings", "AppHome")),
+            // MQ5: the automation socket's windowless half is vexelray-runtime-automation's.
+            new Row("M4", "dev.vexelray.gui.automation", "dev.vexelray.runtime.automation", Set.of(
+                    "AutomationServer", "BusGraph", "Capability", "Commands", "Discovery", "Hearing", "Replays",
+                    "Schema", "Sockets", "Timeline")));
 
     /** The milestones in order, for {@code --through}. */
     static final List<String> MILESTONES = List.of("M2", "M4");

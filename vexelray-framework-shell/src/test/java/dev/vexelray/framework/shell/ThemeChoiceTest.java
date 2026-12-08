@@ -4,7 +4,7 @@ import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.framework.core.Phase;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.WindowInstrument;
-import dev.vexelray.gui.core.app.Settings;
+import dev.vexelray.runtime.home.Settings;
 import dev.vexelray.gui.core.input.ClickEvent;
 import dev.vexelray.gui.core.input.MenuItem;
 import dev.vexelray.gui.core.input.MenuSink;

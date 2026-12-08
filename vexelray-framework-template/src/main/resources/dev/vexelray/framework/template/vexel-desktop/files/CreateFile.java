@@ -2,7 +2,7 @@ package ${packageName}.core;
 
 import ${packageName}.core.FileMessages.Create;
 import ${packageName}.core.FileMessages.Created;
-import dev.vexelray.framework.api.Job;
+import dev.vexelray.runtime.api.Job;
 import sibarum.probe.Log;
 
 import java.io.IOException;

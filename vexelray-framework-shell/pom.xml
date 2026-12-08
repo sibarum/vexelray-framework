@@ -20,14 +20,8 @@
     </description>
 
     <dependencies>
-        <!-- Test scope only, and read rather than run: FrameworkTableTest holds the processor's table of Shell
-             accessors, which it can only name by string, against the Shell they name. -->
-        <dependency>
-            <groupId>dev.vexelray.framework</groupId>
-            <artifactId>vexelray-framework-processor</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <!-- The same for the GUI profile, the runtime's processor's table (GuiProfileTableTest). -->
+        <!-- Test scope only: the GUI profile, read against the Shell it names (GuiProfileTableTest, ApiWalkTest) and run
+             on compiled applications (GuiRulesTest). -->
         <dependency>
             <groupId>dev.vexelray.framework</groupId>
             <artifactId>vexelray-framework-profile</artifactId>

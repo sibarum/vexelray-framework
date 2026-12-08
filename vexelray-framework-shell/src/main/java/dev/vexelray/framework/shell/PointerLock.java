@@ -2,7 +2,7 @@ package dev.vexelray.framework.shell;
 
 import dev.vexelray.gui.core.spi.Seams;
 import dev.vexelray.diag.Diagnostics;
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 import dev.vexelray.gui.core.Gui;
 import sibarum.tactroller.api.BackendException;
 import sibarum.tactroller.api.PointerLockMode;

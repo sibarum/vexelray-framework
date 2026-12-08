@@ -1,6 +1,6 @@
 package dev.vexelray.framework.shell;
 
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 import dev.vexelray.gui.core.spi.Seams;
 import sibarum.atchung.Subscription;
 import sibarum.atchung.Topic;

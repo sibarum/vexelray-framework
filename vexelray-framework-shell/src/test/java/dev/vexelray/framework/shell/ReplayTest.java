@@ -1,7 +1,7 @@
 package dev.vexelray.framework.shell;
 
 import dev.vexelray.runtime.core.Inboxes;
-import dev.vexelray.framework.api.Component;
+import dev.vexelray.runtime.api.Component;
 import dev.vexelray.runtime.core.Launch;
 import dev.vexelray.framework.core.Phase;
 import org.junit.jupiter.api.Test;

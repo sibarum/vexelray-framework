@@ -1,14 +1,14 @@
 package dev.vexelray.framework.automation;
 
 import dev.vexelray.diag.Diagnostics;
-import dev.vexelray.framework.api.Stability;
+import dev.vexelray.runtime.api.Stability;
 import dev.vexelray.framework.shell.Shell;
-import dev.vexelray.gui.automation.Capability;
-import dev.vexelray.gui.automation.BusGraph;
-import dev.vexelray.gui.automation.Discovery;
-import dev.vexelray.gui.automation.Hearing;
-import dev.vexelray.gui.automation.Sockets;
-import dev.vexelray.gui.automation.Timeline;
+import dev.vexelray.runtime.automation.Capability;
+import dev.vexelray.runtime.automation.BusGraph;
+import dev.vexelray.runtime.automation.Discovery;
+import dev.vexelray.runtime.automation.Hearing;
+import dev.vexelray.runtime.automation.Sockets;
+import dev.vexelray.runtime.automation.Timeline;
 import dev.vexelray.gui.automation.Windows;
 import dev.vexelray.runtime.host.Relaunch;
 import dev.vexelray.gui.automation.window.AutomationButton;
@@ -309,7 +309,7 @@ public final class Driver implements AutoCloseable {
             }
             // And its replay: what the logic took in, run again on fresh components, in a run launched --replayable
             // (ROADMAP Done means 5). Declared in every run; one that keeps no recording says so when asked.
-            dev.vexelray.gui.automation.Replays.declare(shell::replay);
+            dev.vexelray.runtime.automation.Replays.declare(shell::replay);
             // Named after @VexelApp, so the discovery file and hello say "calculator" rather than the main class,
             // and ottermate --app calculator finds it (vexelray-gui docs/plans/discovery.md).
             sockets = new Sockets(windows, shell.appInfo().name(), shell.appInfo().title(), System.out, available)

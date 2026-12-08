@@ -1,7 +1,7 @@
 package ${packageName};
 
-import dev.vexelray.framework.api.Component;
-import dev.vexelray.framework.api.Subscribe;
+import dev.vexelray.runtime.api.Component;
+import dev.vexelray.runtime.api.Subscribe;
 import sibarum.atchung.Sender;
 import sibarum.atchung.Topic;
 

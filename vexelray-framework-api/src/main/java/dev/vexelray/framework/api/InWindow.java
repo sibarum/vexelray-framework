@@ -1,5 +1,7 @@
 package dev.vexelray.framework.api;
 
+import dev.vexelray.runtime.api.Stability;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -8,7 +10,7 @@ import java.lang.annotation.Target;
 /**
  * The window a view's nodes are in, by the key it was declared with ({@code windows.named(...)}), for a view that is
  * not in the main window: {@code @View @InWindow("tools")}. The runtime's {@code @View} says nothing of windows, which
- * are the GUI's, so the GUI says it here (runtime-migration.md Q3); it replaces {@link View#window()}, which goes at
+ * are the GUI's, so the GUI says it here (runtime-migration.md Q3); it replaces {@code View.window()}, which goes at
  * the switch (M4).
  *
  * <p>It says which window's tree asks the view's {@link Draw}: a tree draws only its own nodes and ignores any other's,

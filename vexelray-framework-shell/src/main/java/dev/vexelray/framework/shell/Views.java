@@ -3,6 +3,7 @@ package dev.vexelray.framework.shell;
 import dev.vexelray.gui.core.Gui;
 import sibarum.atchung.Subscriber;
 import sibarum.atchung.Topic;
+import dev.vexelray.framework.api.InWindow;
 
 /**
  * What the generated wiring calls to give a {@code @View} its mailboxes: each {@code @Subscribe} method drained on
@@ -50,7 +51,7 @@ public final class Views {
     }
 
     /**
-     * The tree of the window a view names in {@code @View(window = ...)}: the one that asks its {@code @Draw}. The
+     * The tree of the window a view names in {@code @View @InWindow(...)}: the one that asks its {@code @Draw}. The
      * window must be declared by the time the view is built, which it is when the view takes what the declaring recipe
      * returns; otherwise the start stops here, naming the windows there are.
      */
