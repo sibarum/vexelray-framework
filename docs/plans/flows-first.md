@@ -1,8 +1,8 @@
 # Flows first: an application is its parts and its flows
 
-*The design record. FFQ1–FFQ4 are ruled (§6); P0 and P1 are done (§5.1).*
+*The design record. FFQ1–FFQ4 are ruled (§6); P0, P1 and P2 are done (§5.1, §5.2).*
 
-Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6). P0 and P1 done the same day (§5.1).**
+Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6). P0, P1 and P2 done the same day (§5.1, §5.2).**
 
 **The ask** (the author, 2026-12-20): use the runtime's flow library as the primary interactivity primitive. *"You
 define your components, then define their flows, and everything else is generated automatically."* It will also make
@@ -105,7 +105,7 @@ Today, the template's editor feature is `Editor` (the `-core` controller), `View
 |---|---|---|---|
 | **P0** | Runtime F3 committed: address triggers, `tell` | — | **Done 2026-12-20** (runtime `672e769`): the calculator's explorer routes nothing by address |
 | **P1** | The builder's waits (`any`, `all`, `none`) and runs keyed by their trigger's address | P0 | **Done 2026-12-20** (runtime flows plan §7.6): a dialog's confirm-or-cancel and a per-row action are flows, headless tests on `HandClock` |
-| **P2** | A run is a cause; the cause through bindings | P0 | Every row a step causes carries its run, asserted on a recorded run of the greeter |
+| **P2** | A run is a cause; the cause through bindings | P0 | **Done 2026-12-20** (runtime flows plan §7.7): every row a step causes carries its run, asserted on a recorded run of the greeter |
 | **P3** | Continuous interactions: `during`/`until`, a run hearing a stream until an end (FFQ2) | P1 | A drag the application follows is one run, and its moves reach the view in the tick they arrive, measured under automation |
 | **P4** | The Inspector's interactions: the list, a run's steps, a step's rows, the rest collapsed by source | P2 | The calculator under automation shows its presses as interactions and nothing else expanded |
 | **P5** | The template rebuilt flows first; the recipes | P1, P3 | A generated project has no hand-written `Sender` or `@Subscribe` for interaction |
@@ -130,6 +130,28 @@ The record is the runtime's flows plan, §7.6. What it means for an application 
   keying only matters to a policy that compares runs. The plan's §4 table in the runtime read otherwise; it was
   corrected there.
 - **A wait with no bound of its own is held to the run's.** So a flow with `runWithin` need not bound each wait.
+
+### 5.2 What P2 found (2026-12-20)
+
+The record is the runtime's flows plan, §7.7. What it means for the Inspector (P4) and for an application:
+
+- **A run's rows are those of one cause, of kind `r`**, one source per flow (`chain <flow>`). So P4's interaction
+  is a filter on the cause column, and its list is grouped by source. The click that started a run is the cause of
+  its `begins` row. Each outside message a wait took is the cause of a `heard` row. So the interaction's header
+  (*Pressed(save) → …*) is read from rows, not guessed.
+- **Nothing an application writes changes.** The run's cause is entered by the ledger. Bindings, daemons and played
+  motions carry it on.
+- **§3's "to verify" was a real gap.** A binding published in the flush's cause, usually none, and a daemon began
+  a new cause for every send. Both are fixed, so a derived value reaches its readers under the run that changed it.
+- **The greeter's recorded run shows the rest of §3's step 4.** Outside the two runs, its rows were:
+  - the listener's lines, each the trigger of a run;
+  - the printer's own start;
+  - the daemons' drains and the logic lane's ticks, which carry no cause because they are the loops themselves;
+  - one value derived at start, published in no cause because nothing begins a cause for the runtime's boot.
+  
+  P4's "collapsed by source" needs a source for that last one; it is in the runtime's flows plan as not done.
+- **Not checked on the GUI.** The window's path (a `tell` to a view, a widget write, a draw listing its causes) is
+  carried by the same mailboxes, but no recorded GUI run checks it yet. P4 begins with one.
 
 ## 6. Questions, ruled
 

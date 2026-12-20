@@ -38,8 +38,8 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
       stream until an end (FFQ2), and the Inspector shows interactions, one per run, with everything else folded to a
       line per source (FFQ3). **Why this blocks v1** (FFQ4): FFQ1's warning is a new diagnostic on code that compiled,
       and the generated project is application code, so a template that moved from senders to flows after v1 is the
-      refactor v1 promises away. P0 and P1 are done (2026-12-20). Left, in order: P2
-      (a run is a cause, carried through bindings), P3 (`during`/`until`), P5 (the template and recipes). P4 (the
+      refactor v1 promises away. P0, P1 and P2 are done (2026-12-20). Left, in order:
+      P3 (`during`/`until`), P5 (the template and recipes). P4 (the
       Inspector) and P6 (the witnesses) do not block. `play` (F4, needing bindings B3) is cut from P5 rather than
       holding v1, since a new step kind is additive.
 
