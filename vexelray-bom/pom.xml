@@ -83,6 +83,7 @@
             <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-api</artifactId><version>${vexelray-runtime.version}</version></dependency>
             <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-core</artifactId><version>${vexelray-runtime.version}</version></dependency>
             <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-flow</artifactId><version>${vexelray-runtime.version}</version></dependency>
+            <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-kron</artifactId><version>${vexelray-runtime.version}</version></dependency>
             <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-spi</artifactId><version>${vexelray-runtime.version}</version></dependency>
             <dependency><groupId>dev.vexelray.runtime</groupId><artifactId>vexelray-runtime-model</artifactId><version>${vexelray-runtime.version}</version></dependency>
             <!-- On an annotationProcessorPaths entry with no version, as the framework's processor above. -->

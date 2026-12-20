@@ -53,6 +53,8 @@ public class GuiProfile implements Profile {
     static final String DIALOGS = "dev.vexelray.framework.shell.Dialogs";
     static final String CLIPBOARD = "dev.vexelray.framework.shell.ClipboardBackend";
     static final String COMPUTE_QUEUE = "dev.vexelray.gui.core.app.ComputeQueue";
+    /** The runtime's {@code Environment.TIMELINE}: what a view's {@code Timed<T>} is built from. */
+    static final String TIMELINE = "sibarum.kronometer.atchung.KronBridge";
     static final String CLOSE_REQUESTED = "dev.vexelray.framework.core.CloseRequested";
     static final String CLOSE_ANSWER = "dev.vexelray.framework.core.CloseAnswer";
     static final String CORE = "dev.vexelray.runtime.core.";
@@ -115,6 +117,9 @@ public class GuiProfile implements Profile {
                 new Root("dev.vexelray.gui.widget.TitleBar", "titleBar", "tree", false, true),
                 new Root("dev.vexelray.framework.shell.Windows", "windows", "tree", false, true),
                 new Root("dev.vexelray.gui.keymap.Keymap", "keymap", "tree", false, true),
+                // The bus joined to the frame clock, which a view's Timed<T> is read on (the runtime's bindings plan
+                // B3): read on the timeline, which the main thread ticks, so it is the main thread's.
+                new Root(TIMELINE, "timeline", "tree", true, true),
                 // "Vulkan, the window and present stay on the main thread" (vexelray-gui/CLAUDE.md).
                 new Root("dev.vexelray.gui.core.app.GuiApp", "app", "window", true, true),
                 // The exception to it, and the only one: a queue nothing on the main thread submits to (T3.1).

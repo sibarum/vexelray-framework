@@ -61,6 +61,31 @@ final class GuiProfileTest {
                 + " \"app.Panel#pressed\", dev.vexelray.gui.widget.Button.PRESSED, panel::pressed, 64);"), c.toString());
     }
 
+    /** A view reads a bound state on the frame clock, from the timeline the shell hands out (runtime bindings B3). */
+    @Test
+    void aViewReadsABoundStateOnTheShellsTimeline() {
+        Compiled c = compile(APP, IMPORTS + """
+                @Bindable
+                public record Lift(double value) {
+                    public static final sibarum.atchung.Topic<Lift> TOPIC = sibarum.atchung.Topic.state(Lift.class);
+                    public static final Lift INITIAL = new Lift(0);
+                }
+                """, IMPORTS + """
+                @Component
+                public final class Car {
+                    public Car(Owned<Lift> lift) {}
+                }
+                """, IMPORTS + """
+                @View
+                public final class Gauge {
+                    public Gauge(dev.vexelray.gui.core.Gui gui, dev.vexelray.runtime.kron.Timed<Lift> lift) {}
+                }
+                """);
+        assertTrue(c.ok(), c.toString());
+        assertTrue(c.generated("app/DemoAppWiring.java").contains("dev.vexelray.runtime.kron.Timed.of(host.timeline(),"
+                + " app.Lift.TOPIC, app.Lift.INITIAL)"), c.toString());
+    }
+
     static String drawn(String annotations, String state, String body) {
         return IMPORTS + """
                 %s

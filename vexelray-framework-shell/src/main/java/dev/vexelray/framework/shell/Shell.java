@@ -101,6 +101,7 @@ public final class Shell extends Host {
     private Settings settings;
     private Gui gui;
     private KronoGui krono;
+    private sibarum.kronometer.atchung.KronBridge timeline;
     private Closes closes;
     private GuiApp app;
     private TitleBar titleBar;
@@ -617,6 +618,14 @@ public final class Shell extends Host {
     }
 
     /**
+     * The bus joined to the frame clock, drained once a frame on the timeline: what a view's {@code Timed<T>} is read
+     * on (the runtime's bindings plan B3). The wiring builds each {@code Timed} from it. Exists from {@link Phase#GUI}.
+     */
+    public sibarum.kronometer.atchung.KronBridge timeline() {
+        return require(Phase.GUI, "the timeline", timeline);
+    }
+
+    /**
      * The window's title bar, built by the framework — place its {@link TitleBar#node()} in the tree.
      *
      * <p>Exists from {@link Phase#GUI}, so the application can put it in its layout at {@code TREE} like any
@@ -922,6 +931,10 @@ public final class Shell extends Host {
 
     void krono(KronoGui krono) {
         this.krono = krono;
+    }
+
+    void timeline(sibarum.kronometer.atchung.KronBridge timeline) {
+        this.timeline = timeline;
     }
 
     void closes(Closes closes) {

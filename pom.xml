@@ -257,6 +257,11 @@
             </dependency>
             <dependency>
                 <groupId>dev.vexelray.runtime</groupId>
+                <artifactId>vexelray-runtime-kron</artifactId>
+                <version>${vexelray-runtime.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>dev.vexelray.runtime</groupId>
                 <artifactId>vexelray-runtime-host</artifactId>
                 <version>${vexelray-runtime.version}</version>
             </dependency>

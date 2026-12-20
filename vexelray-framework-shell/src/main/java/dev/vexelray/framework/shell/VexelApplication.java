@@ -368,6 +368,12 @@ public final class VexelApplication {
         // Registered after the Gui so it closes before it: the clock outlives the window but not the process.
         KronoGui krono = disposer.register(KronoGui.attach(gui));
         shell.krono(krono);
+        // The bus joined to that clock, for each view's Timed<T>: a bound state's publish enters the timeline at the
+        // next frame's drain (the runtime's bindings plan B3). Registered after the clock, so it closes first.
+        sibarum.kronometer.atchung.KronBridge timeline = disposer.register(
+                new sibarum.kronometer.atchung.KronBridge(krono.kron(), shell.bus()));
+        timeline.drainOn(krono.frames());
+        shell.timeline(timeline);
         // Colour, reveals, moves, arrivals and departures are each window's own, given when its Window is made below
         // (WindowMotion), so the main window and a named one move alike.
         // The chrome, built by the framework so that the strip its instruments live in means the same thing in

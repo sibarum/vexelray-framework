@@ -42,6 +42,11 @@
             <groupId>dev.vexelray.runtime</groupId>
             <artifactId>vexelray-runtime-host</artifactId>
         </dependency>
+        <!-- A view's Timed<T>, built from the timeline the shell hands out (the runtime's bindings plan B3). -->
+        <dependency>
+            <groupId>dev.vexelray.runtime</groupId>
+            <artifactId>vexelray-runtime-kron</artifactId>
+        </dependency>
 
         <!-- What is being wired: Gui, GuiApp, Settings, WindowMemory, and the frame loop. -->
         <dependency>
