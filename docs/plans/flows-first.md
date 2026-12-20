@@ -1,0 +1,158 @@
+# Flows first: an application is its parts and its flows
+
+*The design record. Nothing here is built; FFQ1–FFQ4 are ruled (§6).*
+
+Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6).**
+
+**The ask** (the author, 2026-12-20): use the runtime's flow library as the primary interactivity primitive. *"You
+define your components, then define their flows, and everything else is generated automatically."* It will also make
+the Inspector flow-aware, answering the author's "too much useless detail": combine the messages, events and updates
+that belong to one run of a flow into one **interaction**, and show only interactions.
+
+**The short answer.** The engine is mostly there, and so is most of what the Inspector needs. The runtime's flows plan
+(`../vexelray-runtime/docs/plans/flows.md`) has F0–F2 built and F3 under way; a flow's run is an atchung chain run
+whose id is already on its rows. What this plan adds is the claim that flows are *the* way an application does
+interaction, which turns three things from nice-to-have into required: flows must cover every interaction an
+application has (§2), everything a step causes must carry its run (§3), and the template must teach flows and nothing
+else for interaction (§4).
+
+---
+
+## 1. What exists, 2026-12-20
+
+| What | Where | State |
+|---|---|---|
+| The coordinator: a run as two chains on a ledger, retrigger policies, whole-run bound, `onCancel` | runtime `-flow` | F0, built |
+| Flow nodes and their checks on the wiring model | runtime `-model` | F1, built |
+| `@Flows` read by the processor, topics, mailboxes and coordinator generated | runtime `-processor` | F2, built |
+| Address triggers (`Flow.on(Button.Pressed.class, "explorer.zoomIn")`), `tell` on a view | runtime, framework `GuiProfile`, calculator `ExplorerTools` | F3, **uncommitted in the runtime and the calculator** |
+| `play`, `Motion`, the timeline place | — | F4, needs bindings B3 |
+| Waits in the builder (`any`, `all`, `none`); `MANY` keyed by trigger | — | left by F0 |
+| A run's id on its rows | atchung `Chain.java:158, 180, 332`: every chain step's mark carries `run.id()` | built |
+| A cause on every row, carried through each delivery | atchung `sibarum.probe.Cause`, Inspector design §6 | built |
+
+The calculator's explorer is the first application flow: four buttons, each a one-step flow that tells the view, with
+no routing by address and no sender. It is the shape this plan generalises.
+
+## 2. Can every interaction be a flow?
+
+"Primary" means the template writes interaction as flows and nothing else, and the Inspector shows flows and little
+else. Both fail quietly if a common interaction cannot be written as one: it is written as `@Subscribe` and a `Sender`
+again, and its rows are the noise the Inspector set out to hide. Today a flow is a **pipeline**: a trigger, then steps
+that each answer once. That covers press, submit, save, open, any request and reply. It does not cover:
+
+| Interaction | Why a pipeline does not hold it | What it would take |
+|---|---|---|
+| A drag that the application follows (moving a node, resizing a split) | One run hears many moves, then a drop | A run that hears a stream until an end: `.during(Moved.class, step).until(Dropped.class)` |
+| Typing into a search with a debounce | One run per key under `RESTART` works today, but each key is its own interaction | Covered by `RESTART`; the Inspector folds a restarted run into the one that replaced it |
+| Waiting for one of two things (confirm or cancel a dialog) | The builder has no `any` | F0's left-over: expose the chain's waits |
+| One run per row of a list, independently | `MANY` is not keyed | F0's left-over: key runs by the trigger's key |
+
+What is **not** an interaction, and stays out of flows by design (flows plan §9): state reaching its readers
+(bindings: `Live`, `@Derive`, `@Changed`), a source's own traffic (a file watcher, a socket), timers that are not a
+step of a run, and a daemon's work. These have causes too, and the Inspector shows them by cause, not as interactions
+(§3).
+
+FFQ2 ruled the first row: a run hears a stream until an end (§6).
+
+## 3. The Inspector: one interaction per run
+
+An interaction is one run of one flow: its trigger, each step with its place and its time, how it ended, and everything
+each step caused. Its row in the Inspector reads in the author's words, because a flow's topics are named after the
+flow and the step:
+
+> **Saving.save #12** · Pressed(save) → validate (Doc, 0.2 ms) → write (job, 34 ms) → markSaved (Doc) → toast · ended
+> `Written` · 41 ms · drawn in pass #1882
+
+Opening it shows its steps; opening a step shows its rows. The rows panel, the bus graph and the threads stay, one
+level down.
+
+**What is missing for it.** A run's own marks carry its id, but what a step *does* carries only the cause of the
+delivery it ran in: the widget changes a `tell` makes, a job's rows, the deliveries a mutation's bindings make. Those
+are exactly the rows that are noise today. So:
+
+1. **A run is a cause.** Each run gets a `Cause` of its own kind, and the coordinator's sends for a step carry it, so
+   the step's delivery is entered under it and everything the step does inherits it, the way a click's cause reaches
+   the widget write today. Nothing new on a row: one number, as now.
+2. **The cause through bindings.** A mutation's derived deliveries must carry the mutation's cause. *To verify*: the
+   Inspector's design §6 shows input → tick → write carried, but not through a `@Derive`.
+3. **The draw.** A draw already lists the causes it drew (capped at 16), so "drawn in pass #1882" is a reading.
+4. **What is outside every run** is grouped by its cause's source (an input with no flow, a timer, a source, the
+   frame loop) and collapsed into one line per source. Its size is a measure of how much of an application is not
+   flows yet, and it should shrink to the frame loop's own work.
+
+**A name to settle.** The Inspector already has a *Flows* panel, which means the topics between two parts. It needs
+another name (*Topics*, or *Traffic*) before *flow* means a run.
+
+## 4. What an application author writes
+
+Today, the template's editor feature is `Editor` (the `-core` controller), `View` (ten `Sender`s and a dozen
+`@Subscribe` methods) and `EditorMessages` (14 topics). Flows first, it would be:
+
+- **Parts**: each state's owner (`Owned<S>`), each view with its display functions, each `@Job`. Unchanged.
+- **Records**: the states, and the outcomes a step can give (`Valid | Invalid`, `Written | WriteFailed`). The request
+  and reply records that exist only to carry a call between two parts go: a step's input is the previous step's
+  output.
+- **Flows**: one `@Flows` class per feature, beside its parts, as `…Messages` is now (flow maps are tooling, so there
+  is no central file of flows).
+- **Generated**: every topic, sender, mailbox and the routing by address. A view hears nothing it did not display.
+
+`…Messages` shrinks to the outcome records, or goes. The template's `Recipes` gains a recipe per row of §2's table.
+
+## 5. Milestones
+
+| | What | Needs | Done when |
+|---|---|---|---|
+| **P0** | Runtime F3 committed: address triggers, `tell` | — (under way) | The calculator's explorer routes nothing by address |
+| **P1** | The builder's waits (`any`, `all`, `none`) and keyed `MANY` | P0 | A dialog's confirm-or-cancel and a per-row action are flows, headless tests on `HandClock` |
+| **P2** | A run is a cause; the cause through bindings | P0 | Every row a step causes carries its run, asserted on a recorded run of the greeter |
+| **P3** | Continuous interactions: `during`/`until`, a run hearing a stream until an end (FFQ2) | P1 | A drag the application follows is one run, and its moves reach the view in the tick they arrive, measured under automation |
+| **P4** | The Inspector's interactions: the list, a run's steps, a step's rows, the rest collapsed by source | P2 | The calculator under automation shows its presses as interactions and nothing else expanded |
+| **P5** | The template rebuilt flows first; the recipes | P1, P3 | A generated project has no hand-written `Sender` or `@Subscribe` for interaction |
+| **P6** | The witnesses ported: calculator, then the text editor (runtime F5) | P5 | Senders, mailboxes and records counted before and after; the Inspector's collapsed line counted too |
+
+**v1.** P5 changes how every application is written, so by [v1.md](../v1.md)'s bar it is on the v1 side (FFQ4, ruled): an
+application written to today's template would be refactored by it.
+
+## 6. Questions, ruled
+
+- **FFQ1: Replace or layer. Closed (the author, 2026-12-20): flows replace `@Subscribe` and `Sender` for
+  interaction; both stay for the rest.** The template and the recipes teach only flows for interaction, and a
+  `@Subscribe` in a view on a widget's own message is a warning naming the flow to write. Sources, daemons and timers
+  that are not steps still hear and send by topic. *Why:* a view hearing a widget's own message is the routing by
+  address this plan exists to remove, and every interaction left outside a flow is rows the Inspector cannot fold
+  into an interaction; but sources, daemons and timers are not interactions (§2), and a check that refused them would
+  refuse safe code. *Consequence:* every common interaction must be writable as a flow before P5, so P1 and P3 are on
+  P5's path, and the warning lands with P5, not before. The question was: replace, or layer flows over the old way as
+  equals.
+- **FFQ2: Continuous interactions. Closed (the author, 2026-12-20): a run hears a stream until an end.** The
+  question was: that (`during`/`until`), or the widget owns the gesture and a flow starts at its one semantic end
+  (`Dropped`). *Why, and what it costs:* FFQ1 makes it close to forced: under the widget-owned answer, the
+  per-move logic of a drag the application follows (moving a node, resizing a split, scrubbing a timeline) has no
+  flow to live in, so it is a `@Subscribe` in a view, which FFQ1 warns on, and its moves are the noise the Inspector
+  would hide. It is also the general form: a press is a stream that ends at once. Sketch: `.during(Dragged.Moved.class,
+  step).until(Dragged.Dropped.class)`, a `during` step is told (it answers nothing, so a move never waits on a
+  round trip, and the GUI still never waits on a flow), and the run goes on with the `until` message. The Inspector
+  shows one interaction with *n moves* folded. Cost: a new link kind in atchung's chain (a wait that delivers to a
+  step on every arrival until its end, bounded as every wait is), its model checks, and the reader; F0's waits (P1)
+  are its base. Where to doubt it: a move must still reach its view in the same widget tick to keep a drag from
+  lagging a frame, and that has to be measured, not assumed: P3's done-when gains *a drag's moves reach the view in
+  the tick they arrive, measured under automation*.
+- **FFQ3: What the Inspector hides. Closed (the author, 2026-12-20): the rest is collapsed by source, one line
+  each, never hidden.** The question was: that (§3.4), or the rest hidden entirely until asked for. *Why:* a line per source
+  (*input outside any flow: 12*, *timer: 3*, *frame loop*) costs a handful of rows and keeps two things visible that
+  hiding would lose: work that belongs to no interaction but still costs a frame (the place a stall is found), and
+  the count of what is not flows yet, which is how P6 measures a port. Hidden, a slow timer or an unported handler
+  looks like an idle application. Where to doubt it: if the frame loop's own line is always the largest and never
+  read, it can be hidden by default alone, as a later setting rather than a rule.
+- **FFQ4: Before v1? Closed (the author, 2026-12-20): on the bar. P0, P1, P2, P3 and P5 block v1; P4 and P6 do
+  not.** The question was: that, or v1 ships today's template with flows offered beside it. Recorded in
+  [TODO.md](../TODO.md)'s *Blocks v1*. *Why:* [v1.md](../v1.md) all but decides it. FFQ1's warning is a new diagnostic on code that compiled, which after v1 may
+  only land if it rejects a bug, and a view hearing a widget's message is not a bug. "The generated project is
+  application code", so a template that writes views with `Sender`s at v1 and flows at v1.1 is the refactor v1
+  promises away. And "no legacy" means a v1 that offers both ways keeps the old one forever. Of the milestones, P0–P3
+  move the annotations' semantics (`@Flows`, the builder, the generated names) and P2 the run's cause, which a
+  generated wiring writes; P5 is the template itself. P4 is the Inspector, which is not a contract surface, and P6 is
+  the proof, which runs alongside. Cost: v1 waits on flows reaching continuous interactions, including F4's timeline
+  through bindings B3 if a recipe needs `play`. B3 does not block: a v1 whose flows have no `play` is still additive
+  later (a new step kind is a new method), so `play` is cut from P5's recipes rather than holding v1 for it.

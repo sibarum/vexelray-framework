@@ -33,6 +33,16 @@ first when something depends on it.
 Landing any of these after v1 would break an application that compiled before, or change what an
 application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) orders the work.
 
+- [ ] **Flows first: an application is its parts and its flows** ([plans/flows-first.md](plans/flows-first.md),
+      FFQ1–FFQ4 ruled 2026-12-20). Flows replace `@Subscribe` and `Sender` for interaction (FFQ1), a run can hear a
+      stream until an end (FFQ2), and the Inspector shows interactions, one per run, with everything else folded to a
+      line per source (FFQ3). **Why this blocks v1** (FFQ4): FFQ1's warning is a new diagnostic on code that compiled,
+      and the generated project is application code, so a template that moved from senders to flows after v1 is the
+      refactor v1 promises away. Left, in order: P0 (runtime F3, under way, uncommitted), P1 (waits, keyed `MANY`), P2
+      (a run is a cause, carried through bindings), P3 (`during`/`until`), P5 (the template and recipes). P4 (the
+      Inspector) and P6 (the witnesses) do not block. `play` (F4, needing bindings B3) is cut from P5 rather than
+      holding v1, since a new step kind is additive.
+
 - [ ] **Geometry is written in `Length` and read back in four kinds of px** (mostly upstream, `vexelray-gui`).
       Audited in [units.md](units.md) (2026-10-05), from the text editor's FN-20. There is no public em basis,
       so eleven sites convert by hand and three of them are wrong (`SplitPane.size`, `SplitPane`'s drag
