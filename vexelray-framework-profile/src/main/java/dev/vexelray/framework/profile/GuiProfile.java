@@ -163,6 +163,15 @@ public class GuiProfile implements Profile {
     }
 
     /**
+     * A widget's messages name the widget, {@code "<tree>.<widget>"}: so a flow may start on one button's presses,
+     * {@code Flow.on(Button.Pressed.class, "explorer.zoomIn")} (runtime flows plan F3), and nobody routes by address.
+     */
+    @Override
+    public Map<String, String> addressed() {
+        return Map.of("dev.vexelray.gui.core.Addressed", "address");
+    }
+
+    /**
      * Colours: a {@code Paint}, the {@code Role} every theme answers, the {@code Ink} a picture's marks hold. Open
      * interfaces and values by contract, which the reconciler depends on, so accepted everywhere (ruled 2026-11-12).
      */

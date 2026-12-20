@@ -48,6 +48,15 @@ final class GuiProfileTableTest extends ProfileTableTest {
         }
     }
 
+    /** A flow's address trigger is filtered as the runtime's generator writes it: {@code t.address()}, no arguments. */
+    @Test
+    void everyAddressedTypeHasItsAccessor() throws Exception {
+        assertTrue(!profile().addressed().isEmpty());
+        for (var a : profile().addressed().entrySet()) {
+            assertNotNull(Class.forName(a.getKey()).getMethod(a.getValue()), a.toString());
+        }
+    }
+
     @Test
     void everyTrustedTypeAndAnnotationExists() throws Exception {
         for (String type : profile().trustedHandles()) {
