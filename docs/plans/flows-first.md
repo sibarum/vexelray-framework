@@ -1,8 +1,8 @@
 # Flows first: an application is its parts and its flows
 
-*The design record. Nothing here is built; FFQ1–FFQ4 are ruled (§6).*
+*The design record. FFQ1–FFQ4 are ruled (§6); P0 and P1 are done (§5.1).*
 
-Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6).**
+Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6). P0 and P1 done the same day (§5.1).**
 
 **The ask** (the author, 2026-12-20): use the runtime's flow library as the primary interactivity primitive. *"You
 define your components, then define their flows, and everything else is generated automatically."* It will also make
@@ -103,8 +103,8 @@ Today, the template's editor feature is `Editor` (the `-core` controller), `View
 
 | | What | Needs | Done when |
 |---|---|---|---|
-| **P0** | Runtime F3 committed: address triggers, `tell` | — (under way) | The calculator's explorer routes nothing by address |
-| **P1** | The builder's waits (`any`, `all`, `none`) and keyed `MANY` | P0 | A dialog's confirm-or-cancel and a per-row action are flows, headless tests on `HandClock` |
+| **P0** | Runtime F3 committed: address triggers, `tell` | — | **Done 2026-12-20** (runtime `672e769`): the calculator's explorer routes nothing by address |
+| **P1** | The builder's waits (`any`, `all`, `none`) and runs keyed by their trigger's address | P0 | **Done 2026-12-20** (runtime flows plan §7.6): a dialog's confirm-or-cancel and a per-row action are flows, headless tests on `HandClock` |
 | **P2** | A run is a cause; the cause through bindings | P0 | Every row a step causes carries its run, asserted on a recorded run of the greeter |
 | **P3** | Continuous interactions: `during`/`until`, a run hearing a stream until an end (FFQ2) | P1 | A drag the application follows is one run, and its moves reach the view in the tick they arrive, measured under automation |
 | **P4** | The Inspector's interactions: the list, a run's steps, a step's rows, the rest collapsed by source | P2 | The calculator under automation shows its presses as interactions and nothing else expanded |
@@ -113,6 +113,23 @@ Today, the template's editor feature is `Editor` (the `-core` controller), `View
 
 **v1.** P5 changes how every application is written, so by [v1.md](../v1.md)'s bar it is on the v1 side (FFQ4, ruled): an
 application written to today's template would be refactored by it.
+
+### 5.1 What P1 found (2026-12-20)
+
+The record is the runtime's flows plan, §7.6. What it means for an application written flows first:
+
+- **A dialog is a wait.** `.any(Flow.heard(Button.Pressed.class, "dialog.ok", Confirmed::new), Flow.heard(...,
+  "dialog.cancel", Declined::new))`, then `.then(Confirmed.class, ...)` and `.or(Declined.class, ...)`. Both are
+  presses, so each arrives as a record the application names: a chain picks its next step by type, and without that
+  the flow would route by address in a step. P5's recipes need one for this.
+- **Rows are a family of addresses.** A flow starts on `"<tree>.<stem>.*"`, and `.keyedByAddress()` applies its
+  retrigger policy per address. It holds only if the view names each row's widget under one stem
+  (`"explore." + index`): a widget left with its default name, `button-<node id>`, belongs to no family. The template's
+  views must name the widgets of a list that way (P5), and the calculator's explore buttons are not ported yet.
+- **The key is the address, never a field the application adds** (chains ruling 9), and **`MANY` is not keyed**:
+  keying only matters to a policy that compares runs. The plan's §4 table in the runtime read otherwise; it was
+  corrected there.
+- **A wait with no bound of its own is held to the run's.** So a flow with `runWithin` need not bound each wait.
 
 ## 6. Questions, ruled
 
