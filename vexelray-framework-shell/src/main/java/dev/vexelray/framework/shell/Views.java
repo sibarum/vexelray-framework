@@ -41,6 +41,31 @@ public final class Views {
     }
 
     /**
+     * The inbox a flow whose every place is a view runs its coordinator on (vexelray-framework's
+     * {@code docs/plans/flows-first.md}, P3): the main tree's own queue, the one its views' mailboxes are drained from.
+     * The flow then hears what a widget published, takes its step and tells the view in the widget tick of the frame
+     * the input arrived, and what the view writes is drawn in it; on a lane, each would be a frame late. Nothing of the
+     * application's runs here but what is told on the view, which runs on its thread anyway: the coordinator is the
+     * runtime's. The generated wiring calls it; an application does not.
+     */
+    public static sibarum.atchung.Inbox coordinator(Shell shell) {
+        dev.vexelray.gui.core.spi.Seams seams = dev.vexelray.gui.core.spi.Seams.of(shell.gui());
+        // A run there waits within a bound (a drag for its end), kept with the framework's timer as the logic lane's
+        // are, and a default bound running out is the bug it is (atchung's chains plan, rulings 3, 7 and 14). Saying it
+        // again for the next flow says the same.
+        dev.vexelray.runtime.core.Timer timer = shell.timer();
+        seams.keepBoundsWith(new sibarum.atchung.Alarm() {
+            @Override
+            public <T> Cancel after(java.time.Duration delay, sibarum.atchung.Topic<T> topic, T message) {
+                return timer.after(delay, topic, message)::cancel;
+            }
+        }, CHAINS::warn);
+        return seams.queue();
+    }
+
+    private static final sibarum.probe.Log CHAINS = sibarum.probe.Log.of("framework.chains");
+
+    /**
      * A view's {@code @Draw} method, registered with the tree to be asked on every frame it draws (T7.6,
      * vexelray-gui's {@code docs/plans/frame-contract.md}). The generated {@code part} reads the view's state field and
      * calls the static method with it; the processor has checked the method's body, so this is the one place

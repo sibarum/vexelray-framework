@@ -106,7 +106,7 @@ Today, the template's editor feature is `Editor` (the `-core` controller), `View
 | **P0** | Runtime F3 committed: address triggers, `tell` | — | **Done 2026-12-20** (runtime `672e769`): the calculator's explorer routes nothing by address |
 | **P1** | The builder's waits (`any`, `all`, `none`) and runs keyed by their trigger's address | P0 | **Done 2026-12-20** (runtime flows plan §7.6): a dialog's confirm-or-cancel and a per-row action are flows, headless tests on `HandClock` |
 | **P2** | A run is a cause; the cause through bindings | P0 | **Done 2026-12-20** (runtime flows plan §7.7): every row a step causes carries its run, asserted on a recorded run of the greeter |
-| **P3** | Continuous interactions: `during`/`until`, a run hearing a stream until an end (FFQ2) | P1 | A drag the application follows is one run, and its moves reach the view in the tick they arrive, measured under automation |
+| **P3** | Continuous interactions: `during`/`until`, a run hearing a stream until an end (FFQ2) | P1 | **Done 2026-12-20** (runtime flows plan §7.9): a drag the application follows is one run, and its moves reach the view in the tick they arrive, measured under automation (`DragWitnessTest`) |
 | **P4** | The Inspector's interactions: the list, a run's steps, a step's rows, the rest collapsed by source | P2 | The calculator under automation shows its presses as interactions and nothing else expanded |
 | **P5** | The template rebuilt flows first; the recipes | P1, P3 | A generated project has no hand-written `Sender` or `@Subscribe` for interaction |
 | **P6** | The witnesses ported: calculator, then the text editor (runtime F5) | P5 | Senders, mailboxes and records counted before and after; the Inspector's collapsed line counted too |
@@ -152,6 +152,27 @@ The record is the runtime's flows plan, §7.7. What it means for the Inspector (
   P4's "collapsed by source" needs a source for that last one; it is in the runtime's flows plan as not done.
 - **Not checked on the GUI.** The window's path (a `tell` to a view, a widget write, a draw listing its causes) is
   carried by the same mailboxes, but no recorded GUI run checks it yet. P4 begins with one.
+
+### 5.3 What P3 found (2026-12-20)
+
+The record is the runtime's flows plan, §7.9. What it means for an application written flows first:
+
+- **A drag is `during`/`until`.** `Flow.on(Slider.Changed.class, "main.level").during(Flow.heardAtTrigger(
+  Slider.Changed.class), Flow.tell(...)).until(Flow.heardAtTrigger(Slider.Committed.class))`. The flow starts on the
+  first change and follows that widget to its commit. `heardAtTrigger` is the run's own widget, so P5's recipe for a
+  slider, a split or a colour picker needs no address written twice and no record of its own. FFQ2's sketch named
+  `Dragged.Moved` and `Dropped`, which the GUI does not have. The GUI's continuous values are states
+  (`Changed`, `Resized`), and a flow may now start on one, but only to follow it as a stream.
+- **A flow of views is coordinated on the view.** Measured on a real window, a coordinator on the logic lane told
+  every move a frame late. A flow whose every place is a view now runs on the GUI's own queue, and every move is told
+  in the frame that dispatched it. So the cost of writing an interaction as a flow rather than a `@Subscribe` is no
+  frame, which is what P5 needs before it moves the template's interactions onto flows. A flow with any decision,
+  check, mutation or work stays on the lane (T7.2), and its view steps are a frame behind as before. P5's recipes
+  should keep a view's interaction to view steps where a frame matters.
+- **The Inspector's "n moves folded" (P4) has what it needs.** Each told move is a row in the run's cause, so P4
+  can fold them as the run's items.
+- **The witness is `DragWitnessTest`**, in this repo's acceptance suite. It drags a slider one frame per move, reads
+  the probe's CSV, and asserts that the drag is one run and that no move is told a pass late.
 
 ## 6. Questions, ruled
 
