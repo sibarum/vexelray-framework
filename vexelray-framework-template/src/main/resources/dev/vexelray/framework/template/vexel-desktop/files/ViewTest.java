@@ -1,9 +1,7 @@
 package ${packageName};
 
-import ${packageName}.core.Editor;
 import ${packageName}.core.EditorMessages.Caption;
 import ${packageName}.core.EditorMessages;
-import ${packageName}.core.EditorMessages.Retitle;
 import ${packageName}.core.EditorMessages.Status;
 import dev.vexelray.runtime.core.Answer;
 import dev.vexelray.framework.core.CloseAnswer;
@@ -68,8 +66,6 @@ class ViewTest {
     private Frames frames;
     /** Every caption the editor sent, in order. */
     private Heard<Caption> captions;
-    /** Every tab title the editor sent, in order. */
-    private Heard<Retitle> titles;
     /** Every status line the editor sent, in order. */
     private Heard<Status> statuses;
     /** Every answer to a close request, the editor's and the framework's own. */
@@ -89,7 +85,6 @@ class ViewTest {
         frames = VexelApplication.frames(shell);
         captions = frames.hear(EditorMessages.CAPTION_TOPIC);
         statuses = frames.hear(EditorMessages.STATUS_TOPIC);
-        titles = frames.hear(EditorMessages.RETITLE_TOPIC);
         closeAnswers = frames.hear(CloseAnswer.TOPIC);
         ws = wiring.ui().workspace();
         cuts = Cuts.watch(shell.gui());
@@ -148,11 +143,11 @@ class ViewTest {
     /**
      * Ask the editor what the framework asks it when the main window's close button is pressed, and wait for its
      * answer: whether to go ahead, which the framework would follow by closing the window. The request is addressed to
-     * the editor, as the framework addresses each part that hears it, in turn.
+     * the editor's quit, as the framework addresses each part and flow that hears it, in turn.
      */
     private CloseAnswer quit() {
         long ticket = ++tickets;
-        shell.bus().publish(CloseRequested.TOPIC, new CloseRequested(CloseRequested.MAIN, ticket, Editor.class.getName()));
+        shell.bus().publish(CloseRequested.TOPIC, new CloseRequested(CloseRequested.MAIN, ticket, EditorFlows.QUIT));
         frames.until("the editor to answer the quit", () -> answerTo(ticket) != null);
         return answerTo(ticket);
     }
@@ -168,15 +163,6 @@ class ViewTest {
     /** Type {@code text} in the path bar and press Enter: a folder to show, a file to open, a name to create. */
     private void go(String text) {
         shell.bus().publish(TextField.SUBMITTED, new TextField.Submitted(wiring.ui().navigator().pathAddress(), text));
-    }
-
-    /**
-     * Wait until the editor knows {@code b} is unsaved: its tab retitled with the mark. The view knows first, and the
-     * editor a round trip later (the {@code editing} flow reads the view, then steps the editor), so a test that acts
-     * on what the editor knows, as a quit does, waits for the editor and not for the buffer.
-     */
-    private void unsaved(Buffer b) {
-        frames.untilHeard(titles, new Retitle(b.id, "• " + b.path.getFileName()));
     }
 
     private Buffer opened(Path file) {
@@ -332,8 +318,7 @@ class ViewTest {
     @Test
     void quittingAsksAndCancelKeepsTheWindow() throws Exception {
         Buffer b = opened(Files.writeString(dir.resolve("a.txt"), "a"));
-        b.field.insert("x");
-        unsaved(b);
+        b.field.insert("x");   // and quit at once: the editor has not heard of it yet, and the quit still asks
         List<String> asked = new ArrayList<>();
         answer = pressing("Cancel", asked);
         assertFalse(quit().proceed(), "cancelled");
@@ -348,8 +333,6 @@ class ViewTest {
         Buffer second = opened(c);
         first.field.insert("1");
         second.field.insert("2");
-        unsaved(first);
-        unsaved(second);
         answer = pressing("Save all", new ArrayList<>());
         assertTrue(quit().proceed());
         assertEquals("1a", Files.readString(a));

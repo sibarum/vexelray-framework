@@ -12,11 +12,13 @@ import ${packageName}.core.EditorMessages.Close;
 import ${packageName}.core.EditorMessages.Edited;
 import ${packageName}.core.EditorMessages.Flush;
 import ${packageName}.core.EditorMessages.Fronted;
+import ${packageName}.core.EditorMessages.Quit;
 import ${packageName}.core.EditorMessages.Save;
 import ${packageName}.core.EditorMessages.Saves;
 import ${packageName}.core.MarkText;
 import ${packageName}.core.MarkdownMessages.Mark;
 import ${packageName}.core.MarkdownMessages.Marked;
+import dev.vexelray.framework.core.CloseRequested;
 import dev.vexelray.gui.widget.Tabs;
 import dev.vexelray.gui.widget.TextField;
 import dev.vexelray.runtime.api.Flow;
@@ -49,6 +51,8 @@ final class EditorFlows {
     static final String DOCUMENTS = MAIN + Workspace.NAME;
     /** Every document's text field, one run each. */
     static final String DOCUMENT = MAIN + Buffer.BUFFER + "*";
+    /** What the framework asks {@link #quitting} by, as it asks a part by its name: the editor's quit. */
+    static final String QUIT = "editor.quit";
 
     private EditorFlows() {
     }
@@ -99,6 +103,26 @@ final class EditorFlows {
                 .then(Intent.class, Flow.read(View.class, EditorFlows::asks))
                 .then(Save.class, Flow.step(State.class, Editor::save))
                 .or(Close.class, Flow.step(State.class, Editor::closeAsked))
+                .then(Unsaved.class, Flow.step(State.class, Editor::ask))
+                .then(Confirmed.class, Flow.step(State.class, Editor::saveThem))
+                .or(Declined.class, Flow.step(State.class, Editor::discard))
+                .or(Cancelled.class, Flow.step(State.class, Editor::stop))
+                .then(Ready.class, Flow.step(State.class, Editor::finish))
+                .or(Failed.class, Flow.step(State.class, Editor::stop))
+                .or(TimedOut.class, Flow.step(State.class, Editor::late))
+                .retrigger(Retrigger.MANY);
+    }
+
+    /**
+     * <b>A window's close</b>, which for the main window is the quit: the framework asks before the window goes, by
+     * this flow's address ({@link #QUIT}), and waits for the editor's answer. The view says which tabs are unsaved as
+     * it is asked, so a quit a moment after a keystroke still asks about it; then it is a close's run, answering the
+     * framework where a close of tabs closes them. The gate asks one window's close at a time, so {@code MANY}.
+     */
+    static Flow quitting() {
+        return Flow.on(CloseRequested.class, QUIT)
+                .then(CloseRequested.class, Flow.read(View.class, EditorFlows::unsavedAtClose))
+                .then(Quit.class, Flow.step(State.class, Editor::quitAsked))
                 .then(Unsaved.class, Flow.step(State.class, Editor::ask))
                 .then(Confirmed.class, Flow.step(State.class, Editor::saveThem))
                 .or(Declined.class, Flow.step(State.class, Editor::discard))
@@ -172,6 +196,10 @@ final class EditorFlows {
 
     static Object asks(View view, Intent intent) {
         return intent.command().asks(view);
+    }
+
+    static Quit unsavedAtClose(View view, CloseRequested m) {
+        return view.quit(m);
     }
 
     static Saves textsOf(View view, Flush m) {

@@ -1,5 +1,6 @@
 package ${packageName}.core;
 
+import dev.vexelray.framework.core.CloseRequested;
 import sibarum.atchung.Topic;
 
 import java.nio.file.Path;
@@ -42,12 +43,26 @@ public final class EditorMessages {
     }
 
     /**
-     * Close these tabs: one, the others, or all of them. The editor asks first if any is unsaved, which is the
-     * editor's to know from the {@link Edited}s before it.
+     * Close these tabs: one, the others, or all of them. The editor asks first if any is unsaved, and which are is
+     * the view's to say, as the person asks: the editor hears of an edit a moment after it (the {@link Edited} a flow
+     * steps it with), so a close right after a keystroke would otherwise find nothing unsaved and lose it.
+     *
+     * @param unsaved those of {@code tabs} the view holds unsaved work in
      */
-    public record Close(List<Long> tabs) {
+    public record Close(List<Long> tabs, List<Long> unsaved) {
         public Close {
             tabs = List.copyOf(tabs);
+            unsaved = List.copyOf(unsaved);
+        }
+    }
+
+    /**
+     * The framework asks whether a window may close ({@code request}), and these are the tabs the view holds unsaved
+     * work in as it is asked: what a quit asks about, for the same reason as a {@link Close}.
+     */
+    public record Quit(CloseRequested request, List<Long> unsaved) {
+        public Quit {
+            unsaved = List.copyOf(unsaved);
         }
     }
 

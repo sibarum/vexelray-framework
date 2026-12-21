@@ -30,7 +30,7 @@ example too, of everything it does; its rows point into it.
 | A text field that stays responsive at every keystroke | `Buffer` |
 | A tree | `Navigator` |
 | The session comes back | `ReadSession`, `WriteSession` |
-| Refuse to close while there is unsaved work | the close gate: `Editor`'s quit chain |
+| Refuse to close while there is unsaved work | the close gate: `EditorFlows.quitting`, a flow asked by its address |
 | The look: tokens, light and dark | `Look`, `Type` |
 | Test a step, a job, the view headless | `EditorTest`, `FilesTest`, `ViewTest` |
 

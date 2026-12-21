@@ -172,10 +172,15 @@ public class GuiProfile implements Profile {
     /**
      * A widget's messages name the widget, {@code "<tree>.<widget>"}: so a flow may start on one button's presses,
      * {@code Flow.on(Button.Pressed.class, "explorer.zoomIn")} (runtime flows plan F3), and nobody routes by address.
+     *
+     * <p>A window's close names who is asked ({@code CloseRequested.to}), so a flow may be asked it,
+     * {@code Flow.on(CloseRequested.class, "editor.quit")}: the address is what the gate asks it by, among the parts
+     * that hear the question ({@link #closeIsAnswered}). A quit is then a flow like any other interaction, and can
+     * read the view as it is asked, which a part on another lane cannot.
      */
     @Override
     public Map<String, String> addressed() {
-        return Map.of("dev.vexelray.gui.core.Addressed", "address");
+        return Map.of("dev.vexelray.gui.core.Addressed", "address", CLOSE_REQUESTED, "to");
     }
 
     /**
@@ -310,21 +315,69 @@ public class GuiProfile implements Profile {
      * old processor's {@code Channels}).
      */
     static void closeIsAnswered(Model model, java.util.function.Consumer<Problem> report) {
+        Map<String, String> byAddress = new java.util.HashMap<>();
+        for (dev.vexelray.runtime.model.Flow f : closeFlows(model)) {
+            dev.vexelray.runtime.model.Flow.Address a = f.address();
+            String other = a == null ? null : byAddress.putIfAbsent(a.value(), f.name());
+            if (other != null) {
+                report.accept(new Problem(true, f.where(), "flows '" + other + "' and '" + f.name() + "' are both"
+                        + " asked a window's close at \"" + a.value() + "\": the gate asks by address and takes one"
+                        + " answer, so each flow on CloseRequested needs an address of its own"));
+                continue;
+            }
+            if (a == null || a.keyed() || a.value().endsWith(dev.vexelray.runtime.model.Flow.Address.FAMILY)) {
+                report.accept(new Problem(true, f.where(), "flow '" + f.name() + "' starts on CloseRequested with no"
+                        + " address of its own: the close gate asks each hearer by name, one at a time, so a flow is"
+                        + " asked by the address it starts on. Write Flow.on(CloseRequested.class, \"<a name>\")"));
+                continue;
+            }
+            if (!answersClose(model, f)) {
+                report.accept(new Problem(true, f.where(), "flow '" + f.name() + "' is asked a window's close, and"
+                        + " none of its steps can answer it: every window's close waits for a CloseAnswer, so a step"
+                        + " of the flow must be one of a component's that sends CloseAnswer (@Publishes, or a"
+                        + " Sender<CloseAnswer> it takes)"));
+            }
+        }
         for (Part p : model.parts()) {
             if (!(p instanceof Part.Component c) || (c.mailboxes().stream()
                     .noneMatch(m -> m.payload().name().equals(CLOSE_REQUESTED))
                     && c.hears().stream().noneMatch(t -> t.name().equals(CLOSE_REQUESTED)))) {
                 continue;
             }
-            boolean answers = c.params().stream().anyMatch(param -> param.sends() != null
-                    && param.sends().name().equals(CLOSE_ANSWER))
-                    || c.publishes().stream().anyMatch(t -> t.name().equals(CLOSE_ANSWER));
-            if (!answers) {
+            if (!sendsCloseAnswer(c)) {
                 report.accept(new Problem(true, c.where(), c.name() + " hears CloseRequested, and does not send"
                         + " CloseAnswer: every window's close waits for its answer, so it must be able to give one."
                         + " Take a Sender<CloseAnswer>, or list it in @Publishes"));
             }
         }
+    }
+
+    /** The flows a window's close is asked of: those that start on {@code CloseRequested}. */
+    static List<dev.vexelray.runtime.model.Flow> closeFlows(Model model) {
+        return model.flows().stream().filter(f -> f.trigger().name().equals(CLOSE_REQUESTED)).toList();
+    }
+
+    /** Whether a step of {@code f} is a ledger step of a component that can send {@code CloseAnswer}. */
+    static boolean answersClose(Model model, dev.vexelray.runtime.model.Flow f) {
+        for (dev.vexelray.runtime.model.Flow.Link l : f.links()) {
+            for (dev.vexelray.runtime.model.Flow.Step s : l.alternatives()) {
+                if (s.place() != dev.vexelray.runtime.model.Flow.Place.LEDGER || s.on() == null) {
+                    continue;
+                }
+                for (Part p : model.parts()) {
+                    if (p instanceof Part.Component c && sendsCloseAnswer(c) && c.params().stream()
+                            .anyMatch(param -> s.on().equals(param.ledger()))) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    static boolean sendsCloseAnswer(Part.Component c) {
+        return c.params().stream().anyMatch(param -> param.sends() != null && param.sends().name().equals(CLOSE_ANSWER))
+                || c.publishes().stream().anyMatch(t -> t.name().equals(CLOSE_ANSWER));
     }
 
     static List<Param> params(Part p) {
@@ -376,14 +429,20 @@ public class GuiProfile implements Profile {
         if (computeQueue) {
             out.add(Generator.Member.returning("boolean", "computeQueue", "true"));
         }
-        // Every window's close is asked of each part that hears CloseRequested, by a mailbox or its inbox, in turn, in
-        // the order of their qualified names and not of their building (regions.md ruling 3).
+        // Every window's close is asked of each part that hears CloseRequested, by a mailbox or its inbox, and each
+        // flow that starts on it, in turn, in the order of their names and not of their building (regions.md ruling 3).
         java.util.SortedSet<String> closers = new java.util.TreeSet<>();
         for (Plan.Step s : plan.steps()) {
             if (s.part() instanceof Part.Component c && (c.mailboxes().stream()
                     .anyMatch(m -> m.payload().name().equals(CLOSE_REQUESTED))
                     || c.hears().stream().anyMatch(t -> t.name().equals(CLOSE_REQUESTED)))) {
                 closers.add(c.type().name());
+            }
+        }
+        // A flow is asked by the address it starts on (addressed()), among the parts and in the same order.
+        for (dev.vexelray.runtime.model.Flow f : closeFlows(model)) {
+            if (f.address() != null && !f.address().keyed()) {
+                closers.add(f.address().value());
             }
         }
         if (!closers.isEmpty()) {

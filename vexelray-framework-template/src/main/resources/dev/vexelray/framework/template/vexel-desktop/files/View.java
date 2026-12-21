@@ -10,6 +10,7 @@ import ${packageName}.core.EditorMessages.Flush;
 import ${packageName}.core.EditorMessages.FrontTab;
 import ${packageName}.core.EditorMessages.Fronted;
 import ${packageName}.core.EditorMessages.Open;
+import ${packageName}.core.EditorMessages.Quit;
 import ${packageName}.core.EditorMessages.Retitle;
 import ${packageName}.core.EditorMessages.Save;
 import ${packageName}.core.EditorMessages.SaveFailed;
@@ -19,6 +20,7 @@ import ${packageName}.core.MarkdownMessages.Mark;
 import ${packageName}.core.MarkdownMessages.Marked;
 import ${packageName}.core.NavigatorMessages.Listed;
 import ${packageName}.core.NavigatorMessages.ShowFolder;
+import dev.vexelray.framework.core.CloseRequested;
 import dev.vexelray.runtime.api.Subscribe;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.input.Shortcut;
@@ -215,6 +217,11 @@ final class View {
         return b == null ? null : close(List.of(b));
     }
 
+    /** A window's close, with the tabs unsaved as it is asked: what the editor's quit asks about. */
+    Quit quit(CloseRequested request) {
+        return new Quit(request, unsaved(ws.all()));
+    }
+
     /** The texts a close is saving, each marked saved as it is taken; a tab that has gone is said to be. */
     Saves saves(Flush m) {
         List<Save> out = new ArrayList<>(m.tabs().size());
@@ -253,13 +260,26 @@ final class View {
         return new Save(b.id, b.takeForSave(), true);
     }
 
-    /** These tabs, to close in one go: whether any is unsaved is the editor's to know. */
+    /**
+     * These tabs, to close in one go, and which of them are unsaved now. This says, and not the editor's marks: the
+     * editor hears of an edit a round trip after it, so a close in that moment would find the edit not there yet.
+     */
     private static Close close(List<Buffer> buffers) {
         List<Long> ids = new ArrayList<>(buffers.size());
         for (Buffer b : buffers) {
             ids.add(b.id);
         }
-        return new Close(ids);
+        return new Close(ids, unsaved(buffers));
+    }
+
+    private static List<Long> unsaved(List<Buffer> buffers) {
+        List<Long> out = new ArrayList<>();
+        for (Buffer b : buffers) {
+            if (b.dirty()) {
+                out.add(b.id);
+            }
+        }
+        return out;
     }
 
     // ------------------------------------------------------------------ told by a flow

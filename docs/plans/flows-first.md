@@ -231,11 +231,11 @@ FFQ1's note fires nowhere. What that found:
 - **The editor learns of an edit a round trip later than it did.** The old view sent `Edited` in the same handler as
   the change, so a later quit always reached the editor after it. Now `editing` reads the view and then steps the
   editor, and runs of different flows keep no order between them. So whatever must be exact at the moment it is asked
-  reads the view (Save and Close take the tabs from the view as they ask), and the editor's save marks the tab clean
-  itself, with a failed write marking it dirty again. The quit cannot do that yet, because the framework asks only the
-  parts that hear `CloseRequested`, and a flow is not one. A quit within a couple of frames of a keystroke would find
-  nothing unsaved. Written down in [TODO.md](../TODO.md) as blocking, since the fix (the quit as a flow that reads the
-  view) changes application code.
+  reads the view (Save takes the text from the view as it asks), and the editor's save marks the tab clean itself,
+  with a failed write marking it dirty again. This said Close was exact too, and it was not: Close took its tabs from
+  the view but asked the editor which were unsaved, so Ctrl+W right after a keystroke closed the tab with the
+  keystroke in it. The quit had the same gap and could not be closed then, because the framework asked only the parts
+  that hear `CloseRequested`. Both are fixed in §5.5.
 - **A keyed flow's mailboxes are as deep as its keys.** Typing into a hundred documents in one frame
   (`ViewTest`'s close-all test) moves a hundred runs of `caretMoving` in one round, and the coordinator's 64 faulted.
   *Why a larger bound and not a fold:* the coordinator queues one step for each run that moves, and a keyed flow has
@@ -255,13 +255,43 @@ FFQ1's note fires nowhere. What that found:
   `Sender<WindowCommand>`), which is a gesture's declaration rather than code that runs at it, so it stays. Every
   `Intent` starts two flows: `commands`, whose read ends quietly for the commands the view does alone, and
   `viewCommands`, which tells the view. And the tail that closes tabs (ask if unsaved, save or discard, close) is
-  written twice, in `tabMenu` and `commands`. Both are in TODO.md: the keymap could take a topic, and a flow could
-  have two ways in.
+  written twice, in `tabMenu` and `commands` (three times since §5.5, with `quitting`). Both are in TODO.md: the
+  keymap could take a topic, and a flow could have two ways in.
 - **`-core`'s tests run the flows as chains.** `EditorTest` and `LaterTest` cannot see `-gui`'s flows, which name
   widgets, so each declares the flows' steps on the builder as the wiring does and links them as atchung chains, link
   for link. A change to a flow is made there too, which each test's javadoc says. A run that ends on a tell ends
   `Stopped`, so a window test reads what the view showed (`LaterPanel.said`, after `InteractNodes`) rather than the
   run's end. The runtime gained `Flow.ended(String)` beside `answered`, for a test that wants the end anyway.
+
+### 5.5 The quit is a flow (2026-12-20)
+
+What decides whether a close needs a question is now the view's, read as the person asks: `Close` carries the tabs
+the view holds unsaved work in, beside the tabs, and the quit is a flow, `EditorFlows.quitting`, that starts on
+`CloseRequested`, reads the view's unsaved tabs (`Quit`), and then runs the same close tail as `tabMenu` and
+`commands`, answering the gate where they close tabs. `Editor` hears `CloseRequested` no more, and its quit chain is
+gone. `ViewTest`'s quit tests quit in the same frame as the keystroke, with no wait for the editor, and fail if the
+view's answer is emptied; `EditorTest` has a close and a quit that the editor has not heard an edit before.
+
+- **A flow is asked a window's close as a part is, by the address it starts on.** `CloseRequested` names who is
+  asked (`to`), so the GUI profile lists it among the address-carrying messages (`Profile.addressed`, the mechanism a
+  widget's address already uses), and `Flow.on(CloseRequested.class, "editor.quit")` starts a run only on the gate's
+  question to `"editor.quit"`. The profile adds each such flow's address to `closeHearers()`, sorted with the parts'
+  qualified names, so the gate asks it in turn like any part. *Why an address and not a new kind of hearer:* the gate
+  already asks each hearer by name and waits for its answer, one at a time; an address is exactly a name a flow
+  answers to, so the gate, `Closes`, and `CloseRequested` are unchanged, and nothing new is learned by an application
+  beyond writing a flow. *Cost:* the address is a string the author picks, so two flows could pick one; that is
+  refused (below), since both would answer one question.
+- **The profile refuses a quit flow that cannot answer, or that shares its address.** A flow on `CloseRequested`
+  with no address of its own (none, keyed, or a family) is a compile error, because the gate could not ask it by
+  name. So is one none of whose steps is a ledger step of a component that sends `CloseAnswer`, for the reason the
+  part check exists: every window's close waits for the answer. So are two at one address, whose two answers to one
+  ticket the gate would take as the next hearer's (`GuiProfileTest.aFlowIsAskedAWindowsCloseByItsAddressAndMust…`).
+  The answer check is coarse, a component that can answer and not a step that does, which is what the part check asks
+  too; it never refuses a flow that answers.
+- *Why the view decides and not the editor:* the view is where a keystroke lands, in the frame it lands; the editor
+  hears of it a read and a step later, and runs of different flows keep no order between them (§5.4). Any decision
+  that must be exact at the moment the person asks is made from what the view says then. The editor still keeps its
+  own marks for the tab titles and the caption, where a frame's lag is not a loss.
 
 ## 6. Questions, ruled
 

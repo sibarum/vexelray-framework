@@ -35,8 +35,9 @@ changing anything, and its *Messages* section before adding a part.
   touches the disk, waits, or reads anything but its state and its message: the processor refuses one that does, and
   says what to do instead. A new decision is a new step; a new thing the editor is in the middle of is a component of
   `State` (its `@Withers` gives it a `with…` with nothing else to edit), not a field of `Editor`. Something that waits
-  on the person or the disk is a flow (closing tabs is the example) or, where nothing the person does starts it, a
-  chain (quitting): its step holds the run and a later step resumes it.
+  on the person or the disk is a flow (closing tabs and quitting are the examples): its step holds the run and a
+  later step resumes it. Whatever must be exact as the person asks (is anything unsaved?) is read from the view by
+  the flow, not from the editor's state, which hears of an edit a moment after it.
 - **`-core`'s `Core.java` lists its components and jobs.** The processor compiling `-gui` cannot see `-core`'s
   sources, so a component or job missing from that list is never built, with no error. Add every new one there. A
   component that takes an `Inbox` runs on the framework's logic lane and hears through it, never through `@Subscribe`.

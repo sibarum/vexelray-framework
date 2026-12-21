@@ -33,29 +33,11 @@ first when something depends on it.
 Landing any of these after v1 would break an application that compiled before, or change what an
 application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) orders the work.
 
-- [ ] **Flows first: an application is its parts and its flows** ([plans/flows-first.md](plans/flows-first.md),
-      FFQ1–FFQ4 ruled 2026-12-20). Flows replace `@Subscribe` and `Sender` for interaction (FFQ1), a run can hear a
-      stream until an end (FFQ2), and the Inspector shows interactions, one per run, with everything else folded to a
-      line per source (FFQ3). **Why this blocks v1** (FFQ4): FFQ1's warning is a new diagnostic on code that compiled,
-      and the generated project is application code, so a template that moved from senders to flows after v1 is the
-      refactor v1 promises away. P0 to P3 and P5 are done (2026-12-20): the
-      template's editor and both examples are written flows first, and no view in a generated project hears a widget
-      (flows-first §5.4). What is left of this entry is the quit's ordering gap below. P4 (the Inspector) and P6 (the
-      witnesses) do not block. `play` (F4, needing bindings B3) is cut from P5 rather than
-      holding v1, since a new step kind is additive.
 - [ ] **A `@Flows` class outside the wiring's package needs public steps, and only javac says so** (found by P5's
       `interact` example, 2026-12-20). The generated wiring, in the application's top package, calls each step and
       names each outcome record, so a package-private one fails as javac errors in the generated file. The runtime's
       processor should refuse it at the step, by name, with the fix ("make `Interactions.moved` public"). It is a
       compile error either way, but this one is in generated code, which an application author should never need to read.
-- [ ] **A quit can miss an edit made a moment before it** (found by P5's editor, 2026-12-20). The editor learns that
-      a document went unsaved through the `editing` flow, a read of the view and then its step, so a couple of frames
-      after the keystroke. The quit asks the editor's state, because the framework asks only the parts that hear
-      `CloseRequested`, and a flow is not one. So a quit inside that window would find nothing unsaved and close.
-      Save and Close are exact, because they read the view as they ask. The fix is the quit as a flow that reads the
-      view's dirty tabs, which needs the framework to ask a flow started on `CloseRequested`, or the editor to read
-      the view through one. **Why this blocks v1:** an application's quit chain becomes a flow, which is a change to
-      its code. `ViewTest`'s quit tests wait for the editor's retitle meanwhile, and say why.
 
 - [ ] **Geometry is written in `Length` and read back in four kinds of px** (mostly upstream, `vexelray-gui`).
       Audited in [units.md](units.md) (2026-10-05), from the text editor's FN-20. There is no public em basis,
@@ -160,7 +142,6 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
       teardown (T6.3), which is unbuilt. Do the first as the target and leave the second to an opt-in policy.
       A default of *exit* on a stall also throws away unsaved work, so the threshold has to be long and the
       policy needs a bounded chance to save first.
-
 
 - [ ] **One seam carries three of the four differentiators, and it is the one not built.** A
       `@Subscribe` that generates its `Pump` registration in `ATTACH` and its teardown in the
@@ -710,6 +691,12 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
 Additive: a constructor parameter with a default, a test, a deletion that changes no behaviour, a new
 module behind a seam that already exists. Worth doing, and none of it waits for the freeze.
 
+- [ ] **Flows first, what is left: the Inspector (P4) and the witnesses (P6)**
+      ([plans/flows-first.md](plans/flows-first.md)). What blocked v1 is done (2026-12-20): flows replace
+      `@Subscribe` and `Sender` for interaction (FFQ1), a run hears a stream (FFQ2), the template and both examples
+      are written flows first (P5), and a window's close is asked of a flow (§5.5). These two are additive: the
+      Inspector showing one interaction per run (FFQ3), and the witnesses rebuilt on flows. `play` (F4, needing
+      bindings B3) was cut from P5 for the same reason: a new step kind adds.
 - [ ] **What writing the template's editor as flows left rough** (flows-first §5.4, 2026-12-20). Each is additive:
       - *A step's name is its method's name*, so a method used twice in one flow, or an adapter named like the step it
         feeds, is refused as two steps with one name (six times in the editor). Naming a repeat by its position, as
@@ -717,8 +704,9 @@ module behind a seam that already exists. Worth doing, and none of it waits for 
       - *The keymap is the last `Sender`*: a chord is declared with `keys.action(...).sends(sender, message)`. A
         `sends(topic, message)` would leave an application holding no sender at all.
       - *A flow has one way in*, so the editor's close tail (ask if unsaved, save or discard, close) is written in
-        `tabMenu` and again in `commands`, and every `Intent` starts two flows, one of which ends quietly. A flow
-        that several triggers start, each through its own first steps, would write each once.
+        `tabMenu`, again in `commands` and a third time in `quitting`, and every `Intent` starts two flows,
+        one of which ends quietly. A flow that several triggers start, each through its own first steps, would write
+        each once.
       - *`-core`'s tests run the flows as chains, by hand.* `EditorTest` and `LaterTest` cannot see the flows, which
         name widgets in `-gui`, so each repeats the flows' links. A change to a flow made in one and not the other
         would pass both. The processor could write, beside the wiring, each flow's links over `-core`'s steps for a
@@ -1267,7 +1255,6 @@ calculator's crash on closing a second window (FN-4, see architecture.md, *the f
 `Popout`'s shared bus (calculator FN-2), the stall behind a file dialog on Windows (Vex FN-7's update), and a
 generated project with no motion (FN-12: the template builds `Motion`). The rest:
 
-
 - [ ] **`onCommitLatest` makes a committer wait on another thread's listener** (atchung, Vex FN-4). Commit while
       holding a lock the listener takes and it deadlocks, with nothing thrown; and the order it keeps is among its own
       deliveries only, so a direct call racing a delivery lost VexelRay IDE's last opened file from the saved session. The
@@ -1754,6 +1741,12 @@ A6 example waits on it.
 ## Upstream
 
 Cannot be fixed from this repo. The one that blocks v1 is under **Blocks v1**; these do not.
+
+- [ ] **ottermate cannot close a window, so a quit cannot be driven** (`vexelray-gui-automation`; found by
+      flows-first §5.5, 2026-12-20). The title bar's close button is the OS's, which a background run cannot
+      press, and no verb asks a window to close the way the button does (`Window.close`, through the close gate). So
+      the editor's quit was checked headless (`ViewTest`, the real window tree) and its Ctrl+W twin under ottermate,
+      but never a live quit. A `close [window]` verb that goes through the gate, as the button does, would cover it.
 
 - [ ] **Vulkan is not isolated the way an OS is: it should live only in `-vulkan` modules** (`vexelray`,
       `vexelray-gui`; one file here). Found 2026-10-24 from `vexelray-mini`'s `gl-spike-windows`, which draws a

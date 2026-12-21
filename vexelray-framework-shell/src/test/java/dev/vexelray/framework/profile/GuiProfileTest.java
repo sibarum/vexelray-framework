@@ -238,6 +238,58 @@ final class GuiProfileTest {
                 """), "Guard hears CloseRequested, and does not send CloseAnswer");
     }
 
+    /**
+     * A flow that starts on CloseRequested is asked a window's close as a part is, by the address it starts on, in the
+     * same order; it must have an address of its own, shared with no other, and a step of a component that can answer.
+     */
+    @Test
+    void aFlowIsAskedAWindowsCloseByItsAddressAndMustBeAbleToAnswer() {
+        String doc = IMPORTS + "public record Doc(int open) { public static final Doc INITIAL = new Doc(0); }\n";
+        Compiled c = compile(APP, doc, keeper(true), quitting("\"keeper.quit\""));
+        assertTrue(c.ok(), c.toString());
+        assertTrue(c.generated("app/DemoAppWiring.java").contains("return java.util.List.of(\"keeper.quit\");"),
+                c.toString());
+        hasError(compile(APP, doc, keeper(true), quitting("")), "flow 'app.Quitting.quit' starts on"
+                + " CloseRequested with no"
+                + " address of its own");
+        hasError(compile(APP, doc, keeper(false), quitting("\"keeper.quit\"")), "flow 'app.Quitting.quit' is asked a"
+                + " window's close, and none of its steps can answer it");
+        hasError(compile(APP, doc, keeper(true), quitting("\"keeper.quit\""),
+                quitting("Again", "\"keeper.quit\"")), "are both asked a window's close at \"keeper.quit\"");
+    }
+
+    /** Owns the ledger of {@code Doc}; its step answers the close, and it says it sends CloseAnswer if {@code says}. */
+    static String keeper(boolean says) {
+        return IMPORTS + (says ? "@Publishes(dev.vexelray.framework.core.CloseAnswer.class)\n" : "") + """
+                @Component
+                public final class Keeper {
+                    public Keeper(sibarum.atchung.Inbox inbox, sibarum.atchung.Ledger.Builder<Doc> b) {
+                        b.build(inbox, "keeper", 16);
+                    }
+                    public static Doc asked(Doc d, dev.vexelray.framework.core.CloseRequested r,
+                            sibarum.atchung.Out out) {
+                        out.send(dev.vexelray.framework.core.CloseAnswer.TOPIC,
+                                new dev.vexelray.framework.core.CloseAnswer(r.ticket(), true));
+                        return d;
+                    }
+                }
+                """;
+    }
+
+    /** A flow on CloseRequested, at {@code address} (a literal, or nothing). */
+    static String quitting(String address) {
+        return quitting("Quitting", address);
+    }
+
+    static String quitting(String name, String address) {
+        return IMPORTS + "@Flows\npublic final class " + name + " {\n    static Flow quit() {\n"
+                + "        return Flow.on(dev.vexelray.framework.core.CloseRequested.class"
+                + (address.isEmpty() ? "" : ", " + address) + ")\n"
+                + "                .then(dev.vexelray.framework.core.CloseRequested.class,"
+                + " Flow.step(Doc.class, Keeper::asked))\n"
+                + "                .retrigger(Retrigger.MANY);\n    }\n}\n";
+    }
+
     /** The shell is the framework's: an application part may not take it. */
     @Test
     void anApplicationPartMayNotTakeTheShell() {
