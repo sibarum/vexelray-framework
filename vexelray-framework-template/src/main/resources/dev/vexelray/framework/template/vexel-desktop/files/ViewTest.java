@@ -2,11 +2,9 @@ package ${packageName};
 
 import ${packageName}.core.Editor;
 import ${packageName}.core.EditorMessages.Caption;
-import ${packageName}.core.EditorMessages.Open;
 import ${packageName}.core.EditorMessages;
+import ${packageName}.core.EditorMessages.Retitle;
 import ${packageName}.core.EditorMessages.Status;
-import ${packageName}.core.NavigatorMessages;
-import ${packageName}.core.NavigatorMessages.Go;
 import dev.vexelray.runtime.core.Answer;
 import dev.vexelray.framework.core.CloseAnswer;
 import dev.vexelray.framework.core.CloseRequested;
@@ -23,6 +21,7 @@ import dev.vexelray.gui.keymap.Action;
 import dev.vexelray.gui.keymap.Keymap;
 import dev.vexelray.gui.widget.Modal;
 import dev.vexelray.gui.widget.Tabs;
+import dev.vexelray.gui.widget.TextField;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,7 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The whole application, built headless by the generated wiring (no window, no GPU) and driven through the same
- * messages a user's gestures send.
+ * messages a user's gestures send: a path typed in the path bar, a tab menu's choice, a key's command. Each starts the
+ * flow it would start in the window ({@link EditorFlows}, {@link NavigatorFlows}).
  *
  * <p>{@code VexelApplication.tree} runs the wiring as far as the tree and starts the components, so the editor and the
  * jobs run on their own lanes here, exactly as in the window. The view runs in frames, and there is no loop to run
@@ -68,6 +68,8 @@ class ViewTest {
     private Frames frames;
     /** Every caption the editor sent, in order. */
     private Heard<Caption> captions;
+    /** Every tab title the editor sent, in order. */
+    private Heard<Retitle> titles;
     /** Every status line the editor sent, in order. */
     private Heard<Status> statuses;
     /** Every answer to a close request, the editor's and the framework's own. */
@@ -87,6 +89,7 @@ class ViewTest {
         frames = VexelApplication.frames(shell);
         captions = frames.hear(EditorMessages.CAPTION_TOPIC);
         statuses = frames.hear(EditorMessages.STATUS_TOPIC);
+        titles = frames.hear(EditorMessages.RETITLE_TOPIC);
         closeAnswers = frames.hear(CloseAnswer.TOPIC);
         ws = wiring.ui().workspace();
         cuts = Cuts.watch(shell.gui());
@@ -162,8 +165,22 @@ class ViewTest {
         shell.bus().publish(Intent.INTENTS, new Intent(command));
     }
 
+    /** Type {@code text} in the path bar and press Enter: a folder to show, a file to open, a name to create. */
+    private void go(String text) {
+        shell.bus().publish(TextField.SUBMITTED, new TextField.Submitted(wiring.ui().navigator().pathAddress(), text));
+    }
+
+    /**
+     * Wait until the editor knows {@code b} is unsaved: its tab retitled with the mark. The view knows first, and the
+     * editor a round trip later (the {@code editing} flow reads the view, then steps the editor), so a test that acts
+     * on what the editor knows, as a quit does, waits for the editor and not for the buffer.
+     */
+    private void unsaved(Buffer b) {
+        frames.untilHeard(titles, new Retitle(b.id, "• " + b.path.getFileName()));
+    }
+
     private Buffer opened(Path file) {
-        shell.bus().publish(EditorMessages.OPEN_TOPIC, new Open(file, true));
+        go(file.toString());
         frames.until("the file to open", () -> ws.find(file) != null);
         return ws.find(file);
     }
@@ -222,7 +239,7 @@ class ViewTest {
         Path a = Files.writeString(dir.resolve("a.txt"), "a");
         opened(a);
         opened(Files.writeString(dir.resolve("b.txt"), "b"));
-        shell.bus().publish(EditorMessages.OPEN_TOPIC, new Open(a, true));
+        go(a.toString());
         frames.until("a in front", () -> ws.front() != null && ws.front().path.equals(a.toAbsolutePath().normalize()));
         assertEquals(2, ws.all().size());
     }
@@ -237,9 +254,9 @@ class ViewTest {
 
     @Test
     void thePathBarCreatesAFileThatIsNotThereYet() {
-        shell.bus().publish(NavigatorMessages.GO_TOPIC, new Go(dir.toString()));
+        go(dir.toString());
         frames.until("the folder", () -> dir.toAbsolutePath().equals(wiring.ui().navigator().folder()));
-        shell.bus().publish(NavigatorMessages.GO_TOPIC, new Go("new.txt"));
+        go("new.txt");
         Path created = dir.resolve("new.txt").toAbsolutePath().normalize();
         frames.until("the file to be created and opened", () -> ws.find(created) != null);
         assertTrue(Files.isRegularFile(created));
@@ -250,7 +267,7 @@ class ViewTest {
     void showingAFolderListsItInTheTree() throws Exception {
         Path file = Files.writeString(dir.resolve("a.txt"), "a").toAbsolutePath().normalize();
         Files.createDirectory(dir.resolve("sub"));
-        shell.bus().publish(NavigatorMessages.GO_TOPIC, new Go(dir.toString()));
+        go(dir.toString());
         Navigator nav = wiring.ui().navigator();
         frames.until("a row for the file", () -> nav.hasRow(file));
         assertTrue(nav.isFolder(dir.resolve("sub").toAbsolutePath().normalize()), "the listing said which is a folder");
@@ -273,7 +290,7 @@ class ViewTest {
         frames.until("every tab unsaved", () -> tabs.stream().allMatch(Buffer::dirty));
         List<String> asked = new ArrayList<>();
         answer = pressing("Save all", asked);
-        shell.bus().publish(EditorMessages.CLOSE_TOPIC, new EditorMessages.Close(tabs.stream().map(b -> b.id).toList()));
+        shell.bus().publish(Tabs.CHOSEN, new Tabs.Chosen(ws.address(), Workspace.CLOSE_ALL, 0));
         frames.until("every tab closed", () -> ws.all().isEmpty());
         assertEquals(List.of("Unsaved changes"), asked);
         for (int i = 0; i < 100; i++) {
@@ -285,7 +302,7 @@ class ViewTest {
     void aBinaryFileIsRefusedOnTheStatusLine() throws Exception {
         Path binary = dir.resolve("blob.bin");
         Files.write(binary, new byte[] {0, 1, 2, 3});
-        shell.bus().publish(EditorMessages.OPEN_TOPIC, new Open(binary, true));
+        go(binary.toString());
         frames.until("the refusal", () -> statuses.all().stream()
                 .anyMatch(s -> s.alert() && s.message().startsWith("Could not open blob.bin")));
         assertTrue(ws.all().isEmpty());
@@ -316,7 +333,7 @@ class ViewTest {
     void quittingAsksAndCancelKeepsTheWindow() throws Exception {
         Buffer b = opened(Files.writeString(dir.resolve("a.txt"), "a"));
         b.field.insert("x");
-        frames.until("unsaved", b::dirty);
+        unsaved(b);
         List<String> asked = new ArrayList<>();
         answer = pressing("Cancel", asked);
         assertFalse(quit().proceed(), "cancelled");
@@ -331,7 +348,8 @@ class ViewTest {
         Buffer second = opened(c);
         first.field.insert("1");
         second.field.insert("2");
-        frames.until("both unsaved", () -> first.dirty() && second.dirty());
+        unsaved(first);
+        unsaved(second);
         answer = pressing("Save all", new ArrayList<>());
         assertTrue(quit().proceed());
         assertEquals("1a", Files.readString(a));

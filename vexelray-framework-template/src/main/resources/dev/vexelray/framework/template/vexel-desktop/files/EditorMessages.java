@@ -7,11 +7,13 @@ import java.util.List;
 
 /**
  * What the view and the {@link Editor} say to each other about the tabs: what the person did to them, and what the
- * editor decided. The editor's other conversations are in their own files, one per feature: the disk in
- * {@link FileMessages}, the session in {@link SessionMessages}, the navigator in {@link NavigatorMessages}, and
- * Markdown's colours in {@link MarkdownMessages}.
+ * editor decided. What the person did has no topic: each is a flow in {@code -gui} ({@code EditorFlows}) that reads it
+ * from the view and hands it to one of the editor's steps, so those records are what a step takes, not messages. The
+ * editor's other conversations are in their own files, one per feature: the disk in {@link FileMessages}, the session
+ * in {@link SessionMessages}, the navigator in {@link NavigatorMessages}, and Markdown's colours in
+ * {@link MarkdownMessages}.
  *
- * <p>Each record sits beside its topic, and the topic is named by the record's type, so a part refers to it by the
+ * <p>Each message sits beside its topic, and the topic is named by the record's type, so a part refers to it by the
  * type alone. Each record crosses as itself (README, <i>Messages</i>).
  */
 public final class EditorMessages {
@@ -22,33 +24,27 @@ public final class EditorMessages {
     /** The id of no tab: nothing is in front. */
     public static final long NO_TAB = -1;
 
-    // ------------------------------------------------------------------ the view tells the editor
+    // ------------------------------------------------------------------ what the person did, as a flow hands it on
 
     /** A file was chosen in the navigator. {@code focus}: whether its tab takes the keyboard. */
-    public static final Topic<Open> OPEN_TOPIC = Topic.edge(Open.class);
 
     public record Open(Path path, boolean focus) {
     }
 
     /** A different tab is in front. */
-    public static final Topic<Fronted> FRONTED_TOPIC = Topic.edge(Fronted.class);
 
     public record Fronted(long id) {
     }
 
-    /** A tab's text went unsaved, or came back to what is on disk. */
-    public static final Topic<Edited> EDITED_TOPIC = Topic.edge(Edited.class);
+    /** Whether a tab's text is unsaved now: told on every change, so the latest is right whichever run is cut. */
 
     public record Edited(long id, boolean dirty) {
     }
 
     /**
-     * Close these tabs: one, the others, or all of them. The editor asks first if any is unsaved. Whether one is
-     * unsaved is the editor's to know, from the {@link Edited}s the view sent before this, which arrive first because
-     * one sender's messages to one receiver keep their order.
+     * Close these tabs: one, the others, or all of them. The editor asks first if any is unsaved, which is the
+     * editor's to know from the {@link Edited}s before it.
      */
-    public static final Topic<Close> CLOSE_TOPIC = Topic.edge(Close.class);
-
     public record Close(List<Long> tabs) {
         public Close {
             tabs = List.copyOf(tabs);
@@ -56,13 +52,18 @@ public final class EditorMessages {
     }
 
     /**
-     * A tab's text, to be written: after Ctrl+S, or because the editor asked with {@link Flush}. The view has already
-     * marked the text saved at this point, so typing that lands while it is written stays unsaved. {@code open} is
-     * false when the tab had gone by the time it was asked for.
+     * A tab's text, to be written: after Ctrl+S or the tab's menu, or because the editor asked with {@link Flush}. The
+     * view marked the text saved as it handed it over, so typing that lands while it is written stays unsaved.
+     * {@code open} is false when the tab had gone by the time it was asked for.
      */
-    public static final Topic<Save> SAVE_TOPIC = Topic.edge(Save.class);
-
     public record Save(long id, String text, boolean open) {
+    }
+
+    /** The texts of the tabs a {@link Flush} asked for, read from the view in one go. */
+    public record Saves(List<Save> saves) {
+        public Saves {
+            saves = List.copyOf(saves);
+        }
     }
 
     // ------------------------------------------------------------------ the editor tells the view
@@ -113,8 +114,8 @@ public final class EditorMessages {
     }
 
     /**
-     * Send the text of each of these tabs back as a {@link Save}: the editor is saving them before closing or
-     * quitting. One message however many are unsaved.
+     * The editor is saving these tabs before closing or quitting: a flow ({@code EditorFlows.flushing}) reads their texts
+     * from the view and hands them back as {@link Saves}. One message however many are unsaved.
      */
     public static final Topic<Flush> FLUSH_TOPIC = Topic.edge(Flush.class);
 

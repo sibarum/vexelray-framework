@@ -116,14 +116,15 @@ Two modules under this folder, split where the dependency edge falls, and four k
 other: **components** (logic, reached only by messages: the editor runs on the framework's logic lane), **views**
 (presentation, run on the GUI thread in each frame, `@View`), **jobs** (slow work on the offload lane, a request in
 and a reply out), and **recipes** (a part built once and handed to whoever takes it). The parts talk by messages, each feature's in a file of its own
-([Messages](#messages)). Read these in this order.
+([Messages](#messages)), and what the person does is a **flow**: one place that says what starts an interaction and
+every step it takes, in whichever part that step belongs to ([Flows](#flows)). Read these in this order.
 
 **`${artifactId}-core`, the controller.** It builds against no widget, so its tests need no window.
 
 | File | What belongs in it |
 | --- | --- |
-| `EditorMessages.java`, `FileMessages.java`, `SessionMessages.java`, `NavigatorMessages.java`, `MarkdownMessages.java` | **the messages, one file per feature**: what the view and the editor say about the tabs, the disk's jobs, the session kept between runs, the navigator, and Markdown's colours. Each record sits beside its topic. |
-| `Editor.java` | **the controller**: every decision (what a typed path names, whether a file is already open, when closing needs a question, what the status line says, what comes back next time) as a declared step on one immutable state, held by a ledger. Each message it hears runs one step; closing is a chain of them that waits on the person and the disk without anything waiting on a thread. It needs no lock, because only its steps change its state and they run one at a time. |
+| `EditorMessages.java`, `FileMessages.java`, `SessionMessages.java`, `NavigatorMessages.java`, `MarkdownMessages.java` | **the messages, one file per feature**: what the view and the editor say about the tabs, the disk's jobs, the session kept between runs, the navigator, and Markdown's colours. A record that travels on a topic of its own sits beside it; one a flow hands from step to step has none. |
+| `Editor.java` | **the controller**: every decision (what a typed path names, whether a file is already open, when closing needs a question, what the status line says, what comes back next time) as a declared step on one immutable state, held by a ledger. What the person does reaches it as a flow's step (`Flow.step(State.class, Editor::open)`), and each reply of a job it asked runs one of its own; closing tabs is a flow of its steps, and quitting a chain, each waiting on the person and the disk without anything waiting on a thread. It needs no lock, because only its steps change its state and they run one at a time. |
 | `Doc.java` | the shape of the session (which files, which in front, which unsaved, which folder) as one immutable value, part of the editor's state. |
 | `ReadFile.java`, `WriteFile.java`, `FindPath.java`, `CreateFile.java`, `ReadSession.java`, `WriteSession.java`, `ListFolder.java`, `MarkText.java` | the jobs: every touch of the disk, on the offload lane. What can go wrong is part of the reply. |
 | `TextFile.java`, `Markdown.java` | the policy between bytes and text, and Markdown as spans: pure functions. |
@@ -134,11 +135,12 @@ and a reply out), and **recipes** (a part built once and handed to whoever takes
 | File | What belongs in it |
 | --- | --- |
 | `Recipes.java` | **what this module builds.** One `@Provides` method per part; `${className}AppWiring`, which builds them and the components and jobs in order, is generated while it compiles. A part's phase is the latest phase of anything it takes, so there is none to declare. |
-| `View.java` | **the view**, a `@View`: run on the GUI thread in each frame, hearing the editor, its jobs and the widgets as messages; the editor's messages shown (`AddTab` is a tab) and the person's gestures told (`Open`, `Close`, `Save`). It decides nothing. |
-| `Intent.java` | what a key chord asks of the view: the message the gesture was declared to send. |
+| `View.java` | **the view**, a `@View`: run on the GUI thread in each frame. It shows what the editor says (`AddTab` is a tab), and a flow reads it (which tab, what text to save) or tells it what to show. It hears no widget and decides nothing. |
+| `EditorFlows.java`, `NavigatorFlows.java` | **the interactions**, one flow each: what the person does to the tabs, the documents, the keys, the path bar and the tree, each started on its widget's address, with every step named and run where it belongs: a read of the view, a step of the editor, a job, a tell. |
+| `Intent.java` | what a key chord asks: the message the gesture was declared to send, which starts the `commands` flows. |
 | `Ui.java` | the window. Holds no state; it shows what the view hands it. |
 | `Workspace.java`, `Buffer.java` | the tab bar and one `Buffer` per tab: a `TextField`, its spans, its save bookkeeping. |
-| `Navigator.java` | the path bar and the file tree. The tree asks for each level by message, and the view asks `ListFolder`, so the disk is read off the frame. |
+| `Navigator.java` | the path bar and the file tree. The tree asks for each level by message, and the `listing` flow has `ListFolder` read it, so the disk is read off the frame. |
 | `Motion.java` | the one tempo every widget moves at, on the framework's clock. |
 
 `${className}.java` is the entry point and the constants, and nothing else. The application edge — input, the
@@ -149,8 +151,8 @@ vocabularies: colour, size, and the names an automation script is allowed to dep
 ### Messages
 
 Every message is a record, and the topic it travels on is declared beside it and named by its type
-(`Topic.edge(Open.class)`). A part refers to a message by the type alone: a `@Subscribe` method's parameter, a
-`Sender<Open>`, a job's `run`, a class literal in `@Hears`. There is no topic name to misspell, and a record with no
+(`Topic.edge(Write.class)`). A part refers to a message by the type alone: a `@Subscribe` method's parameter, a
+`Sender<Write>`, a job's `run`, a class literal in `@Hears`, a flow's `.then(Open.class, ...)`. There is no topic name to misspell, and a record with no
 topic is a compile error wherever it is heard or sent.
 
 **One file per feature, never one file for all of them.** The records a feature's parts say to each other live in
@@ -164,9 +166,32 @@ the editor's tabs.
 when what it holds may, and the list itself must not change after it is sent, which no type can show: so a record
 that holds one copies it in its constructor, and no sender can get that wrong.
 
-**To follow the flow**, read what the program declared rather than searching for it: `ottermate bus graph` lists every
-part, what it hears and what it publishes, and the Inspector draws the same graph from a running application, lighting
-each arrow as a message crosses it.
+**To follow the messages**, read what the program declared rather than searching for it: `ottermate bus graph` lists
+every part, what it hears and what it publishes, and the Inspector draws the same graph from a running application,
+lighting each arrow as a message crosses it.
+
+### Flows
+
+**An interaction is a flow**, written in one place: a `@Flows` class's static methods, one per interaction. It says
+what starts it (a widget's message, by the widget's address), every step after, where each runs, and what a second
+start does to a run still open. `EditorFlows.fronting`, whole:
+
+```java
+return Flow.on(Tabs.Selected.class, DOCUMENTS)                           // a tab chosen in the tab bar
+        .then(Tabs.Selected.class, Flow.read(View.class, EditorFlows::frontOf))   // which document that is
+        .then(Fronted.class, Flow.tell(View.class, EditorFlows::position))        // its caret on the status line
+        .then(Fronted.class, Flow.step(State.class, Editor::fronted))             // the editor puts it in front
+        .retrigger(Retrigger.RESTART);                                    // a newer choice cuts this one
+```
+
+No view hears a widget, and no part holds a `Sender` for what the person did: the processor writes the wiring each
+step needs. A step is one of a few kinds: `read` asks the view something only it knows (the text to save), `tell` has
+it show something, `step` runs one of the editor's steps, `work` asks a job, `decide` is a pure function, and a wait
+(`any`, `none`, `during`) holds the run for the person or the clock. A step that finds nothing (a read of a tab that
+is gone) ends the run quietly. The worked examples have a recipe for each kind of interaction: the `interact` one
+writes them on the view alone, and the `later` one waits in a flow and decides in `-core`.
+
+The Inspector shows each run of a flow as one interaction, with every message it caused inside it.
 
 ### Phases
 
@@ -191,22 +216,23 @@ runs there but the view, which is presentation and nothing else (threading.md, T
 framework's logic lane and the view on the GUI thread, in each frame's widget tick; each handles one message at a
 time and owns its state outright, so there is no lock anywhere in the application. The editor's state is changed only
 by its declared steps, which the processor reads: a step that touches the disk, waits or reaches outside itself does
-not compile. A widget says what it did as a message, which the view hears in the frame the input arrived, and a key
+not compile. A widget says what it did as a message, which starts a flow in the frame the input arrived, and a key
 chord or a menu item is declared with the message it sends, so nothing of the application's runs at the click. Every
 read and write of a file is a job on the offload lane, so a slow disk is a slow reply and never a frozen window (the
 lanes are named in the framework's `docs/threading.md`).
 
-Two things follow from messages, and both are written where they bite. **One sender's messages to one receiver keep
-their order**: so the view says a tab went unsaved before it asks to close it, and the editor already knows when the
-`Close` arrives. **Jobs are in no order at all**: so the restored session asks for one file at a time. The processor
+Two things follow from messages, and both are written where they bite. **One run's steps keep their order, and
+runs of different flows keep none**: the editor hears that a document went unsaved a moment after the keystroke, by
+the `editing` flow, so whatever must be exact at the moment it is asked reads the view, which knows first (Save and
+Close take the tabs' text and state from the view as they ask). **Jobs are in no order at all**: so the restored session asks for one file at a time. The processor
 checks every message it can see: a mailbox's payload is deeply immutable, a topic carries one type, and no cycle of
 sends can block.
 
 ### Spans
 
 `Markdown.spans` is a pure function from text to `Span`s (foreground, background, underline). After each edit
-the view asks `MarkText` for them on the offload lane, and applies the answer only if the field still says the text it
-was computed for. The text is never changed; the field draws the colours and moves each span with its text as you type. A `.txt` file gets none.
+the `colouring` flow asks `MarkText` for them on the offload lane, and the view applies the answer only if the field
+still says the text it was computed for. The text is never changed; the field draws the colours and moves each span with its text as you type. A `.txt` file gets none.
 
 ### Motion
 

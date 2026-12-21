@@ -34,6 +34,9 @@ import java.util.Map;
  */
 final class Workspace {
 
+    /** The bar's name: its messages carry {@code main.documents}, which the editor's flows start on. */
+    static final String NAME = "documents";
+
     /** The tab menu's actions, by the id {@code Tabs.CHOSEN} carries back. */
     static final String SAVE = "save";
     static final String CLOSE = "close-tab";
@@ -58,7 +61,7 @@ final class Workspace {
         this.motion = motion;
         this.markup = markup;
 
-        tabs = new Tabs(gui).name("documents").closable(false).slide(motion.change)
+        tabs = new Tabs(gui).name(NAME).closable(false).slide(motion.change)
                 .action(MenuAction.of(SAVE, "Save"))
                 .action(MenuAction.of(CLOSE, "Close"))
                 .action(MenuAction.of(CLOSE_OTHERS, "Close others"))

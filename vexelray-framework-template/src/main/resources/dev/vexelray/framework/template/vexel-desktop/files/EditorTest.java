@@ -37,9 +37,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import sibarum.atchung.Atchung;
+import sibarum.atchung.Chain;
 import sibarum.atchung.Fatal;
 import sibarum.atchung.HandClock;
 import sibarum.atchung.Inbox;
+import sibarum.atchung.Ledger;
+import sibarum.atchung.Step;
+import sibarum.atchung.TimedOut;
 import sibarum.atchung.Tick;
 import sibarum.atchung.Topic;
 
@@ -59,10 +63,23 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * the editor sent. The jobs' replies are published by hand, which is what makes the interesting orders (a write that
  * fails, an answer to a question already answered) as easy to test as the common one.
  *
+ * <p>What the person does reaches the editor as a flow's step ({@code -gui}'s {@code EditorFlows} and
+ * {@code NavigatorFlows}), which this module cannot see. So this test does what the generated wiring does: it declares
+ * those steps on the ledger's builder before handing it to the editor, each on a topic of the test's own
+ * ({@link #OPEN}, {@link #SAVE}, ...), and runs closing tabs as a chain of the same steps, link for link with the flows
+ * after their read. A change to one of those flows is made here too.
+ *
  * <p>The close tests are the witness of {@code docs/plans/chains.md}: closing a document with unsaved work is one
- * chain, from the message that asks to its end, whichever way the person answers.
+ * run, from what asks to its end, whichever way the person answers.
  */
 class EditorTest {
+
+    // What the flows hand the editor's steps, each on a topic of this test's: the wiring's are the flows' own.
+    private static final Topic<Open> OPEN = Topic.edge(Open.class);
+    private static final Topic<Go> GO = Topic.edge(Go.class);
+    private static final Topic<Edited> EDITED = Topic.edge(Edited.class);
+    private static final Topic<Save> SAVE = Topic.edge(Save.class);
+    private static final Topic<Close> CLOSE = Topic.edge(Close.class);
 
     @TempDir
     Path dir;
@@ -83,7 +100,7 @@ class EditorTest {
         clock = new HandClock(bus);
         // Time is the test's: a bound is kept by this clock, and a default bound that runs out fails the test.
         tick = bus.tick(null).alarm(clock).whenOverdue(Tick.Overdue.FAIL);
-        editor = new Editor(tick.inbox("editor"));
+        editor = editor(tick.inbox("editor"));
         Inbox heard = tick.inbox("heard");
         for (Topic<?> t : List.of(NavigatorMessages.SHOW_FOLDER_TOPIC, EditorMessages.ADD_TAB_TOPIC, EditorMessages.FRONT_TAB_TOPIC,
                 EditorMessages.CLOSE_TABS_TOPIC, EditorMessages.RETITLE_TOPIC, EditorMessages.CAPTION_TOPIC, EditorMessages.STATUS_TOPIC,
@@ -92,6 +109,37 @@ class EditorTest {
                 SessionMessages.RECALL_TOPIC, SessionMessages.REMEMBER_TOPIC)) {
             listen(heard, t);
         }
+    }
+
+    /**
+     * The editor, as the generated wiring builds it: its ledger's builder from {@code INITIAL}, with the flows'
+     * steps on it; then closing tabs, which {@code EditorFlows.tabMenu} and {@code commands} run after their read.
+     */
+    private static Editor editor(Inbox inbox) {
+        Ledger.Builder<Editor.State> b = Ledger.of(Editor.State.INITIAL);
+        b.on(OPEN, b.step("flow.open", Editor::open))
+                .on(GO, b.step("flow.go", Editor::go))
+                .on(EDITED, b.step("flow.edited", Editor::edited))
+                .on(SAVE, b.step("flow.save", Editor::save));
+        Step<Editor.State, Close> closeAsked = b.step("flow.closeAsked", Editor::closeAsked);
+        Step<Editor.State, Editor.Unsaved> ask = b.step("flow.ask", Editor::ask);
+        Step<Editor.State, Editor.Confirmed> saveThem = b.step("flow.saveThem", Editor::saveThem);
+        Step<Editor.State, Editor.Declined> discard = b.step("flow.discard", Editor::discard);
+        Step<Editor.State, Editor.Ready> finish = b.step("flow.finish", Editor::finish);
+        Step<Editor.State, Editor.Stop> stop = b.step("flow.stop", Editor::stop);
+        Step<Editor.State, TimedOut> late = b.step("flow.late", Editor::late);
+        Editor editor = new Editor(inbox, b);
+        Ledger<Editor.State> ledger = b.built();
+        Chain.start("close tabs", ledger, closeAsked).on(CLOSE)
+                .then(Editor.Unsaved.class, ledger, ask)
+                .then(Editor.Confirmed.class, ledger, saveThem)
+                .or(Editor.Declined.class, ledger, discard)
+                .or(Editor.Cancelled.class, ledger, stop)
+                .then(Editor.Ready.class, ledger, finish)
+                .or(Editor.Failed.class, ledger, stop)
+                .or(TimedOut.class, ledger, late)
+                .build();
+        return editor;
     }
 
     @AfterEach
@@ -123,7 +171,7 @@ class EditorTest {
     /** Open {@code name} as the reader would answer it, and return the new tab's id. */
     private long opened(String name, String text) {
         Path file = file(name);
-        tell(EditorMessages.OPEN_TOPIC, new Open(file, true));
+        tell(OPEN, new Open(file, true));
         assertEquals(List.of(new Read(file, Why.OPEN, true)), took(Read.class));
         tell(FileMessages.FILE_READ_TOPIC, new FileRead(file, Why.OPEN, true, text, false, "", ""));
         List<AddTab> added = took(AddTab.class);
@@ -134,7 +182,7 @@ class EditorTest {
     /** Open {@code name} and type into it. */
     private long unsaved(String name) {
         long id = opened(name, name);
-        tell(EditorMessages.EDITED_TOPIC, new Edited(id, true));
+        tell(EDITED, new Edited(id, true));
         sent.clear();
         return id;
     }
@@ -144,7 +192,7 @@ class EditorTest {
     @Test
     void openingReadsTheFileThenAddsATabInFront() {
         Path file = file("a.txt");
-        tell(EditorMessages.OPEN_TOPIC, new Open(file, true));
+        tell(OPEN, new Open(file, true));
         assertEquals(List.of(new Read(file, Why.OPEN, true)), took(Read.class));
         tell(FileMessages.FILE_READ_TOPIC, new FileRead(file, Why.OPEN, true, "hello", false, "", ""));
         assertTrue(sent.contains(new AddTab(1, file, "hello", true)));
@@ -156,7 +204,7 @@ class EditorTest {
     void openingAnOpenFileFrontsItRatherThanReadingItAgain() {
         long a = opened("a.txt", "a");
         opened("b.txt", "b");
-        tell(EditorMessages.OPEN_TOPIC, new Open(dir.resolve("a.txt"), true));
+        tell(OPEN, new Open(dir.resolve("a.txt"), true));
         assertEquals(List.of(new FrontTab(a, true)), took(FrontTab.class));
         assertTrue(took(Read.class).isEmpty());
     }
@@ -164,26 +212,26 @@ class EditorTest {
     @Test
     void aSecondClickWhileTheFirstIsBeingReadReadsNothingMore() {
         Path file = file("a.txt");
-        tell(EditorMessages.OPEN_TOPIC, new Open(file, true));
-        tell(EditorMessages.OPEN_TOPIC, new Open(file, true));
+        tell(OPEN, new Open(file, true));
+        tell(OPEN, new Open(file, true));
         assertEquals(1, took(Read.class).size());
     }
 
     @Test
     void aFileThatCannotBeOpenedIsRefusedOnTheStatusLine() {
         Path blob = file("blob.bin");
-        tell(EditorMessages.OPEN_TOPIC, new Open(blob, true));
+        tell(OPEN, new Open(blob, true));
         tell(FileMessages.FILE_READ_TOPIC, new FileRead(blob, Why.OPEN, true, "", false, "", "it is binary"));
         assertTrue(sent.contains(new Status("Could not open blob.bin: it is binary", true)));
         assertTrue(took(AddTab.class).isEmpty());
-        tell(EditorMessages.OPEN_TOPIC, new Open(blob, true));
+        tell(OPEN, new Open(blob, true));
         assertEquals(1, took(Read.class).size(), "a refusal does not leave the file marked as being read");
     }
 
     @Test
     void goingUnsavedRetitlesTheTabAndTheCaption() {
         long a = opened("a.txt", "a");
-        tell(EditorMessages.EDITED_TOPIC, new Edited(a, true));
+        tell(EDITED, new Edited(a, true));
         assertTrue(sent.contains(new Retitle(a, "• a.txt")));
         assertTrue(sent.contains(new Caption("• a.txt")));
     }
@@ -193,7 +241,7 @@ class EditorTest {
         tell(SessionMessages.RECALLED_TOPIC, new Recalled(Optional.of(dir), List.of(), Optional.empty(), List.of(), dir));
         tell(FileMessages.FOUND_TOPIC, new Found(dir, Why.RESTORE_FOLDER, Kind.FOLDER));
         sent.clear();
-        tell(NavigatorMessages.GO_TOPIC, new Go("new.txt"));
+        tell(GO, new Go("new.txt"));
         Path wanted = file("new.txt");
         assertEquals(List.of(new Find(wanted, Why.GO)), took(Find.class));
         tell(FileMessages.FOUND_TOPIC, new Found(wanted, Why.GO, Kind.NEW));
@@ -202,7 +250,7 @@ class EditorTest {
         assertTrue(sent.contains(new ShowFolder(dir)), "the folder is listed again");
         List<AddTab> added = took(AddTab.class);
         assertEquals(1, added.size());
-        tell(EditorMessages.SAVE_TOPIC, new Save(added.getFirst().id(), "x", true));
+        tell(SAVE, new Save(added.getFirst().id(), "x", true));
         assertTrue(took(Write.class).getFirst().crlf(), "a new file has the line endings its job said");
     }
 
@@ -211,7 +259,7 @@ class EditorTest {
     @Test
     void closingASavedTabClosesItWithoutAsking() {
         long a = opened("a.txt", "a");
-        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(CLOSE, new Close(List.of(a)));
         assertEquals(List.of(new CloseTabs(List.of(a))), sent.stream().filter(CloseTabs.class::isInstance).toList());
         assertTrue(took(Ask.class).isEmpty());
         assertTrue(editor.state().closings().isEmpty(), "nothing is left waiting");
@@ -220,7 +268,7 @@ class EditorTest {
     @Test
     void closingAnUnsavedTabAsksAndNothingClosesWhileThePersonDecides() {
         long a = unsaved("a.txt");
-        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(CLOSE, new Close(List.of(a)));
         Ask ask = took(Ask.class).getFirst();
         assertEquals("Unsaved changes", ask.title());
         assertEquals("Save the changes to a.txt before closing it?", ask.message());
@@ -232,7 +280,7 @@ class EditorTest {
     @Test
     void dontSaveClosesWithoutWriting() {
         long a = unsaved("a.txt");
-        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(CLOSE, new Close(List.of(a)));
         tell(Answer.TOPIC, took(Ask.class).getFirst().answer(1));
         assertTrue(sent.contains(new CloseTabs(List.of(a))));
         assertTrue(took(Write.class).isEmpty(), "Don't save does not save");
@@ -242,10 +290,10 @@ class EditorTest {
     @Test
     void saveWritesThenClosesOnceTheWriteHasLanded() {
         long a = unsaved("a.txt");
-        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(CLOSE, new Close(List.of(a)));
         tell(Answer.TOPIC, took(Ask.class).getFirst().answer(0));
         assertEquals(List.of(new Flush(List.of(a))), took(Flush.class));
-        tell(EditorMessages.SAVE_TOPIC, new Save(a, "typed", true));
+        tell(SAVE, new Save(a, "typed", true));
         Write w = took(Write.class).getFirst();
         assertEquals("typed", w.text());
         assertTrue(editor.state().doc().entry(a) != null, "nothing closes before the write lands");
@@ -257,7 +305,7 @@ class EditorTest {
     @Test
     void cancelClosesNothingAndForgetsTheQuestion() {
         long a = unsaved("a.txt");
-        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(CLOSE, new Close(List.of(a)));
         Ask question = took(Ask.class).getFirst();
         tell(Answer.TOPIC, question.answer(2));
         assertTrue(took(CloseTabs.class).isEmpty());
@@ -271,7 +319,7 @@ class EditorTest {
         long a = opened("a.txt", "a");
         long b = unsaved("b.txt");
         long c = unsaved("c.txt");
-        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a, b, c)));
+        tell(CLOSE, new Close(List.of(a, b, c)));
         List<Ask> asked = took(Ask.class);
         assertEquals(1, asked.size());
         assertEquals("2 files have unsaved changes: b.txt, c.txt.", asked.getFirst().message());
@@ -282,7 +330,7 @@ class EditorTest {
     @Test
     void aSecondAnswerWhileTheSavesAreUnderWayChangesNothing() {
         long a = unsaved("a.txt");
-        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(CLOSE, new Close(List.of(a)));
         Ask question = took(Ask.class).getFirst();
         tell(Answer.TOPIC, question.answer(0));
         tell(Answer.TOPIC, question.answer(1));
@@ -309,8 +357,8 @@ class EditorTest {
         tell(Answer.TOPIC, ask.answer(0));
         assertEquals(List.of(new Flush(List.of(a, c))), took(Flush.class));
 
-        tell(EditorMessages.SAVE_TOPIC, new Save(a, "1a", true));
-        tell(EditorMessages.SAVE_TOPIC, new Save(c, "2c", true));
+        tell(SAVE, new Save(a, "1a", true));
+        tell(SAVE, new Save(c, "2c", true));
         List<Write> writes = took(Write.class);
         assertEquals(List.of("1a", "2c"), writes.stream().map(Write::text).toList());
         tell(FileMessages.WRITTEN_TOPIC, new Written(a, writes.get(0).path(), ""));
@@ -325,7 +373,7 @@ class EditorTest {
         long a = unsaved("a.txt");
         tell(CloseRequested.TOPIC, new CloseRequested(CloseRequested.MAIN, 3));
         tell(Answer.TOPIC, took(Ask.class).getFirst().answer(0));
-        tell(EditorMessages.SAVE_TOPIC, new Save(a, "x", true));
+        tell(SAVE, new Save(a, "x", true));
         Write w = took(Write.class).getFirst();
         tell(FileMessages.WRITTEN_TOPIC, new Written(a, w.path(), "disk full"));
         assertTrue(sent.contains(new SaveFailed(a)));
@@ -337,7 +385,7 @@ class EditorTest {
     @Test
     void theQuestionWaitsForThePersonHoweverLongTheyTake() {
         long a = unsaved("a.txt");
-        tell(EditorMessages.CLOSE_TOPIC, new Close(List.of(a)));
+        tell(CLOSE, new Close(List.of(a)));
         Ask question = took(Ask.class).getFirst();
         clock.advance(Duration.ofHours(1));
         tell(Answer.TOPIC, question.answer(1));
@@ -350,7 +398,7 @@ class EditorTest {
         long a = unsaved("a.txt");
         tell(CloseRequested.TOPIC, new CloseRequested(CloseRequested.MAIN, 5));
         tell(Answer.TOPIC, took(Ask.class).getFirst().answer(0));
-        tell(EditorMessages.SAVE_TOPIC, new Save(a, "x", true));
+        tell(SAVE, new Save(a, "x", true));
         Write w = took(Write.class).getFirst();
 
         clock.advance(Tick.DEFAULT_BOUND);

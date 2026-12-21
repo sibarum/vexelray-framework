@@ -16,7 +16,7 @@ example too, of everything it does; its rows point into it.
 | Question | Files | Test | Check |
 | --- | --- | --- | --- |
 <!-- part: rows -->
-| A second window, opened by a chord and remembered | `-gui` `examples/` (`Examples`, `ExamplesWindow`, `ExamplesView`) | `ExamplesTest` | any example's check opens it |
+| A second window, opened by a chord and remembered | `-gui` `examples/` (`Examples`, `ExamplesWindow`, `ExamplesView`, `ExamplesFlows`) | `ExamplesTest` | any example's check opens it |
 
 ## Shown by the editor
 
@@ -24,8 +24,9 @@ example too, of everything it does; its rows point into it.
 | --- | --- |
 | Add a decision | a step on `Editor`'s ledger (`-core` `Editor.java`) |
 | Run something slow and get the answer back | a `@Job`: `ReadFile`, `WriteFile`; what can go wrong is a field of the reply |
-| Wait on the person or the disk in the middle of a decision | closing, a chain in `Editor` (`closing`), tested in `EditorTest` |
-| Show what the controller decides; tell it what the person did | `View`, and the chords in `Intent` |
+| Handle what the person does | a flow: `EditorFlows`, `NavigatorFlows`, one per interaction, each started on its widget |
+| Wait on the person or the disk in the middle of a decision | closing tabs, a flow (`EditorFlows.tabMenu`) of `Editor`'s steps, tested in `EditorTest` |
+| Show what the controller decides; let a flow read what only the view knows | `View`, and the chords in `Intent` |
 | A text field that stays responsive at every keystroke | `Buffer` |
 | A tree | `Navigator` |
 | The session comes back | `ReadSession`, `WriteSession` |

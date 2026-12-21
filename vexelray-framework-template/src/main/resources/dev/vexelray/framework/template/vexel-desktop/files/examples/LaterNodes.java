@@ -20,11 +20,12 @@ import dev.vexelray.gui.widget.TextField;
 final class LaterNodes implements LaterPanel {
 
     static final String QUESTION = "Do something later, or once the typing stops";
-    static final String ABOUT = "A step never sleeps or starts a timer: it ends, and its chain waits, for a message or "
+    static final String ABOUT = "A step never sleeps or starts a timer: it ends, and its flow waits, for a message or "
             + "for quiet. The field waits until no keystroke has come for " + Later.QUIET.toMillis() + " ms, and the "
-            + "reminder until no Never mind has come for " + Later.REMINDER.toSeconds() + " seconds. The chains are in "
-            + "-core's examples/later/Later.java, this panel in -gui's examples/later/; LaterTest tests them with a clock "
-            + "of its own, and checks/later.txt drives this window.";
+            + "reminder until no Never mind has come for " + Later.REMINDER.toSeconds() + " seconds. The waits are "
+            + "flows in -gui's examples/later/LaterFlows.java, and what they decide is -core's "
+            + "examples/later/Later.java; LaterTest tests them with a clock of its own, and checks/later.txt drives "
+            + "this window.";
 
     private final TextField search;
     private final Node searched;
@@ -32,6 +33,7 @@ final class LaterNodes implements LaterPanel {
     private final Button neverMind;
     private final Node reminders;
     private final Node node;
+    private final java.util.Map<String, String> said = new java.util.HashMap<>();
 
     LaterNodes(Gui gui) {
         search = new TextField(gui, "").name(SEARCH);
@@ -74,30 +76,25 @@ final class LaterNodes implements LaterPanel {
     }
 
     @Override
-    public String searchAddress() {
-        return search.address();
-    }
-
-    @Override
-    public String remindAddress() {
-        return remind.address();
-    }
-
-    @Override
-    public String neverMindAddress() {
-        return neverMind.address();
-    }
-
-    @Override
     public void searched(Settled s) {
-        searched.text(s.text().isBlank() ? "Nothing to search for"
+        say(searched, SEARCHED, s.text().isBlank() ? "Nothing to search for"
                 : "Searched for \"" + s.text() + "\", once, after " + s.keystrokes()
                         + (s.keystrokes() == 1 ? " keystroke" : " keystrokes"));
     }
 
     @Override
     public void reminders(Reminders r) {
-        reminders.text(r.news());
+        say(reminders, REMINDERS, r.news());
         neverMind.enabled(r.waiting() > 0);
+    }
+
+    private void say(Node readout, String landmark, String text) {
+        readout.text(text);
+        said.put(landmark, text);
+    }
+
+    @Override
+    public String said(String landmark) {
+        return said.get(landmark);
     }
 }

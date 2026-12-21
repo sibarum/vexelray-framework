@@ -1,43 +1,40 @@
 package ${packageName}.core.examples.later;
 
-import ${packageName}.core.examples.later.LaterMessages.NeverMind;
 import ${packageName}.core.examples.later.LaterMessages.RemindMe;
 import ${packageName}.core.examples.later.LaterMessages.Reminders;
 import ${packageName}.core.examples.later.LaterMessages.Settled;
 import ${packageName}.core.examples.later.LaterMessages.Typed;
 import dev.vexelray.runtime.api.Component;
-import dev.vexelray.runtime.api.Hears;
-import dev.vexelray.runtime.api.Publishes;
 import sibarum.atchung.Broken;
-import sibarum.atchung.Chain;
 import sibarum.atchung.Inbox;
 import sibarum.atchung.Ledger;
 import sibarum.atchung.Out;
 import sibarum.atchung.Quiet;
-import sibarum.atchung.Step;
 
 import java.time.Duration;
 
 /**
- * <b>Example: do something later, or once the typing stops.</b> Time is a branch of a chain: a step never sleeps,
- * starts a timer or asks for a message later. It ends, and the chain waits.
+ * <b>Example: do something later, or once the typing stops.</b> Time is a wait in a flow: a step never sleeps, starts
+ * a timer or asks for a message later. It ends, and the flow waits.
  *
- * <p><b>Flow:</b> the view sends {@code Typed} at each keystroke, on the logic lane here; a chain waits for no
- * {@code Typed} within {@link #QUIET} ({@code .none(...).within(...)}), so each keystroke breaks the run before it and
- * only the last one's wait goes quiet, and its step sends the view {@code Settled}. A reminder is the same wait on
- * another message: no {@code NeverMind} within {@link #REMINDER}, and the reminder is due; a {@code NeverMind} breaks
- * the wait, and the run goes on with {@code Broken}, which its own step takes.
+ * <p><b>Flow:</b> {@code -gui}'s {@code examples.later.LaterFlows} has the two. Each keystroke starts a run that steps
+ * {@link #typed} here, then waits for no keystroke within {@link #QUIET}; a keystroke cuts the run before it
+ * ({@code RESTART}), so only the last one's wait goes quiet, and that run steps {@link #settled}, which gives what to
+ * search for, and the flow tells the view. A reminder is the same wait on another widget: no press of Never mind
+ * within {@link #REMINDER}, and {@link #due} runs; a press breaks the wait, and the run goes on with {@code Broken},
+ * which {@link #calledOff} takes.
+ *
+ * <p>This class holds what the example knows and decides it, as static steps on one state: what the flows hand it, it
+ * folds in and gives the next thing to show. It hears nothing and sends nothing, so it knows no widget and no topic.
  *
  * <p><b>The trap:</b> a wait hears only what arrives after it is entered, so the keystroke that started a run never
  * breaks its own wait; and an outcome no link takes ends the run quietly, which is what a broken search wait wants and
- * what a reminder must not do (so it says {@code .or(Broken.class, ...)}). The reasoning is the framework's
+ * what a reminder must not do (so its flow says {@code .or(Broken.class, ...)}). The reasoning is the framework's
  * {@code docs/plans/chains.md}, <i>Ruled 2026-11-02: chains as trees, with bounded waits</i>.
  *
- * <p>Every so often (a beat, a poll) is the framework's {@code Timer}, not a chain: a chain has no repeat.
+ * <p>Every so often (a beat, a poll) is the framework's {@code Timer}, not a wait: a flow has no repeat.
  */
 @Component
-@Hears({Typed.class, RemindMe.class, NeverMind.class})
-@Publishes({Settled.class, Reminders.class})
 public final class Later {
 
     /** How long the typing has to stop before a search: long enough to skip a word's keystrokes, short enough not to wait. */
@@ -55,29 +52,18 @@ public final class Later {
      */
     public record State(String typed, int keystrokes, int waiting) {
 
-        static final State EMPTY = new State("", 0, 0);
+        /** Where it starts: what the generated wiring builds the ledger's builder from. */
+        public static final State INITIAL = new State("", 0, 0);
     }
 
     private final Ledger<State> ledger;
 
-    public Later(Inbox inbox) {
-        Ledger.Builder<State> b = Ledger.of(State.EMPTY);
-        Step<State, Typed> typed = b.step("typed", Later::typed);
-        Step<State, Quiet> settled = b.step("settled", Later::settled);
-        Step<State, RemindMe> remind = b.step("remind", Later::remind);
-        Step<State, Quiet> due = b.step("due", Later::due);
-        Step<State, Broken> calledOff = b.step("calledOff", Later::calledOff);
+    /**
+     * {@code b} comes with the flows' steps on it already ({@code Flow.step(State.class, Later::typed)} and the rest):
+     * the generated wiring declares each before handing it here, so all this does is build it, on this part's lane.
+     */
+    public Later(Inbox inbox, Ledger.Builder<State> b) {
         ledger = b.build(inbox, "later", CAPACITY);
-
-        Chain.start("search as you type", ledger, typed).on(LaterMessages.TYPED_TOPIC)
-                .none(LaterMessages.TYPED_TOPIC).within(QUIET)
-                .then(Quiet.class, ledger, settled)
-                .build();
-        Chain.start("remind me", ledger, remind).on(LaterMessages.REMIND_ME_TOPIC)
-                .none(LaterMessages.NEVER_MIND_TOPIC).within(REMINDER)
-                .then(Quiet.class, ledger, due)
-                .or(Broken.class, ledger, calledOff)
-                .build();
     }
 
     /** What this example knows, as last committed: for reading, from any thread. */
@@ -85,35 +71,33 @@ public final class Later {
         return ledger.state().value();
     }
 
-    private static State typed(State s, Typed t, Out out) {
+    /** A keystroke: counted, and passed on, so the run goes on to its wait. */
+    public static State typed(State s, Typed t, Out out) {
         out.result(t);
         return new State(t.text(), s.keystrokes() + 1, s.waiting());
     }
 
-    /** No keystroke for {@link #QUIET}: search for what is there now. An application sends its search job here. */
-    private static State settled(State s, Quiet quiet, Out out) {
-        out.send(LaterMessages.SETTLED_TOPIC, new Settled(s.typed(), s.keystrokes()));
+    /** No keystroke for {@link #QUIET}: search for what is there now. An application asks its search job here. */
+    public static State settled(State s, Quiet quiet, Out out) {
+        out.result(new Settled(s.typed(), s.keystrokes()));
         return new State(s.typed(), 0, s.waiting());
     }
 
-    private static State remind(State s, RemindMe r, Out out) {
-        out.result(r);
+    public static State remind(State s, RemindMe r, Out out) {
         int waiting = s.waiting() + 1;
-        out.send(LaterMessages.REMINDERS_TOPIC,
-                new Reminders(waiting, "Reminding you in " + REMINDER.toSeconds() + " seconds"));
+        out.result(new Reminders(waiting, "Reminding you in " + REMINDER.toSeconds() + " seconds"));
         return new State(s.typed(), s.keystrokes(), waiting);
     }
 
-    private static State due(State s, Quiet quiet, Out out) {
+    public static State due(State s, Quiet quiet, Out out) {
         int waiting = s.waiting() - 1;
-        out.send(LaterMessages.REMINDERS_TOPIC,
-                new Reminders(waiting, "Reminder: " + REMINDER.toSeconds() + " seconds have passed"));
+        out.result(new Reminders(waiting, "Reminder: " + REMINDER.toSeconds() + " seconds have passed"));
         return new State(s.typed(), s.keystrokes(), waiting);
     }
 
-    private static State calledOff(State s, Broken by, Out out) {
+    public static State calledOff(State s, Broken by, Out out) {
         int waiting = s.waiting() - 1;
-        out.send(LaterMessages.REMINDERS_TOPIC, new Reminders(waiting, "Never mind: the reminder was called off"));
+        out.result(new Reminders(waiting, "Never mind: the reminder was called off"));
         return new State(s.typed(), s.keystrokes(), waiting);
     }
 }

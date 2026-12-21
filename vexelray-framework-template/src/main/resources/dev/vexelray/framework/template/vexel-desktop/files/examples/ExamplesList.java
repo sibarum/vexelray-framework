@@ -8,6 +8,10 @@ import dev.vexelray.gui.widget.ListView;
  */
 public interface ExamplesList {
 
-    /** The list's selection moved: show the example chosen, when the selection is this page's list's and one. */
+    /** The list's name, and its address: the window's tree, then the name. {@link ExamplesFlows} starts on it. */
+    String LIST = "list";
+    String LIST_AT = ExamplesWindow.KEY + "." + LIST;
+
+    /** The list's selection moved: show the example chosen, when it is one. */
     void chosen(ListView.Selected selection);
 }

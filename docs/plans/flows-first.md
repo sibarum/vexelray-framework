@@ -1,8 +1,8 @@
 # Flows first: an application is its parts and its flows
 
-*The design record. FFQ1–FFQ4 are ruled (§6); P0, P1 and P2 are done (§5.1, §5.2).*
+*The design record. FFQ1–FFQ5 are ruled (§6); P0 to P3 and P5 are done (§5.1–§5.4). P4 and P6 are left, and block nothing.*
 
-Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6). P0, P1 and P2 done the same day (§5.1, §5.2).**
+Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6), and FFQ5 the same day during P5. P0 to P3 done the same day (§5.1–§5.3), and P5 (§5.4).**
 
 **The ask** (the author, 2026-12-20): use the runtime's flow library as the primary interactivity primitive. *"You
 define your components, then define their flows, and everything else is generated automatically."* It will also make
@@ -108,7 +108,7 @@ Today, the template's editor feature is `Editor` (the `-core` controller), `View
 | **P2** | A run is a cause; the cause through bindings | P0 | **Done 2026-12-20** (runtime flows plan §7.7): every row a step causes carries its run, asserted on a recorded run of the greeter |
 | **P3** | Continuous interactions: `during`/`until`, a run hearing a stream until an end (FFQ2) | P1 | **Done 2026-12-20** (runtime flows plan §7.9): a drag the application follows is one run, and its moves reach the view in the tick they arrive, measured under automation (`DragWitnessTest`) |
 | **P4** | The Inspector's interactions: the list, a run's steps, a step's rows, the rest collapsed by source | P2 | The calculator under automation shows its presses as interactions and nothing else expanded |
-| **P5** | The template rebuilt flows first; the recipes | P1, P3 | A generated project has no hand-written `Sender` or `@Subscribe` for interaction |
+| **P5** | The template rebuilt flows first; the recipes | P1, P3 | **Done 2026-12-20** (§5.4): no view in a generated project hears a widget, and the one `Sender` left is the keymap's, a chord's declaration |
 | **P6** | The witnesses ported: calculator, then the text editor (runtime F5) | P5 | Senders, mailboxes and records counted before and after; the Inspector's collapsed line counted too |
 
 **v1.** P5 changes how every application is written, so by [v1.md](../v1.md)'s bar it is on the v1 side (FFQ4, ruled): an
@@ -174,7 +174,7 @@ The record is the runtime's flows plan, §7.9. What it means for an application 
 - **The witness is `DragWitnessTest`**, in this repo's acceptance suite. It drags a slider one frame per move, reads
   the probe's CSV, and asserts that the drag is one run and that no move is told a pass late.
 
-### 5.4 What P5 has found so far (2026-12-20, in progress)
+### 5.4 What P5 found (2026-12-20)
 
 P5 started with the parts that do not wait on the runtime's F6 (a ledger's step in a flow): the recipes and FFQ1's
 note. F6 landed the same day, so the template's editor is next. Each finding below is a technical question settled
@@ -214,8 +214,54 @@ here, with its reason.
   gets a `Quiet`, not the row. The per-row recipe avoids it, because its job's reply names the row, so this is not
   blocking. It is written down for when a recipe needs it.
 
-Still to do for P5: the template's editor (`View`, and `Editor` through F6's `Flow.step`) and the `later` example
-rewritten flows first. Then a generated project has no hand-written `Sender` or `@Subscribe` for interaction.
+The template's editor and the `later` example were then rewritten flows first (`-gui`'s `EditorFlows`,
+`NavigatorFlows`, `ExamplesFlows` and `examples/later/LaterFlows`). No view in a generated project hears a widget, and
+FFQ1's note fires nowhere. What that found:
+
+- **Most of a view's handlers needed something only the view knows** (which buffer a tab index is, the text to save,
+  whether a tab is dirty), so a flow could not reach them with `tell`, which answers nothing. That is FFQ5, ruled the
+  same day: a view step answers, `Flow.read(View.class, X::m)`. It runs in the view's frame like a tell, and what it
+  returns is the run's next input; null ends the run quietly (`Stopped`), which is what a read of a tab that is gone
+  wants. A read may keep the view's own books (taking the text to save marks the history saved) but shows nothing:
+  showing is a tell.
+- **A widget is fed by a told step that calls it, not by a message.** The tree asks for a level (`ChildrenWanted`),
+  the `listing` flow has the view say what to list, `ListFolder` lists it, and a tell hands the tree its rows
+  (`TreeView.children`). For a flow to start on the tree's question by address, `ChildrenWanted` is now `Addressed`
+  (vexelray-gui), and the tree drops a level meant for another tree rather than taking it.
+- **The editor learns of an edit a round trip later than it did.** The old view sent `Edited` in the same handler as
+  the change, so a later quit always reached the editor after it. Now `editing` reads the view and then steps the
+  editor, and runs of different flows keep no order between them. So whatever must be exact at the moment it is asked
+  reads the view (Save and Close take the tabs from the view as they ask), and the editor's save marks the tab clean
+  itself, with a failed write marking it dirty again. The quit cannot do that yet, because the framework asks only the
+  parts that hear `CloseRequested`, and a flow is not one. A quit within a couple of frames of a keystroke would find
+  nothing unsaved. Written down in [TODO.md](../TODO.md) as blocking, since the fix (the quit as a flow that reads the
+  view) changes application code.
+- **A keyed flow's mailboxes are as deep as its keys.** Typing into a hundred documents in one frame
+  (`ViewTest`'s close-all test) moves a hundred runs of `caretMoving` in one round, and the coordinator's 64 faulted.
+  *Why a larger bound and not a fold:* the coordinator queues one step for each run that moves, and a keyed flow has
+  a run per key, so its honest depth is how many keys the application has live, which no flow knows. A mailbox's
+  capacity is a count and not storage, so 4096 costs nothing until it is used, and it still faults a runaway. The
+  runtime's coordinator and the generated mailboxes of a keyed flow's steps both take it (`KEYED_CAPACITY`), and
+  `FlowTest.aHundredKeysMovingInOneRoundAreNoOverflow` fails without it.
+- **Under `RESTART`, "already asked" is not "done".** `Buffer` skipped a colouring when the text had been asked for
+  already. A second `Changed` with the same text cut the run that asked, dropping its answer, and then found nothing
+  to ask, so a Markdown file opened uncoloured, now and then. It now counts a text as coloured when the answer is
+  applied. The same trap is in any dedupe a cut run can strand, and the `colouring` flow's javadoc says so.
+- **A step's name is its method's name, and that collided six times.** An adapter named like the editor's step it
+  feeds (`fronted` before `Editor::fronted`), or one tell used twice in a flow (`reminders` as a reminder starts and
+  ends), is refused as two steps with one name. The fix each time was a rename, which the error names, so nothing is
+  wrong, only noisy. Written down in TODO.md: naming a repeat by its position would remove it.
+- **The keymap is the one `Sender` left.** A chord is declared with the message it sends (`Sender<Intent>`,
+  `Sender<WindowCommand>`), which is a gesture's declaration rather than code that runs at it, so it stays. Every
+  `Intent` starts two flows: `commands`, whose read ends quietly for the commands the view does alone, and
+  `viewCommands`, which tells the view. And the tail that closes tabs (ask if unsaved, save or discard, close) is
+  written twice, in `tabMenu` and `commands`. Both are in TODO.md: the keymap could take a topic, and a flow could
+  have two ways in.
+- **`-core`'s tests run the flows as chains.** `EditorTest` and `LaterTest` cannot see `-gui`'s flows, which name
+  widgets, so each declares the flows' steps on the builder as the wiring does and links them as atchung chains, link
+  for link. A change to a flow is made there too, which each test's javadoc says. A run that ends on a tell ends
+  `Stopped`, so a window test reads what the view showed (`LaterPanel.said`, after `InteractNodes`) rather than the
+  run's end. The runtime gained `Flow.ended(String)` beside `answered`, for a test that wants the end anyway.
 
 ## 6. Questions, ruled
 
@@ -259,3 +305,15 @@ rewritten flows first. Then a generated project has no hand-written `Sender` or 
   the proof, which runs alongside. Cost: v1 waits on flows reaching continuous interactions, including F4's timeline
   through bindings B3 if a recipe needs `play`. B3 does not block: a v1 whose flows have no `play` is still additive
   later (a new step kind is a new method), so `play` is cut from P5's recipes rather than holding v1 for it.
+- **FFQ5: How a flow gets what only the view knows. Closed (the author, 2026-12-20): a view step answers,
+  `Flow.read(View.class, X::m)`.** Found rewriting the template's `View` (P5): most of its widget handlers decide from
+  the view's own widgets, such as a buffer's text for Save, which tab sits at an index, or whether a tree row is a
+  folder, and a flow could only *tell* a view. The question was: a view step that reads and answers; the editor's
+  state holding a copy of all of it; or keeping `Sender`s for those. *Why:* a read runs in the view's tick and answers
+  at once, so the GUI still never waits on a flow (the runtime flows plan §3, chains rule 2); what changes is that a
+  run may wait one drain for the view, which a `Sender` round trip already did. The copy would move the widgets' state
+  into `Editor.State` on every keystroke and let the two disagree for a frame. Keeping the senders fails P5's
+  done-when and leaves FFQ1's note firing on the template. *Cost:* a new step kind in the runtime (`READ`, a place
+  the profile contributes when it drives views, asked through `-flow`'s existing `ask` and answered with
+  `Flow.answerOrStop`, where a `null` ends the run), and "a view is only told" becomes "a view is told or read, never
+  waited on". A read only reads: what the view shows still changes by a told step.

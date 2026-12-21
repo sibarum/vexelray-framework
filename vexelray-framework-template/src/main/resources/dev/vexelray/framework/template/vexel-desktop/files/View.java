@@ -1,7 +1,6 @@
 package ${packageName};
 
 import ${packageName}.Intent.Command;
-import ${packageName}.core.EditorMessages;
 import ${packageName}.core.EditorMessages.AddTab;
 import ${packageName}.core.EditorMessages.Caption;
 import ${packageName}.core.EditorMessages.Close;
@@ -14,19 +13,16 @@ import ${packageName}.core.EditorMessages.Open;
 import ${packageName}.core.EditorMessages.Retitle;
 import ${packageName}.core.EditorMessages.Save;
 import ${packageName}.core.EditorMessages.SaveFailed;
+import ${packageName}.core.EditorMessages.Saves;
 import ${packageName}.core.EditorMessages.Status;
 import ${packageName}.core.MarkdownMessages.Mark;
 import ${packageName}.core.MarkdownMessages.Marked;
-import ${packageName}.core.NavigatorMessages.Go;
 import ${packageName}.core.NavigatorMessages.Listed;
-import ${packageName}.core.NavigatorMessages.Listing;
 import ${packageName}.core.NavigatorMessages.ShowFolder;
 import dev.vexelray.runtime.api.Subscribe;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.input.Shortcut;
 import dev.vexelray.gui.keymap.Keymap;
-import dev.vexelray.gui.widget.Tabs;
-import dev.vexelray.gui.widget.TextField;
 import dev.vexelray.gui.widget.TreeView;
 import sibarum.atchung.Sender;
 import sibarum.tactroller.api.Key;
@@ -37,41 +33,41 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The view: what the editor decided, shown, and what the person did, told. A {@code @View}, so it runs on the GUI
- * thread, in each frame's widget tick (threading.md, T7.4).
+ * The view: what the editor decided, shown, and what the person did, read or told when a flow asks. A {@code @View},
+ * so it runs on the GUI thread, in each frame's widget tick (threading.md, T7.4).
  *
- * <h2>It decides nothing</h2>
+ * <h2>It decides nothing, and it handles no gesture</h2>
  *
  * <p>Every decision is the {@code Editor}'s, in {@code -core}: whether a file is already open, what a typed path names,
- * whether closing needs a question. This turns the editor's messages into widgets ({@code AddTab} is a tab) and the
- * person's gestures into messages ({@code Open}, {@code Close}, {@code Save}). A question is not the view's: the editor
- * sends the framework an {@code Ask}, and the framework shows it.
+ * whether closing needs a question. And every gesture is a flow ({@link EditorFlows}, {@link NavigatorFlows}): it
+ * starts on the widget by its address, so this view never asks which of its widgets a message is about, and it names
+ * every step it takes. A flow comes here for two things only:
  *
- * <h2>Everything it hears is a message, in the frame</h2>
+ * <ul>
+ *   <li><b>To read</b> what only the view knows: which tab is at an index, a document's text, whether a row of the
+ *       tree is a folder. A read answers at once, in the view's tick, and the run goes on with it. It may keep the
+ *       view's own books as it answers (a document's text is marked saved as it is handed to a save, so typing after
+ *       it stays unsaved), and it changes nothing on screen.</li>
+ *   <li><b>To tell</b> it something to show: the caret's place, a level of the tree, a document's colours.</li>
+ * </ul>
  *
- * <p>Every {@code @Subscribe} here is drained on the GUI thread, after input is dispatched and before layout: what the
- * editor and the jobs send, and what the widgets say they did (a tab selected, a tree's row clicked or its menu chosen,
- * a field's text changed). So a click is heard, and what the view writes about it drawn, in the frame the click
- * arrived, and the widgets, the {@link Workspace} and the {@link Navigator} are only ever touched here, with no lock.
- * A widget's messages carry its address, and every widget of a kind shares a topic, so each handler first asks which
- * of the view's widgets a message is about.
+ * <p>Those methods are package-private, and each flow's steps are the two-line adapters that call them.
  *
- * <h2>Gestures are declared, not handled</h2>
+ * <h2>What the editor says, it hears as messages</h2>
  *
- * <p>A chord, a menu item and a dialog's button each name the message they send ({@link Intent}, a record in the
- * {@code -core} file of the feature it belongs to, such as {@code EditorMessages}) through a {@link Sender}; the
- * dispatcher sends it, and nothing of the application's runs at the moment of the click (T7.5). What needs the view comes back to it as one of these handlers.
+ * <p>The {@code @Subscribe} methods below are what the editor tells the view (a tab to add, a title, the status line),
+ * drained on the GUI thread after input is dispatched and before layout. They show; none of them answers.
  *
- * <h2>What it sends is in its constructor</h2>
+ * <h2>Chords are declared, not handled</h2>
  *
- * <p>One {@link Sender} for each message it sends, and nothing else to send with: the wiring finds each one's topic by
- * its payload, the topic declared beside the record, so the processor sees every message the view can send without
- * reading a line of its body (ROADMAP fork 5).
+ * <p>A chord names the {@link Intent} it sends ({@link #commands}); the dispatcher sends it, nothing of the
+ * application's runs at the moment of the key, and a flow takes it from there (T7.5). That sender is the declaration
+ * the keymap is given, and the view sends nothing else.
  *
  * <h2>Slow work is a job</h2>
  *
  * <p>Reading a folder for the tree and colouring a Markdown file are the jobs' ({@code ListFolder},
- * {@code MarkText}): the view asks and acts on the answer, because its time is the frame's.
+ * {@code MarkText}), each a step of the flow that asks: its time is the frame's.
  */
 @dev.vexelray.runtime.api.View
 final class View {
@@ -81,38 +77,12 @@ final class View {
     private final Workspace ws;
     private final Navigator nav;
 
-    private final Sender<Open> open;
-    private final Sender<Go> go;
-    private final Sender<Fronted> fronted;
-    private final Sender<Edited> edited;
-    private final Sender<Close> close;
-    private final Sender<Save> save;
-    private final Sender<Listing> listing;
-    private final Sender<Mark> mark;
-    private final Sender<TreeView.Children> children;
-    private final Sender<Intent> intents;
-
-    /** The tab in front, as the editor was last told. */
-    private long front = EditorMessages.NO_TAB;
-
-    View(Gui gui, Keymap keys, Ui ui, Sender<Open> open, Sender<Go> go, Sender<Fronted> fronted,
-         Sender<Edited> edited, Sender<Close> close, Sender<Save> save,
-         Sender<Listing> listing, Sender<Mark> mark, Sender<TreeView.Children> children, Sender<Intent> intents) {
+    View(Gui gui, Keymap keys, Ui ui, Sender<Intent> intents) {
         this.gui = gui;
         this.ui = ui;
         this.ws = ui.workspace();
         this.nav = ui.navigator();
-        this.open = open;
-        this.go = go;
-        this.fronted = fronted;
-        this.edited = edited;
-        this.close = close;
-        this.save = save;
-        this.listing = listing;
-        this.mark = mark;
-        this.children = children;
-        this.intents = intents;
-        commands(keys);
+        commands(keys, intents);
     }
 
     /**
@@ -124,31 +94,27 @@ final class View {
      * which chord zooms, or whether zooming exists at all, is the application's to say; how far it goes is
      * {@code Appearance.ZoomRange}, the framework's.
      */
-    private void commands(Keymap keys) {
-        command(keys, "file.save", "Save", Command.SAVE_FRONT, Shortcut.of(Key.S, Modifier.CONTROL));
-        command(keys, "tab.close", "Close tab", Command.CLOSE_FRONT, Shortcut.of(Key.W, Modifier.CONTROL));
-        command(keys, "tab.next", "Next tab", Command.NEXT_TAB,
+    private static void commands(Keymap keys, Sender<Intent> intents) {
+        command(keys, intents, "file.save", "Save", Command.SAVE_FRONT, Shortcut.of(Key.S, Modifier.CONTROL));
+        command(keys, intents, "tab.close", "Close tab", Command.CLOSE_FRONT, Shortcut.of(Key.W, Modifier.CONTROL));
+        command(keys, intents, "tab.next", "Next tab", Command.NEXT_TAB,
                 Shortcut.of(Key.TAB, Modifier.CONTROL), Shortcut.of(Key.PAGE_DOWN, Modifier.CONTROL));
-        command(keys, "tab.previous", "Previous tab", Command.PREVIOUS_TAB,
+        command(keys, intents, "tab.previous", "Previous tab", Command.PREVIOUS_TAB,
                 Shortcut.of(Key.TAB, Modifier.CONTROL, Modifier.SHIFT), Shortcut.of(Key.PAGE_UP, Modifier.CONTROL));
-        command(keys, "go.path", "Go to path", Command.FOCUS_PATH, Shortcut.of(Key.L, Modifier.CONTROL));
-        command(keys, "go.files", "Go to files", Command.FOCUS_TREE,
+        command(keys, intents, "go.path", "Go to path", Command.FOCUS_PATH, Shortcut.of(Key.L, Modifier.CONTROL));
+        command(keys, intents, "go.files", "Go to files", Command.FOCUS_TREE,
                 Shortcut.of(Key.E, Modifier.CONTROL, Modifier.SHIFT));
-        command(keys, "view.zoom-in", "Zoom in", Command.ZOOM_IN,
+        command(keys, intents, "view.zoom-in", "Zoom in", Command.ZOOM_IN,
                 Shortcut.of(Key.EQUAL, Modifier.CONTROL), Shortcut.of(Key.NUMPAD_ADD, Modifier.CONTROL));
-        command(keys, "view.zoom-out", "Zoom out", Command.ZOOM_OUT,
+        command(keys, intents, "view.zoom-out", "Zoom out", Command.ZOOM_OUT,
                 Shortcut.of(Key.MINUS, Modifier.CONTROL), Shortcut.of(Key.NUMPAD_SUBTRACT, Modifier.CONTROL));
-        command(keys, "view.zoom-reset", "Reset zoom", Command.ZOOM_RESET,
+        command(keys, intents, "view.zoom-reset", "Reset zoom", Command.ZOOM_RESET,
                 Shortcut.of(Key.DIGIT_0, Modifier.CONTROL), Shortcut.of(Key.NUMPAD_0, Modifier.CONTROL));
     }
 
-    private void command(Keymap keys, String id, String label, Command command, Shortcut... chords) {
+    private static void command(Keymap keys, Sender<Intent> intents, String id, String label, Command command,
+                                Shortcut... chords) {
         keys.action(id, label, chords).sends(intents, new Intent(command));
-    }
-
-    @Subscribe
-    public void intent(Intent intent) {
-        intent.command().on(this);
     }
 
     // ------------------------------------------------------------------ what the editor says
@@ -194,194 +160,170 @@ final class View {
         ui.status(m.message(), m.alert());
     }
 
-    @Subscribe
-    public void flush(Flush m) {
-        for (long id : m.tabs()) {
-            Buffer b = ws.byId(id);
-            if (b == null) {
-                save.send(new Save(id, "", false));
-            } else {
-                save(b);
-            }
-        }
-    }
-
+    /** A write did not land: the document is unsaved whatever its history says. The editor knows already. */
     @Subscribe
     public void saveFailed(SaveFailed m) {
         Buffer b = ws.byId(m.id());
         if (b != null) {
             b.saveFailed();
-            reportDirty(b);
         }
     }
 
-    // ------------------------------------------------------------------ what the jobs answer
+    // ------------------------------------------------------------------ read by a flow
 
-    @Subscribe
-    public void listed(Listed m) {
-        if (m.tree().equals(nav.treeAddress())) {
-            children.send(nav.children(m));
+    /** The tab at {@code index} of the bar, now in front, or null when there is none. */
+    Fronted frontedAt(int index) {
+        Buffer b = ws.at(index);
+        return b == null ? null : new Fronted(b.id);
+    }
+
+    /**
+     * What one of the tab menu's actions on the tab at {@code index} asks: a {@link Save}, a {@link Close}, a
+     * {@link EditorFlows.Reveal}, or null when the tab has gone.
+     */
+    Object chosen(String action, int index) {
+        Buffer b = ws.at(index);
+        if (b == null) {
+            return null;
+        }
+        if (action.equals(Workspace.SAVE)) {
+            return save(b);
+        }
+        if (action.equals(Workspace.CLOSE)) {
+            return close(List.of(b));
+        }
+        if (action.equals(Workspace.CLOSE_OTHERS)) {
+            List<Buffer> rest = new ArrayList<>(ws.all());
+            rest.remove(b);
+            return close(rest);
+        }
+        if (action.equals(Workspace.CLOSE_ALL)) {
+            return close(ws.all());
+        }
+        return action.equals(Workspace.REVEAL) ? new EditorFlows.Reveal(b.path, b.name()) : null;
+    }
+
+    /** The front tab's text, to save, or null when nothing is open. */
+    Save saveFront() {
+        Buffer b = ws.front();
+        return b == null ? null : save(b);
+    }
+
+    /** The front tab, to close, or null when nothing is open. */
+    Close closeFront() {
+        Buffer b = ws.front();
+        return b == null ? null : close(List.of(b));
+    }
+
+    /** The texts a close is saving, each marked saved as it is taken; a tab that has gone is said to be. */
+    Saves saves(Flush m) {
+        List<Save> out = new ArrayList<>(m.tabs().size());
+        for (long id : m.tabs()) {
+            Buffer b = ws.byId(id);
+            out.add(b == null ? new Save(id, "", false) : save(b));
+        }
+        return new Saves(out);
+    }
+
+    /** Whether the document in {@code field} is unsaved now, or null when the field is no document's. */
+    Edited edited(String field) {
+        Buffer b = ws.byField(field);
+        return b == null ? null : new Edited(b.id, b.dirty());
+    }
+
+    /** What to ask {@code MarkText} for the document in {@code field}, or null when its colours are current. */
+    Mark mark(String field, String text, long version) {
+        Buffer b = ws.byField(field);
+        return b == null ? null : b.changed(text, version);
+    }
+
+    /** What to ask {@code ListFolder} for a level the tree wants, or an empty top when no folder is shown yet. */
+    Object wanted(Object parent) {
+        Object wanted = nav.wanted(parent);
+        return wanted != null ? wanted : nav.nothing();
+    }
+
+    /** A file selected in the tree, to open with the keyboard left in the tree; null for a folder. */
+    Open selected(Object item) {
+        return item instanceof Path p && !nav.isFolder(p) ? new Open(p, false) : null;
+    }
+
+    /** The text, taken now and marked saved now: what is written is what the document said when Save was asked for. */
+    private static Save save(Buffer b) {
+        return new Save(b.id, b.takeForSave(), true);
+    }
+
+    /** These tabs, to close in one go: whether any is unsaved is the editor's to know. */
+    private static Close close(List<Buffer> buffers) {
+        List<Long> ids = new ArrayList<>(buffers.size());
+        for (Buffer b : buffers) {
+            ids.add(b.id);
+        }
+        return new Close(ids);
+    }
+
+    // ------------------------------------------------------------------ told by a flow
+
+    /** Where the caret is in the tab now in front. */
+    void position(Fronted f) {
+        Buffer b = ws.byId(f.id());
+        if (b != null) {
+            ui.position(b.position());
         }
     }
 
-    @Subscribe
-    public void marked(Marked m) {
+    /** The caret moved in the document in {@code field}; the status line shows it for the front one. */
+    void caret(String field, int line, int column) {
+        Buffer b = ws.byField(field);
+        if (b != null) {
+            b.caret(line, column);
+            if (b == ws.front()) {
+                ui.position(b.position());
+            }
+        }
+    }
+
+    /** {@code MarkText}'s colours, applied if the document still says what they were worked out for. */
+    void marked(Marked m) {
         Buffer b = ws.byField(m.field());
         if (b != null) {
             b.marked(m);
         }
     }
 
-    // ------------------------------------------------------------------ what the widgets say
-
-    /** The bar's selection moved: the editor hears which file is in front, and the status line where its caret is. */
-    @Subscribe
-    public void tabSelected(Tabs.Selected m) {
-        Buffer b = m.tabs().equals(ws.address()) ? ws.at(m.index()) : null;
-        if (b != null && b.id != front) {
-            front = b.id;
-            ui.position(b.position());
-            fronted.send(new Fronted(b.id));
+    /** Unfold the tree down to a tab's file, or say why not. */
+    void reveal(Path file, String name) {
+        if (!nav.reveal(file)) {
+            ui.status(name + " is not inside the folder shown", false);
         }
     }
 
-    /** One of the tab menu's actions. */
-    @Subscribe
-    public void tabChosen(Tabs.Chosen m) {
-        Buffer b = m.at().equals(ws.address()) && m.item() instanceof Integer i ? ws.at(i) : null;
-        if (b == null) {
-            return;
-        }
-        if (m.action().equals(Workspace.SAVE)) {
-            save(b);
-        } else if (m.action().equals(Workspace.CLOSE)) {
-            close(List.of(b));
-        } else if (m.action().equals(Workspace.CLOSE_OTHERS)) {
-            List<Buffer> rest = new ArrayList<>(ws.all());
-            rest.remove(b);
-            close(rest);
-        } else if (m.action().equals(Workspace.CLOSE_ALL)) {
-            close(ws.all());
-        } else if (m.action().equals(Workspace.REVEAL) && !nav.reveal(b.path)) {
-            ui.status(b.name() + " is not inside the folder shown", false);
-        }
+    /** {@code ListFolder}'s answer, as a level of the tree. */
+    void listed(Listed m) {
+        nav.give(nav.children(m));
     }
 
-    /** A document's text changed: whether it is now unsaved, and its colours. */
-    @Subscribe
-    public void fieldChanged(TextField.Changed m) {
-        Buffer b = ws.byField(m.field());
-        if (b == null) {
-            return;
-        }
-        reportDirty(b);
-        Mark wanted = b.changed(m.text(), m.version());
-        if (wanted != null) {
-            mark.send(wanted);
-        }
-    }
-
-    @Subscribe
-    public void fieldCaret(TextField.Caret m) {
-        Buffer b = ws.byField(m.field());
-        if (b != null) {
-            b.caret(m.line(), m.column());
-            if (b.id == front) {
-                ui.position(b.position());
-            }
-        }
-    }
-
-    /** The path bar was submitted: what the text names is the editor's call. */
-    @Subscribe
-    public void fieldSubmitted(TextField.Submitted m) {
-        if (m.field().equals(nav.pathAddress())) {
-            go.send(new Go(m.text().strip()));
-        }
-    }
-
-    /** The tree wants a level: ask {@code ListFolder}, or answer an empty top when no folder is shown yet. */
-    @Subscribe
-    public void treeWanted(TreeView.ChildrenWanted m) {
-        if (!m.tree().equals(nav.treeAddress())) {
-            return;
-        }
-        Listing wanted = nav.wanted(m.parent());
-        if (wanted != null) {
-            listing.send(wanted);
-        } else {
-            children.send(nav.nothing());
-        }
-    }
-
-    /** A file selected in the tree opens, and the keyboard stays in the tree, so walking it keeps walking. */
-    @Subscribe
-    public void treeSelected(TreeView.Selected m) {
-        if (m.tree().equals(nav.treeAddress()) && m.item() instanceof Path p && !nav.isFolder(p)) {
-            open.send(new Open(p, false));
-        }
+    /** A level with nothing to list: the tree's empty top before a folder is shown. */
+    void given(TreeView.Children level) {
+        nav.give(level);
     }
 
     /** Enter on a folder opens it in place. */
-    @Subscribe
-    public void treeActivated(TreeView.Activated m) {
-        if (m.tree().equals(nav.treeAddress()) && m.item() instanceof Path p && nav.isFolder(p)) {
+    void activated(Object item) {
+        if (item instanceof Path p && nav.isFolder(p)) {
             nav.expand(p);
         }
     }
 
-    /** One of a row's menu actions. */
-    @Subscribe
-    public void treeChosen(TreeView.Chosen m) {
-        if (!m.at().equals(nav.treeAddress()) || !(m.item() instanceof Path p)) {
-            return;
-        }
-        if (m.action().equals(Navigator.OPEN)) {
-            open.send(new Open(p, true));
-        } else if (m.action().equals(Navigator.SHOW)) {
-            go.send(new Go(p.toString()));
-        } else if (m.action().equals(Navigator.COPY_PATH)) {
-            gui.clipboard().set(p.toString());
-        }
+    void revealed(Object item, boolean reached) {
+        nav.revealed(item, reached);
     }
 
-    @Subscribe
-    public void treeRevealed(TreeView.Revealed m) {
-        if (m.tree().equals(nav.treeAddress())) {
-            nav.revealed(m.item(), m.reached());
-        }
+    void copy(Path path) {
+        gui.clipboard().set(path.toString());
     }
 
-    // ------------------------------------------------------------------ what the person did, by chord
-
-    void saveFront() {
-        Buffer b = ws.front();
-        if (b != null) {
-            save(b);
-        }
-    }
-
-    /** The text, taken now and marked saved now: what is written is what the document said when Save was asked for. */
-    private void save(Buffer b) {
-        save.send(new Save(b.id, b.takeForSave(), true));
-        reportDirty(b);
-    }
-
-    void closeFront() {
-        Buffer b = ws.front();
-        if (b != null) {
-            close(List.of(b));
-        }
-    }
-
-    /** Ask the editor to close these tabs, in one message: whether any is unsaved is the editor's to know. */
-    private void close(List<Buffer> buffers) {
-        List<Long> ids = new ArrayList<>(buffers.size());
-        for (Buffer b : buffers) {
-            ids.add(b.id);
-        }
-        close.send(new Close(ids));
-    }
+    // ------------------------------------------------------------------ what a chord does to the view alone
 
     void cycle(int delta) {
         ws.cycle(delta);
@@ -403,13 +345,6 @@ final class View {
             gui.zoomOut();
         } else {
             gui.resetZoom();
-        }
-    }
-
-    /** Tell the editor when a document went unsaved, or came back to what is on disk. */
-    private void reportDirty(Buffer b) {
-        if (b.dirtyChanged()) {
-            edited.send(new Edited(b.id, b.dirty()));
         }
     }
 }

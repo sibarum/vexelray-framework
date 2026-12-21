@@ -9,13 +9,19 @@ changing anything, and its *Messages* section before adding a part.
 
 - **Two modules.** `${artifactId}-core` is the controller: `Editor.java`, which makes every decision as declared steps
   on one state, and the jobs that touch the disk. `${artifactId}-gui` is the view and the framework integration:
-  `View.java`, a `@View` on the GUI thread that shows what the editor decides and tells it what the person did, and
-  everything about the window. Run every `mvn` command from this folder, the parent of both.
+  `View.java`, a `@View` on the GUI thread that shows what the editor decides, the flows that carry what the person
+  does (`EditorFlows.java`, `NavigatorFlows.java`), and everything about the window. Run every `mvn` command from
+  this folder, the parent of both.
 - **The parts talk by messages, and nothing else.** Every message is a record in its feature's own file in `-core`
   (`EditorMessages.java`, `FileMessages.java`, ...), and a new feature gets a new file rather than a section of
   another's. A part never holds another part across lanes (the processor refuses it), so a new feature is a message,
-  a mailbox (`@Subscribe`) where it arrives, and a `@Publishes` where it is sent. If message passing is awkward for something,
-  stop and say so rather than reaching around it with a shared object or a callback.
+  a mailbox (`@Subscribe`) where it arrives, and a `@Publishes` where it is sent. If message passing is awkward for
+  something, stop and say so rather than reaching around it with a shared object or a callback.
+- **What the person does is a flow**, never a view's `@Subscribe` on a widget or a `Sender` of its own (the processor
+  notes the first). A `@Flows` class has one static method per interaction: what starts it (a widget's message, by the
+  widget's address), then each step, run where it belongs: `Flow.read` asks the view what only it knows, `Flow.tell`
+  has it show something, `Flow.step` runs one of the editor's steps, `Flow.work` asks a job, and a wait holds the run
+  for the person or the clock. README's *Flows* has one whole; the worked examples have a recipe for each kind.
 - **Disk and anything else slow is a `@Job`**: a request on a topic, a reply on another, run on the offload lane. What
   can go wrong is a field of the reply, never a throw.
 - **`Recipes.java`** is what `-gui` builds: one `@Provides` method per part. `${className}AppWiring` is generated from
@@ -24,12 +30,13 @@ changing anything, and its *Messages* section before adding a part.
   shows what is built in which phase.
 - **The editor's state changes only by its steps.** Everything it knows is one immutable `Editor.State` on a ledger,
   and a step is a static method `(state, message, out) → next state`, declared in `Editor`'s constructor and run on
-  each message it hears (`.on(topic, step)`). A step sends through its `Out` and never touches the disk, waits,
-  or reads anything but its state and its message: the processor refuses one that does, and says what to do instead.
-  A new decision is a new step; a new thing the editor is in the middle of is a component of `State` (its
-  `@Withers` gives it a `with…` with nothing else to edit), not a field of
-  `Editor`. Something that waits on the person or the disk is a chain (closing is the example): its step holds the
-  run and a later step resumes it.
+  each message it hears (`.on(topic, step)`), or declared by a flow (`Flow.step(State.class, Editor::open)`), which
+  hands the builder to the constructor with its steps already on it. A step sends through its `Out` and never
+  touches the disk, waits, or reads anything but its state and its message: the processor refuses one that does, and
+  says what to do instead. A new decision is a new step; a new thing the editor is in the middle of is a component of
+  `State` (its `@Withers` gives it a `with…` with nothing else to edit), not a field of `Editor`. Something that waits
+  on the person or the disk is a flow (closing tabs is the example) or, where nothing the person does starts it, a
+  chain (quitting): its step holds the run and a later step resumes it.
 - **`-core`'s `Core.java` lists its components and jobs.** The processor compiling `-gui` cannot see `-core`'s
   sources, so a component or job missing from that list is never built, with no error. Add every new one there. A
   component that takes an `Inbox` runs on the framework's logic lane and hears through it, never through `@Subscribe`.
@@ -56,9 +63,9 @@ them even when a shortcut looks harmless:
   a GraalVM native image, and the framework's wiring is generated at compile time so that nothing needs reflection.
 - **Nothing in the frame loop allocates, logs or blocks.** No disk, no network, no locks there.
 - **Vulkan, the window and present stay on the main thread.** The editor runs on the logic lane, the view (a
-  `@View`) on the GUI thread in each frame, and disk work is a job on the offload lane. The view only shows and tells:
-  a widget says what it did as a message, and a chord or menu item is declared with the message it sends, so no code
-  of yours runs at a click. README's *Threading, in one paragraph* is the whole model. Jobs are in no order at all,
+  `@View`) on the GUI thread in each frame, and disk work is a job on the offload lane. The view only shows and answers:
+  a widget says what it did as a message, which starts a flow, and a chord or menu item is declared with the message it
+  sends, so no code of yours runs at a click. README's *Threading, in one paragraph* is the whole model. Jobs are in no order at all,
   so never write code that needs one job's answer to arrive before another's.
 - **All input comes through tactroller.** No polling the OS keyboard, and no native listener of your own.
 - **Log through `sibarum.probe.Log`**, as `Log.of("${appName}.<area>")`. stdout is for lines another program parses

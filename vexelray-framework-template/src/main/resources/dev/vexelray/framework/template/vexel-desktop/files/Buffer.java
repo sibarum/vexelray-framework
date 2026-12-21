@@ -18,11 +18,11 @@ import java.nio.file.Path;
  * and {@code clean()}): the history already knows which state was last saved, so this keeps no flag of its own for
  * that beyond the one case the history cannot express, a save that did not land.
  *
- * <h2>It hears its field, through the view</h2>
+ * <h2>It hears its field, through a flow</h2>
  *
  * <p>The field says what it did on its own topics, addressed by its name ({@code TextField.CHANGED},
- * {@code TextField.CARET}), and the view hands each to the buffer it is about. Nothing calls back into this: it is
- * told, and it answers with what to send, so the view does the sending.
+ * {@code TextField.CARET}), and a flow on every document's address ({@code EditorFlows}) has the view read or tell the
+ * buffer it is about. Nothing calls back into this: it is told, and it answers with what a flow goes on with.
  *
  * <h2>Colours, off the GUI thread</h2>
  *
@@ -33,6 +33,9 @@ import java.nio.file.Path;
  */
 final class Buffer implements AutoCloseable {
 
+    /** The stem every document's field is named under: {@code buffer.<id>}, so its address is {@code main.buffer.<id>}. */
+    static final String BUFFER = "buffer.";
+
     final long id;
     final Path path;
     final TextField field;
@@ -41,12 +44,16 @@ final class Buffer implements AutoCloseable {
     private final Markdown.Style markup;
     /** The version of the field's last change, which a colouring has to match. */
     private long version = -1;
-    /** The text the colours were last asked for, so a change that only moved the colours asks nothing. */
+    /**
+     * The text the colours on screen were worked out for, so a change that only moved the colours asks nothing. Set
+     * when an answer is applied and not when it is asked: a newer change cuts the run that asked (RESTART), and its
+     * answer never comes, so a text only asked for may still be uncoloured.
+     */
     private String marked;
+    /** The text last asked for, which {@link #marked} becomes when its answer is applied. */
+    private String asked;
     /** A save took the bytes and then failed, so the document is unsaved whatever the history's mark says. */
     private boolean unsavedWrite;
-    /** Whether the editor was last told this is unsaved. */
-    private boolean said;
     /** Where the caret is, 1-based, for the status line when this comes to the front. */
     private int line = 1;
     private int column = 1;
@@ -57,8 +64,9 @@ final class Buffer implements AutoCloseable {
         this.path = path;
         this.markup = markup;
         // A document: its past is its own, so Ctrl+Z in one file never reaches into another, and its save mark
-        // says whether this file is saved rather than whether the window is. Named, so its messages say which.
-        this.field = new TextField(gui, "").name("buffer-" + id).history(new History()).multiline(true)
+        // says whether this file is saved rather than whether the window is. Named under one stem, so its
+        // messages say which, and one flow starts on every document's (EditorFlows, keyed by the address).
+        this.field = new TextField(gui, "").name(BUFFER + id).history(new History()).multiline(true)
                 .lineNumbers(true).wordWrap(true);
         field.node().width(Length.FILL).height(Length.FILL).font(Type.MONO).textSize(Type.CODE);
 
@@ -84,13 +92,17 @@ final class Buffer implements AutoCloseable {
         if (markup == null || now.equals(marked)) {
             return null;
         }
-        marked = now;
+        asked = now;
         return new Mark(address(), now, at, markup);
     }
 
     /** {@code MarkText}'s answer: applied only if the field still says the text it was worked out for. */
     void marked(Marked m) {
-        if (m.version() == version && !m.spans().equals(field.spans())) {
+        if (m.version() != version) {
+            return;
+        }
+        marked = asked;
+        if (!m.spans().equals(field.spans())) {
             field.setSpans(m.spans());
         }
     }
@@ -111,15 +123,6 @@ final class Buffer implements AutoCloseable {
         return unsavedWrite || !field.history().clean();
     }
 
-    /** Whether {@link #dirty} differs from what the editor was last told; it is remembered as told. */
-    boolean dirtyChanged() {
-        boolean now = dirty();
-        if (now == said) {
-            return false;
-        }
-        said = now;
-        return true;
-    }
 
     /**
      * The text to write, and the history marked clean at this point, before the write and not after it. Typing that

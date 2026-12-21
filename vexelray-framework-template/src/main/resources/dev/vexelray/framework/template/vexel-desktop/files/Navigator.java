@@ -44,6 +44,10 @@ import java.util.Set;
  */
 final class Navigator {
 
+    /** The path bar's name and the tree's: their messages carry {@code main.path} and {@code main.files}. */
+    static final String PATH = "path";
+    static final String TREE = "files";
+
     /** The rows' menu actions, by the id {@code TreeView.CHOSEN} carries back. */
     static final String OPEN = "open";
     static final String SHOW = "show-folder";
@@ -65,11 +69,11 @@ final class Navigator {
         this.gui = gui;
         this.motion = motion;
 
-        path = new TextField(gui, "").name("path");
+        path = new TextField(gui, "").name(PATH);
         path.node().width(Length.FILL).font(Type.UI).textSize(Type.SMALL);
         gui.landmark(Landmarks.PATH, path.node());
 
-        tree = new TreeView<Path>(gui, "files").motion(motion.arrival)
+        tree = new TreeView<Path>(gui, TREE).motion(motion.arrival)
                 .action(MenuAction.of(OPEN, "›", "Open"))
                 .action(MenuAction.of(SHOW, "»", "Show this folder"))
                 .action(MenuAction.of(COPY_PATH, "Copy path"));
@@ -137,6 +141,11 @@ final class Navigator {
             }
         }
         return new TreeView.Children(treeAddress(), listed.roots() ? null : listed.dir(), entries);
+    }
+
+    /** Give the tree a level it asked for: a flow's answer, on the GUI thread. */
+    void give(TreeView.Children level) {
+        tree.children(level);
     }
 
     /** An empty top level, for a tree that asks before a folder is shown. */

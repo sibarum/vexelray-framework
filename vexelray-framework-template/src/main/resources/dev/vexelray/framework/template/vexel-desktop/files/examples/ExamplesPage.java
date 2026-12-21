@@ -50,7 +50,7 @@ final class ExamplesPage implements ExamplesList {
         list = new ListView<Example>(gui, 2.25f, (nodes, e) -> nodes.text(e.question())
                 .textSize(Length.rem(0.8125f))
                 .padding(Length.ZERO, Length.rem(0.75f)))
-                .name("list");
+                .name(LIST);
         list.node().width(Length.FILL).height(Length.FILL).background(Role.PANEL);
         gui.landmark(ExamplesWindow.LIST, list.node());
 
@@ -94,8 +94,7 @@ final class ExamplesPage implements ExamplesList {
 
     @Override
     public void chosen(ListView.Selected m) {
-        if (m.list().equals(list.address()) && m.chosen().size() == 1
-                && m.chosen().iterator().next() instanceof Example e) {
+        if (m.chosen().size() == 1 && m.chosen().iterator().next() instanceof Example e) {
             show(e);
         }
     }

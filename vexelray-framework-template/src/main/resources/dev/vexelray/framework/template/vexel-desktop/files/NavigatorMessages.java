@@ -7,8 +7,8 @@ import java.util.List;
 
 /**
  * The navigator: the path bar and the folder's tree, in {@code -gui}'s {@code Navigator}. Which folder it shows is
- * the {@link Editor}'s call, asked with {@link Go} and told with {@link ShowFolder}; what is in each level the view
- * asks {@link ListFolder} for itself, since nothing about it needs deciding.
+ * the {@link Editor}'s call, decided by its {@code go} step on a {@link Go} and told with {@link ShowFolder}; what is in
+ * each level a flow asks {@link ListFolder} for and tells the view, since nothing about it needs deciding.
  *
  * <p>Each record sits beside its topic, and the topic is named by the record's type, so a part refers to it by the
  * type alone. Each record crosses as itself (README, <i>Messages</i>).
@@ -20,9 +20,10 @@ public final class NavigatorMessages {
 
     // ------------------------------------------------------------------ the view and the editor
 
-    /** The path bar was submitted, or the navigator asked to show a folder: what the text names is the editor's call. */
-    public static final Topic<Go> GO_TOPIC = Topic.edge(Go.class);
-
+    /**
+     * The path bar was submitted, or the navigator asked to show a folder: what the text names is the editor's call.
+     * No topic: a flow in {@code -gui} ({@code NavigatorFlows}) hands it to the editor's {@code go} step.
+     */
     public record Go(String text) {
     }
 
@@ -32,7 +33,7 @@ public final class NavigatorMessages {
     public record ShowFolder(Path path) {
     }
 
-    // ------------------------------------------------------------------ the view and its job
+    // ------------------------------------------------------------------ the tree and its job, through a flow
 
     /** List one level of the navigator's tree ({@link ListFolder}): the folder shown's, or a folder in it. */
     public static final Topic<Listing> LISTING_TOPIC = Topic.edge(Listing.class);
