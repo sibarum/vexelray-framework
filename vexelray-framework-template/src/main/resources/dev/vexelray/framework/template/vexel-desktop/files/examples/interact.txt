@@ -1,0 +1,33 @@
+# The interact example, driven as a person would: open the Examples window, drag the slider, type a search, answer a
+# question and measure a row. Run from the project's folder:
+#   ottermate --script checks/interact.txt --launch mvn.cmd compile exec:exec -Dautomation=0
+# (mvn, not mvn.cmd, off Windows). It stops at the first step that fails; the screenshot is the last thing it does.
+
+settle
+key F1
+settle
+window examples
+settle
+
+# A drag is one run: each move told as it comes, the release its end.
+drag interact.level by 6em,0
+await interact.dragged Dropped
+
+# The search restarts on each keystroke, and runs once the typing stops.
+click interact.search
+type cat
+await interact.searched cat
+
+# The question waits for the first of its two buttons.
+click interact.delete
+await interact.asked Delete
+click interact.keep
+await interact.asked Kept
+
+# Each row's run is its own.
+click interact.row.1
+await interact.measured.1 files
+
+# Words fade from one to the next, so let the last change finish before the picture.
+settle
+shot interact.png

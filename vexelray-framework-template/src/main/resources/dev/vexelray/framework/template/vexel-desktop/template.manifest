@@ -136,7 +136,7 @@ slot modules
     kind      text
     required  no
     preset    all
-    help      which modules to include: all, none, or their names (examples, later); one comes with those it requires
+    help      which modules to include: all, none, or their names (examples, later, interact); one comes with those it requires
 
 # ---- the modules -----------------------------------------------------------------------
 #
@@ -153,6 +153,10 @@ module examples
 
 module later
     about     do something later, or once the typing stops: a chain's NONE within a time
+    requires  examples
+
+module interact
+    about     interactions as flows: a drag, search as you type, confirm or cancel, one run per row
     requires  examples
 
 # ---- worked out rather than asked for ------------------------------------------------
@@ -311,6 +315,18 @@ file ${artifactId}-gui/src/main/java/${packagePath}/examples/later/LaterView.jav
 file ${artifactId}-gui/src/test/java/${packagePath}/LaterWindowTest.java                   from examples/LaterWindowTest.java in later when tests
 file checks/later.txt                                                                       from examples/later.txt          in later
 part EXAMPLES.md rows                                                                       from examples/later-row.md       in later
+
+# Interactions as flows: a drag, search as you type, confirm or cancel, one run per row (flows-first P5).
+#
+file ${artifactId}-core/src/main/java/${packagePath}/core/examples/interact/InteractMessages.java from examples/InteractMessages.java in interact
+file ${artifactId}-core/src/main/java/${packagePath}/core/examples/interact/MeasureFolder.java    from examples/MeasureFolder.java    in interact
+file ${artifactId}-gui/src/main/java/${packagePath}/examples/interact/InteractParts.java          from examples/InteractParts.java    in interact
+file ${artifactId}-gui/src/main/java/${packagePath}/examples/interact/InteractNodes.java          from examples/InteractNodes.java    in interact
+file ${artifactId}-gui/src/main/java/${packagePath}/examples/interact/InteractView.java           from examples/InteractView.java     in interact
+file ${artifactId}-gui/src/main/java/${packagePath}/examples/interact/Interactions.java           from examples/Interactions.java     in interact
+file ${artifactId}-gui/src/test/java/${packagePath}/InteractWindowTest.java                   from examples/InteractWindowTest.java in interact when tests
+file checks/interact.txt                                                                    from examples/interact.txt       in interact
+part EXAMPLES.md rows                                                                       from examples/interact-row.md    in interact
 
 # ---- what it will not build without ---------------------------------------------------
 #

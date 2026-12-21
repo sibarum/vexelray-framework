@@ -174,6 +174,49 @@ The record is the runtime's flows plan, §7.9. What it means for an application 
 - **The witness is `DragWitnessTest`**, in this repo's acceptance suite. It drags a slider one frame per move, reads
   the probe's CSV, and asserts that the drag is one run and that no move is told a pass late.
 
+### 5.4 What P5 has found so far (2026-12-20, in progress)
+
+P5 started with the parts that do not wait on the runtime's F6 (a ledger's step in a flow): the recipes and FFQ1's
+note. F6 landed the same day, so the template's editor is next. Each finding below is a technical question settled
+here, with its reason.
+
+- **The runtime read every widget state as an edge.** It reads a topic's kind from its initializer, and a topic
+  compiled in another module reaches it as a class file with none, so `TextField.Changed`, `Tabs.Selected` and
+  `Slider.Changed` all read as edges. P3's check, *a flow starts on a state only to follow it*, never fired for a
+  widget. Fixed where the topics are: vexelray-gui marks its 28 keyed state topics `@TopicKind(KEYED_STATE)`, which is
+  what the annotation is for, and gui-core takes `vexelray-runtime-api` for it. *Why that edge is acceptable:* the
+  artifact is annotations with no dependencies, so no lane or bus reaches the GUI through it, which is D14's concern in
+  [runtime-migration.md](runtime-migration.md). The bootstrap order already builds the runtime first.
+- **A flow may start on a state under `RESTART`.** With states read as states, search as you type
+  (`Flow.on(TextField.Changed.class, …)`, which `Retrigger.RESTART`'s javadoc names as its use) was refused. *Why it is
+  allowed:* a state means its latest value, and `RESTART` gives the latest change the run and cuts the one before.
+  `IGNORE` would drop the latest. `QUEUE` and `MANY` would treat folded values as events, each promised a run that some
+  never get. So a state trigger is allowed under `RESTART`, or when the flow follows the state as a stream (P3).
+- **A told link of its own passes on what it took.** "A told step ends its run" (runtime flows plan §7.4) made *show
+  that it is working, then work* unwritable, and that is every save and every request. Now a `tell` that is its link's
+  only step lets the run go on with what came before, unchanged, as a `play` does. It still waits for nothing, which
+  was the reason for the old rule. A told alternative, such as `.or(Invalid.class, tell(…))`, is a branch that reports
+  and ends its run, as before. The runtime's own save-flow test found that distinction: passing `Invalid` on would
+  have carried a failure into the next link.
+- **FFQ1's "warning" is a note.** The runtime's processor reports anything short of an error as a note, so the GUI
+  profile's `widgetEdgesAreFlows` is a note on a view's `@Subscribe` to any of vexelray-gui's own messages. It names the
+  flow to write, with `RESTART` for a state. It is a note rather than an error because it is safe code. A component's
+  mailbox is not noted, since it hears across a lane, not by routing on the GUI thread.
+- **The recipes are the template's `interact` example** (`-gui` `examples/interact/Interactions.java`), one flow per
+  row of §2: a drag (`during`/`until`), search as you type (`RESTART` with a `none` quiet wait), confirm or cancel
+  (`any` over two addresses), and one run per row (`keyedByAddress`, a decision and a job). Its view has no
+  `@Subscribe` and no `Sender`. Every module set of the template builds with its own tests (`ModuleMatrixTest`), and
+  `checks/interact.txt` drove all four in a real window: "dropped at 0.90 after 8 moves, in one run", one search after
+  the typing stopped, "Kept", and the second row measured while the first stayed untouched.
+- **A `@Flows` class outside the wiring's package needs public steps**, and today only javac says so, in the
+  generated file. Written down in [TODO.md](../TODO.md) for the processor to refuse it at the step.
+- **A gap the recipes found: a step after a wait cannot name its run's trigger.** A row's "done" after a quiet wait
+  gets a `Quiet`, not the row. The per-row recipe avoids it, because its job's reply names the row, so this is not
+  blocking. It is written down for when a recipe needs it.
+
+Still to do for P5: the template's editor (`View`, and `Editor` through F6's `Flow.step`) and the `later` example
+rewritten flows first. Then a generated project has no hand-written `Sender` or `@Subscribe` for interaction.
+
 ## 6. Questions, ruled
 
 - **FFQ1: Replace or layer. Closed (the author, 2026-12-20): flows replace `@Subscribe` and `Sender` for

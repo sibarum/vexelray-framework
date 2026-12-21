@@ -1,7 +1,9 @@
 package dev.vexelray.framework.profile;
 
+import dev.vexelray.runtime.model.Channel;
 import dev.vexelray.runtime.model.Entry;
 import dev.vexelray.runtime.model.Generator;
+import dev.vexelray.runtime.model.Mailbox;
 import dev.vexelray.runtime.model.Model;
 import dev.vexelray.runtime.model.Param;
 import dev.vexelray.runtime.model.Part;
@@ -236,7 +238,46 @@ public class GuiProfile implements Profile {
 
     @Override
     public List<Rule> rules() {
-        return List.of(GuiProfile::shellIsTheFrameworks, GuiProfile::closeIsAnswered);
+        return List.of(GuiProfile::shellIsTheFrameworks, GuiProfile::closeIsAnswered, GuiProfile::widgetEdgesAreFlows);
+    }
+
+    /**
+     * A view's mailbox on one of vexelray-gui's own messages, a widget saying what the person did (a press, a submit, a
+     * menu's choice, a selection, a field's text), is an interaction written outside a flow: a note naming the flow to
+     * write (flows-first FFQ1). Its rows are what the Inspector cannot fold into an interaction, and a view hearing a
+     * widget's message is the routing by address that a flow's trigger does for it. A widget's state is folded to its
+     * latest in a frame, so the flow named for one restarts on each change (the runtime refuses a state trigger under
+     * any other policy, unless the flow follows it as a stream).
+     *
+     * <p>A note, not an error: it is safe code, and a check never refuses safe code. A component that is not a view is
+     * not noted: it hears across a lane, which is not routing by address on the GUI thread.
+     */
+    static void widgetEdgesAreFlows(Model model, java.util.function.Consumer<Problem> report) {
+        for (Part p : model.parts()) {
+            if (!(p instanceof Part.Component c) || !c.view()) {
+                continue;
+            }
+            for (Mailbox m : c.mailboxes()) {
+                if (!model.environment().viewOwns(m.payload())) {
+                    continue;
+                }
+                List<Channel> channels = model.channelsOf(m.payload());
+                if (channels.size() != 1) {
+                    continue;
+                }
+                String what = m.payload().simple();
+                String policy = channels.get(0).state()
+                        ? ".retrigger(Retrigger.RESTART), since " + what + " is a state and only its latest is sure"
+                                + " to arrive"
+                        : "and the .retrigger policy a second one meets";
+                report.accept(new Problem(false, m.where(), c.name() + "." + m.method() + "() hears " + what
+                        + ", a widget's own message: that is an interaction, and an interaction is a flow (flows-first"
+                        + " FFQ1). Write it in a @Flows class beside the view, starting on the widget by its address,"
+                        + " Flow.on(" + what + ".class, \"<tree>.<widget>\"), with tell(" + c.type().simple()
+                        + ".class, ...) for what the view shows, " + policy + ". The template's EXAMPLES.md has a"
+                        + " recipe for each kind"));
+            }
+        }
     }
 
     /**

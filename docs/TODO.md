@@ -38,10 +38,16 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
       stream until an end (FFQ2), and the Inspector shows interactions, one per run, with everything else folded to a
       line per source (FFQ3). **Why this blocks v1** (FFQ4): FFQ1's warning is a new diagnostic on code that compiled,
       and the generated project is application code, so a template that moved from senders to flows after v1 is the
-      refactor v1 promises away. P0 to P3 are done (2026-12-20). Left:
-      P5 (the template and recipes). P4 (the
+      refactor v1 promises away. P0 to P3 are done (2026-12-20). P5 is under way: the recipes (the template's
+      `interact` example) and FFQ1's note are built (flows-first §5.4). Left of P5: the template's editor (`View`, and
+      `Editor` through the runtime's F6 `Flow.step`) and the `later` example, written flows first. P4 (the
       Inspector) and P6 (the witnesses) do not block. `play` (F4, needing bindings B3) is cut from P5 rather than
       holding v1, since a new step kind is additive.
+- [ ] **A `@Flows` class outside the wiring's package needs public steps, and only javac says so** (found by P5's
+      `interact` example, 2026-12-20). The generated wiring, in the application's top package, calls each step and
+      names each outcome record, so a package-private one fails as javac errors in the generated file. The runtime's
+      processor should refuse it at the step, by name, with the fix ("make `Interactions.moved` public"). It is a
+      compile error either way, but this one is in generated code, which an application author should never need to read.
 
 - [ ] **Geometry is written in `Length` and read back in four kinds of px** (mostly upstream, `vexelray-gui`).
       Audited in [units.md](units.md) (2026-10-05), from the text editor's FN-20. There is no public em basis,

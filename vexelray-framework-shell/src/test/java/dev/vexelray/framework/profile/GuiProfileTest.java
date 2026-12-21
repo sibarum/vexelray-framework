@@ -44,7 +44,41 @@ final class GuiProfileTest {
         assertTrue(errors(c).stream().anyMatch(e -> e.contains(fragment)), c.toString());
     }
 
+    static List<String> notes(Compiled c) {
+        return c.notes().stream().map(d -> d.getMessage(Locale.ROOT)).toList();
+    }
+
     // --- views ------------------------------------------------------------------------------------------------
+
+    /**
+     * FFQ1: a view's mailbox on a widget's message is noted, naming the flow to write, a restarting one for a state
+     * (read as one from the widget's class file, by its @TopicKind); a component's is not, as it hears across a lane.
+     */
+    @Test
+    void aViewHearingAWidgetIsNotedWithTheFlowToWrite() {
+        Compiled c = compile(APP, IMPORTS + """
+                @View
+                public final class Panel {
+                    public Panel(dev.vexelray.gui.core.Gui gui) {}
+                    @Subscribe public void pressed(dev.vexelray.gui.widget.Button.Pressed p) {}
+                    @Subscribe public void typed(dev.vexelray.gui.widget.TextField.Changed m) {}
+                }
+                """, IMPORTS + """
+                @Component
+                public final class Counter {
+                    @Subscribe public void pressed(dev.vexelray.gui.widget.Button.Pressed p) {}
+                }
+                """);
+        assertTrue(c.ok(), c.toString());
+        List<String> flows = notes(c).stream().filter(n -> n.contains("an interaction is a flow")).toList();
+        assertEquals(2, flows.size(), c.toString());
+        String pressed = flows.stream().filter(n -> n.startsWith("Panel.pressed() hears Pressed, a widget's")).findAny()
+                .orElseThrow();
+        assertTrue(pressed.contains("Flow.on(Pressed.class, \"<tree>.<widget>\")"), pressed);
+        assertTrue(pressed.contains("the .retrigger policy a second one meets"), pressed);
+        String typed = flows.stream().filter(n -> n.startsWith("Panel.typed() hears Changed")).findAny().orElseThrow();
+        assertTrue(typed.contains(".retrigger(Retrigger.RESTART), since Changed is a state"), typed);
+    }
 
     /** A view hears a widget's message on the GUI thread, by the channel the widget declares on itself (T7.4). */
     @Test

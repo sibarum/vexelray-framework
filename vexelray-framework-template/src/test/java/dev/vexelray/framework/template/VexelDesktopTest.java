@@ -480,8 +480,8 @@ class VexelDesktopTest {
      */
     @Test
     void theBaseEachModuleAloneAndAllArePlannedWhole() {
-        assertEquals(List.of("none", "examples", "all"), template().matrix(),
-                "later requires examples and nothing else, so later alone is all");
+        assertEquals(List.of("none", "examples", "later", "interact", "all"), template().matrix(),
+                "later and interact each require examples and nothing else: each alone, and both as all");
         for (String answer : template().matrix()) {
             Blueprint blueprint = blueprint(Map.of(Template.MODULES, answer));
             for (Blueprint.Entry entry : blueprint.entries()) {

@@ -1,0 +1,1 @@
+| A drag, search as you type, confirm or cancel, one run per row: an interaction as a flow | `-gui` `examples/interact/` (`Interactions`), `-core` `examples/interact/` | `InteractWindowTest` | `checks/interact.txt` |
