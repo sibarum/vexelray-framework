@@ -685,11 +685,11 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
 Additive: a constructor parameter with a default, a test, a deletion that changes no behaviour, a new
 module behind a seam that already exists. Worth doing, and none of it waits for the freeze.
 
-- [ ] **Flows first, what is left: the Inspector (P4) and the witnesses (P6)**
+- [ ] **Flows first, what is left: the witnesses (P6)**
       ([plans/flows-first.md](plans/flows-first.md)). What blocked v1 is done (2026-12-20): flows replace
       `@Subscribe` and `Sender` for interaction (FFQ1), a run hears a stream (FFQ2), the template and both examples
-      are written flows first (P5), and a window's close is asked of a flow (§5.5). These two are additive: the
-      Inspector showing one interaction per run (FFQ3), and the witnesses rebuilt on flows. `play` (F4, needing
+      are written flows first (P5), and a window's close is asked of a flow (§5.5). The Inspector shows one
+      interaction per run (P4, 2026-12-22). What is left is additive: the witnesses rebuilt on flows. `play` (F4, needing
       bindings B3) was cut from P5 for the same reason: a new step kind adds.
 - [ ] **What writing the template's editor as flows left rough** (flows-first §5.4, 2026-12-20). Each is additive:
       - *The keymap is the last `Sender`*: a chord is declared with `keys.action(...).sends(sender, message)`. A

@@ -1,8 +1,8 @@
 # Flows first: an application is its parts and its flows
 
-*The design record. FFQ1–FFQ5 are ruled (§6); P0 to P3 and P5 are done (§5.1–§5.4). P4 and P6 are left, and block nothing.*
+*The design record. FFQ1–FFQ5 are ruled (§6); P0 to P5 are done (§5.1–§5.6). P6 is left, and blocks nothing.*
 
-Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6), and FFQ5 the same day during P5. P0 to P3 done the same day (§5.1–§5.3), and P5 (§5.4).**
+Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6), and FFQ5 the same day during P5. P0 to P3 done the same day (§5.1–§5.3), and P5 (§5.4). P4 done 2026-12-22 (§5.6).**
 
 **The ask** (the author, 2026-12-20): use the runtime's flow library as the primary interactivity primitive. *"You
 define your components, then define their flows, and everything else is generated automatically."* It will also make
@@ -295,6 +295,28 @@ view's answer is emptied; `EditorTest` has a close and a quit that the editor ha
   hears of it a read and a step later, and runs of different flows keep no order between them (§5.4). Any decision
   that must be exact at the moment the person asks is made from what the view says then. The editor still keeps its
   own marks for the tab titles and the caption, where a frame's lag is not a loss.
+
+### 5.6 P4, done: what it found (2026-12-22)
+
+P4 began with a recorded GUI run, as §5.2 asked: the calculator's explorer buttons, pressed under automation.
+
+- **The run's cause reaches the draw.** A press of Zoom in is one cause from its `begins` row through the tell, the
+  view's five changes and the `draw.ran` row that showed them. Reset, a played step, keeps its run across the
+  timeline's threads: 13 draws name it. So §5.2's *not checked on the GUI* is checked, and nothing had to change.
+- **The fold is built**, vexelray-inspector's `Interactions` (`-core`), tested on excerpts of real recordings (the
+  calculator, `DragWitnessTest`, the text editor, a restarted flow of the runtime's). It is a field of the
+  bench's model, so it rewinds with the cursor, and the Interactions card shows it. A text editor recording of 72,190 rows folds to 13 interactions, in 44 ms.
+- **Two things no row said** are said now, by the runtime: a decision's method (`decide#1.ask`; it sends nothing, so no
+  send names it), and what a run ended with (`flow <flow>`, `ended <type> <id>`). A run whose last step gives nothing
+  ends `Stopped`, and one whose last step is played ends with the value it was given, a `Button.Pressed` say.
+- **Its done-when is met**, on a recording of the calculator under automation: its four presses are four interactions,
+  nothing is expanded, and the rest is a line a source. The recording was played back, not attached to live.
+- **An open run's steps have places of their own** under the list, not lines inside it: nothing in the list moves when
+  one opens. A step's rows are the Events card's, around the cursor the click put on it.
+- **A tell is heard after its run ends.** The run's own time is not when the person saw it; the draw that names the
+  run is.
+- **Most rows outside every run are in no cause at all**, not in a timer's or an input's: 56,347 of that recording's
+  are the main thread's. The collapsed lines must name threads as well as sources, or the largest share goes unsaid.
 
 ## 6. Questions, ruled
 
