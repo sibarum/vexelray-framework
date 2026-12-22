@@ -685,12 +685,6 @@ application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) order
 Additive: a constructor parameter with a default, a test, a deletion that changes no behaviour, a new
 module behind a seam that already exists. Worth doing, and none of it waits for the freeze.
 
-- [ ] **Flows first, what is left: the witnesses (P6)**
-      ([plans/flows-first.md](plans/flows-first.md)). What blocked v1 is done (2026-12-20): flows replace
-      `@Subscribe` and `Sender` for interaction (FFQ1), a run hears a stream (FFQ2), the template and both examples
-      are written flows first (P5), and a window's close is asked of a flow (§5.5). The Inspector shows one
-      interaction per run (P4, 2026-12-22). What is left is additive: the witnesses rebuilt on flows. `play` (F4, needing
-      bindings B3) was cut from P5 for the same reason: a new step kind adds.
 - [ ] **What writing the template's editor as flows left rough** (flows-first §5.4, 2026-12-20). Each is additive:
       - *The keymap is the last `Sender`*: a chord is declared with `keys.action(...).sends(sender, message)`. A
         `sends(topic, message)` would leave an application holding no sender at all.
@@ -700,6 +694,14 @@ module behind a seam that already exists. Worth doing, and none of it waits for 
         name widgets in `-gui`, so each repeats the flows' links. A change to a flow made in one and not the other
         would pass both. The processor could write, beside the wiring, each flow's links over `-core`'s steps for a
         test to build, or the flows could be split at the widget.
+      - *A node's own event can't start a flow* (flows-first §5.7, the calculator's FN-11). A double-click, a drag or a
+        wheel heard with `gui.hear(node, NodeEvent...)` runs code and publishes nothing, so the interaction is a callback
+        and the Inspector does not show it. A named node could publish its events with its address, as a widget does.
+      - *A flow on an address no widget answers to says nothing* (flows-first §5.8, the text editor's FN-21). It
+        compiles and starts, and the control does nothing. The framework could compare the addresses with the trees'
+        names once they are built, and log each that has no widget.
+      - *A told step needs an adapter* (`static void x(View v, M m)`), one a flow, in every application: a reference to
+        the view's own method would remove most of them.
       - *A public step in a `@Flows` class is part of the application's API by accident.* The wiring calls it from the
         top package. Generating the wiring's calls into the flows' own package would let them be package-private.
 

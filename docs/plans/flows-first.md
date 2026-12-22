@@ -1,8 +1,8 @@
 # Flows first: an application is its parts and its flows
 
-*The design record. FFQ1–FFQ5 are ruled (§6); P0 to P5 are done (§5.1–§5.6). P6 is left, and blocks nothing.*
+*The design record. FFQ1–FFQ5 are ruled (§6); all of it, P0 to P6, is done (§5.1–§5.8).*
 
-Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6), and FFQ5 the same day during P5. P0 to P3 done the same day (§5.1–§5.3), and P5 (§5.4). P4 done 2026-12-22 (§5.6).**
+Status: **Proposed 2026-12-20. FFQ1–FFQ4 ruled the same day (§6), and FFQ5 the same day during P5. P0 to P3 done the same day (§5.1–§5.3), and P5 (§5.4). P4 done 2026-12-22 (§5.6), and P6 the same day (§5.7, §5.8).**
 
 **The ask** (the author, 2026-12-20): use the runtime's flow library as the primary interactivity primitive. *"You
 define your components, then define their flows, and everything else is generated automatically."* It will also make
@@ -109,7 +109,7 @@ Today, the template's editor feature is `Editor` (the `-core` controller), `View
 | **P3** | Continuous interactions: `during`/`until`, a run hearing a stream until an end (FFQ2) | P1 | **Done 2026-12-20** (runtime flows plan §7.9): a drag the application follows is one run, and its moves reach the view in the tick they arrive, measured under automation (`DragWitnessTest`) |
 | **P4** | The Inspector's interactions: the list, a run's steps, a step's rows, the rest collapsed by source | P2 | The calculator under automation shows its presses as interactions and nothing else expanded |
 | **P5** | The template rebuilt flows first; the recipes | P1, P3 | **Done 2026-12-20** (§5.4): no view in a generated project hears a widget, and the one `Sender` left is the keymap's, a chord's declaration |
-| **P6** | The witnesses ported: calculator, then the text editor (runtime F5) | P5 | Senders, mailboxes and records counted before and after; the Inspector's collapsed line counted too |
+| **P6** | The witnesses ported: calculator (done, §5.7), then the text editor (done, §5.8; runtime F5) | P5 | Senders, mailboxes and records counted before and after; the Inspector's collapsed line counted too |
 
 **v1.** P5 changes how every application is written, so by [v1.md](../v1.md)'s bar it is on the v1 side (FFQ4, ruled): an
 application written to today's template would be refactored by it.
@@ -317,6 +317,67 @@ P4 began with a recorded GUI run, as §5.2 asked: the calculator's explorer butt
   run is.
 - **Most rows outside every run are in no cause at all**, not in a timer's or an input's: 56,347 of that recording's
   are the main thread's. The collapsed lines must name threads as well as sources, or the largest share goes unsaid.
+
+### 5.7 P6, the calculator: what it found (2026-12-22)
+
+One script (enter two lines, recall, zoom, change a setting, pop a
+plot out, use its controls) was recorded before and after.
+
+| | Before | After |
+|---|---|---|
+| Views' subscriptions | 10 | 1 |
+| Kinds of `Sender` the view is handed | 4 (`Enter`, `SetMode`, `Act`, `WindowCommand`) | 2 (`Act`, `WindowCommand`) |
+| Message records of the application's own | 5 | 5 |
+| Flows | 5 | 15 |
+| The Inspector's interactions, one script | 2 | 15 |
+| Automation commands outside every flow | 48 of 50 | 35 of 50 |
+| Lines of `src/main` | 4,215 | 4,293 |
+
+- **It is not shorter.** The routing by address is gone (three lookups by address and their maps), and a flow is five
+  lines where a `@Subscribe` was one. What it buys is that each interaction is named, ordered and shown.
+- **No record went.** `Enter`, `Entered`, `SetMode` and `ModeSet` are what the jobs are asked and answer, so they are
+  the flow's inputs and outputs now instead of the view's mail.
+- **The order was never kept, and the policy made that visible.** Each line and each setting was sent to the job lane
+  as it came, and that lane keeps no order, so a line could be evaluated before the one defining what it uses. A flow
+  has to say what a second trigger does, and the answer is one queue across both triggers. `FlowsTest` sends 80 lines
+  at once; with `MANY` in place of the queue it fails. *For whoever ports next:* `MANY` in front of a job that changes
+  shared state is that bug.
+- **What stays a `@Subscribe`:** `Modifiers`, a state the view shows rather than an interaction (§2).
+- **What still sends:** chords, claims and menu items, all of them `Act`, and the view's own `WindowCommand`.
+- **A node's own event can't start a flow** (the calculator's FN-11). A double-click on a plot, and the explorer's keys,
+  drags and wheel, are heard on a node and publish nothing, so they are not interactions to the Inspector.
+
+### 5.8 P6, the text editor: what it found (2026-12-22)
+
+The runtime's F5 and F6 had ported the editor's jobs and its decisions. What was left was what the person does: 26
+handlers in four views heard a widget's own message, and most began by asking which widget it was. They are flows now,
+in six classes, one an area. Two scripts were run on both versions; the trees they read agree. The
+main script's 76 does not count its quit, which that recording was cut off before; quitting was checked by itself.
+
+| | Before | After |
+|---|---|---|
+| Views' subscriptions | 54 | 24 |
+| Handlers the processor notes (FFQ1) | 26 | 0 |
+| `Sender`s the four views are handed | 44 | 40 |
+| Message records in `Messages` | 96 | 96 |
+| Flows | 25 | 62 |
+| The Inspector's interactions, main script / second script | 36 / 30 | 76 / 56 |
+| Automation commands outside every flow, of 59 | 48 / 52 | 37 / 46 |
+| Lines of `src/main` | 14,796 | 15,350 |
+
+- **The senders left are the finding.** Four went: the requests that only one widget made (a listing, Run…'s check,
+  Welcome's two), folded into that widget's flow with `read`. The other 40 are requests several places make, chords,
+  and what the view tells the editor. The template goes further and ends in the editor's own step
+  (`Flow.step(State.class, Editor::open)`); here `Editor`'s 24 single reactions stay ledger steps, as F6 ruled.
+- **It grew by 554 lines.** A flow, its adapter and its view method take more room than one handler that asked
+  which widget. The adapter is F5's candidate again: `View::fileSelected` taken as a step would remove most of them.
+- **A flow repeats for each tree.** Three trees list folders, so listing is three flows of the same links. Splitting by
+  widget is what took the routing out, and the repeat is its price.
+- **An address is a string nothing checks** (the editor's FN-21, and the calculator's `answersTo`). It is the one place
+  the port made a failure quieter than it was: a renamed widget used to keep working.
+- **What stays a `@Subscribe`:** what the editor and the framework say to a view, 24 of them. None is an interaction.
+- **A test that only said a thing was typed** failed about one run in four, before the port too: a new index asked
+  again for the field's real text, which was empty. It types now.
 
 ## 6. Questions, ruled
 
