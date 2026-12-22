@@ -258,6 +258,24 @@ final class GuiProfileTest {
                 quitting("Again", "\"keeper.quit\"")), "are both asked a window's close at \"keeper.quit\"");
     }
 
+    /** One trigger among several is asked too: a flow the gate missed would let the window close without asking. */
+    @Test
+    void aFlowIsAskedAWindowsCloseWhenItIsOneOfSeveralTriggers() {
+        String doc = IMPORTS + "public record Doc(int open) { public static final Doc INITIAL = new Doc(0); }\n";
+        String several = quitting("\"keeper.quit\"").replace("Flow.on(dev.vexelray.framework.core.CloseRequested.class",
+                "Flow.on(dev.vexelray.framework.core.WindowOpened.class).orOn(dev.vexelray.framework.core.CloseRequested"
+                        + ".class");
+        assertTrue(several.contains(".orOn("), several);
+        several = several.replace(".retrigger(", ".or(dev.vexelray.framework.core.WindowOpened.class,"
+                + " Flow.decide(Quitting::opened)).retrigger(");
+        several = several.substring(0, several.lastIndexOf('}'))
+                + "    static String opened(dev.vexelray.framework.core.WindowOpened w) { return \"\"; }\n}\n";
+        Compiled c = compile(APP, doc, keeper(true), several);
+        assertTrue(c.ok(), c.toString());
+        assertTrue(c.generated("app/DemoAppWiring.java").contains("return java.util.List.of(\"keeper.quit\");"),
+                c.toString());
+    }
+
     /** Owns the ledger of {@code Doc}; its step answers the close, and it says it sends CloseAnswer if {@code says}. */
     static String keeper(boolean says) {
         return IMPORTS + (says ? "@Publishes(dev.vexelray.framework.core.CloseAnswer.class)\n" : "") + """

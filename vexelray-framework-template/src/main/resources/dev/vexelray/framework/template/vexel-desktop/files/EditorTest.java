@@ -118,8 +118,8 @@ class EditorTest {
 
     /**
      * The editor, as the generated wiring builds it: its ledger's builder from {@code INITIAL}, with the flows'
-     * steps on it; then closing tabs, which {@code EditorFlows.tabMenu} and {@code commands} run after their read, and
-     * quitting, which {@code EditorFlows.quitting} does.
+     * steps on it; then closing tabs, which {@code EditorFlows.closing} runs after its read, and
+     * quitting, which it does too.
      */
     private static Editor editor(Inbox inbox) {
         Ledger.Builder<Editor.State> b = Ledger.of(Editor.State.INITIAL);

@@ -316,8 +316,9 @@ public class GuiProfile implements Profile {
      */
     static void closeIsAnswered(Model model, java.util.function.Consumer<Problem> report) {
         Map<String, String> byAddress = new java.util.HashMap<>();
-        for (dev.vexelray.runtime.model.Flow f : closeFlows(model)) {
-            dev.vexelray.runtime.model.Flow.Address a = f.address();
+        for (CloseFlow close : closeFlows(model)) {
+            dev.vexelray.runtime.model.Flow f = close.flow();
+            dev.vexelray.runtime.model.Flow.Address a = close.address();
             String other = a == null ? null : byAddress.putIfAbsent(a.value(), f.name());
             if (other != null) {
                 report.accept(new Problem(true, f.where(), "flows '" + other + "' and '" + f.name() + "' are both"
@@ -352,9 +353,18 @@ public class GuiProfile implements Profile {
         }
     }
 
-    /** The flows a window's close is asked of: those that start on {@code CloseRequested}. */
-    static List<dev.vexelray.runtime.model.Flow> closeFlows(Model model) {
-        return model.flows().stream().filter(f -> f.trigger().name().equals(CLOSE_REQUESTED)).toList();
+    /** A flow a window's close is asked of, and the address it is asked by; {@code null} when it names none. */
+    record CloseFlow(dev.vexelray.runtime.model.Flow flow, dev.vexelray.runtime.model.Flow.Address address) {
+    }
+
+    /**
+     * The flows a window's close is asked of: those that start on {@code CloseRequested}, whether it is all that starts
+     * them or one trigger among several ({@code orOn}). One this missed would let a window close without asking.
+     */
+    static List<CloseFlow> closeFlows(Model model) {
+        return model.flows().stream().flatMap(f -> f.starts().stream()
+                .filter(s -> s.trigger().name().equals(CLOSE_REQUESTED))
+                .map(s -> new CloseFlow(f, s.address()))).toList();
     }
 
     /** Whether a step of {@code f} is a ledger step of a component that can send {@code CloseAnswer}. */
@@ -440,7 +450,7 @@ public class GuiProfile implements Profile {
             }
         }
         // A flow is asked by the address it starts on (addressed()), among the parts and in the same order.
-        for (dev.vexelray.runtime.model.Flow f : closeFlows(model)) {
+        for (CloseFlow f : closeFlows(model)) {
             if (f.address() != null && !f.address().keyed()) {
                 closers.add(f.address().value());
             }

@@ -31,6 +31,7 @@ import ${packageName}.core.SessionMessages.Recall;
 import ${packageName}.core.SessionMessages.Recalled;
 import ${packageName}.core.SessionMessages.Remember;
 import dev.vexelray.runtime.api.Component;
+import dev.vexelray.runtime.api.Gives;
 import dev.vexelray.runtime.api.Hears;
 import dev.vexelray.runtime.api.Publishes;
 import dev.vexelray.runtime.api.Withers;
@@ -86,8 +87,8 @@ import java.util.Set;
  *
  * <p>Closing tabs and quitting ask the same question and wait on the same saves: the first step decides whether
  * anything is unsaved, the next asks, the person's answer picks a branch (save, discard, cancel), and the last closes
- * the tabs or answers the close gate. Both are flows ({@code EditorFlows.tabMenu}, {@code commands} and
- * {@code quitting}): the framework asks a flow before the window closes as it asks a part, by the address it starts on.
+ * the tabs or answers the close gate. Both are one flow ({@code EditorFlows.closing}), which a
+ * menu, a key or the window starts: the framework asks a flow before the window closes as it asks a part, by the address it starts on.
  * Which tabs are unsaved is the view's to say, read as the person asks ({@link Close#unsaved}, {@link Quit#unsaved}):
  * this hears of an edit a moment after it, so deciding from its own marks, a close right after a keystroke would find
  * nothing unsaved and lose the keystroke. Read top to bottom, either is the whole of what a close does; each run has
@@ -563,6 +564,7 @@ public final class Editor {
      * saved as it handed it over, so the tab is saved as of now: typing that lands while it is written makes it
      * unsaved again, and a write that does not land does too ({@link #written}).
      */
+    @Gives({})
     public static State save(State s, Save save, Out out) {
         Doc.Entry entry = s.doc().entry(save.id());
         if (!save.open() || entry == null) {
@@ -624,6 +626,7 @@ public final class Editor {
     // ------------------------------------------------------------------ closing and quitting: the flows' steps
 
     /** Close these tabs: at once if none the view says is unsaved, else ask. */
+    @Gives(Unsaved.class)
     public static State closeAsked(State s, Close close, Out out) {
         List<Long> tabs = new ArrayList<>();
         List<Long> unsaved = new ArrayList<>();
@@ -649,6 +652,7 @@ public final class Editor {
      * any other (the framework's About) holds nothing of the editor's, so it closes at once. The unsaved tabs are
      * those the view said, as it was asked.
      */
+    @Gives(Unsaved.class)
     public static State quitAsked(State s, Quit quit, Out out) {
         CloseRequested request = quit.request();
         if (!request.main()) {
@@ -670,6 +674,7 @@ public final class Editor {
     }
 
     /** Ask about the unsaved tabs, and hold the run for the answer. The question's number is the run's. */
+    @Gives({Confirmed.class, Declined.class, Cancelled.class})
     public static State ask(State s, Unsaved u, Out out) {
         Closing c = s.closings().get(out.run());
         String names = names(s.doc(), c.unsaved());
@@ -705,23 +710,27 @@ public final class Editor {
     }
 
     /** Ask the view for every unsaved tab's text, in one message, and hold the run until every write has landed. */
+    @Gives({Ready.class, Failed.class})
     public static State saveThem(State s, Confirmed yes, Out out) {
         Closing c = s.closings().get(out.run());
         out.send(EditorMessages.FLUSH_TOPIC, new Flush(c.unsaved()));
         return s.withClosing(out.run(), c.holding(out.hold(), Set.copyOf(c.unsaved())));
     }
 
+    @Gives(Ready.class)
     public static State discard(State s, Declined no, Out out) {
         out.result(new Ready());
         return s;
     }
 
+    @Gives({})
     public static State finish(State s, Ready ready, Out out) {
         Closing c = s.closings().get(out.run());
         return close(s.withoutClosing(out.run()), c, out);
     }
 
     /** The person cancelled, or a save did not land: close nothing, and keep the window if it was a quit. */
+    @Gives({})
     public static State stop(State s, Stop why, Out out) {
         Closing c = s.closings().get(out.run());
         if (c.gate() != NO_GATE) {
@@ -735,6 +744,7 @@ public final class Editor {
      * means the disk is stuck): stop as a failed save does, and say so. A write that lands later says it was saved and
      * finds no closing waiting on it.
      */
+    @Gives({})
     public static State late(State s, TimedOut late, Out out) {
         refuse(out, "Saving took too long, so nothing was closed");
         return stop(s, new Failed(), out);

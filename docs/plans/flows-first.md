@@ -257,6 +257,9 @@ FFQ1's note fires nowhere. What that found:
   `viewCommands`, which tells the view. And the tail that closes tabs (ask if unsaved, save or discard, close) is
   written twice, in `tabMenu` and `commands` (three times since §5.5, with `quitting`). Both are in TODO.md: the
   keymap could take a topic, and a flow could have two ways in.
+  *Since built (2026-12-21):* the runtime names a repeated step `ask#2`, and a flow may name several triggers
+  (`orOn`, runtime flows plan §7.11). `tabMenu`, `commands` and `quitting` are one flow, `EditorFlows.closing`, whose
+  steps say what they give (`@Gives`). The close gate asks a flow that starts on `CloseRequested` among other things.
 - **`-core`'s tests run the flows as chains.** `EditorTest` and `LaterTest` cannot see `-gui`'s flows, which name
   widgets, so each declares the flows' steps on the builder as the wiring does and links them as atchung chains, link
   for link. A change to a flow is made there too, which each test's javadoc says. A run that ends on a tell ends

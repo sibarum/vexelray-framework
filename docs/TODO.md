@@ -692,15 +692,10 @@ module behind a seam that already exists. Worth doing, and none of it waits for 
       Inspector showing one interaction per run (FFQ3), and the witnesses rebuilt on flows. `play` (F4, needing
       bindings B3) was cut from P5 for the same reason: a new step kind adds.
 - [ ] **What writing the template's editor as flows left rough** (flows-first §5.4, 2026-12-20). Each is additive:
-      - *A step's name is its method's name*, so a method used twice in one flow, or an adapter named like the step it
-        feeds, is refused as two steps with one name (six times in the editor). Naming a repeat by its position, as
-        the runtime's coordinator already names its own steps (`tell#5`), would remove the rename.
       - *The keymap is the last `Sender`*: a chord is declared with `keys.action(...).sends(sender, message)`. A
         `sends(topic, message)` would leave an application holding no sender at all.
-      - *A flow has one way in*, so the editor's close tail (ask if unsaved, save or discard, close) is written in
-        `tabMenu`, again in `commands` and a third time in `quitting`, and every `Intent` starts two flows,
-        one of which ends quietly. A flow that several triggers start, each through its own first steps, would write
-        each once.
+      - *Every `Intent` starts two flows*, and one of them ends quietly: `closing`, which has ledger steps, and
+        `viewCommands`, which must run on the view's own queue to act in the frame of the key.
       - *`-core`'s tests run the flows as chains, by hand.* `EditorTest` and `LaterTest` cannot see the flows, which
         name widgets in `-gui`, so each repeats the flows' links. A change to a flow made in one and not the other
         would pass both. The processor could write, beside the wiring, each flow's links over `-core`'s steps for a

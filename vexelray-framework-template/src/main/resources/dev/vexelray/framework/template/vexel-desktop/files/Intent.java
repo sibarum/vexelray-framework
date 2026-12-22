@@ -7,7 +7,7 @@ import sibarum.atchung.Topic;
  *
  * <p>A chord is a declaration (a keymap action's {@code sends(sender, message)}, threading.md T7.5): the dispatcher
  * sends this when one of the action's chords is pressed and runs nothing of the application's, and two flows take it
- * from there ({@link EditorFlows#commands}, {@link EditorFlows#viewCommands}). Which chords those are is the person's to
+ * from there ({@link EditorFlows#closing}, {@link EditorFlows#viewCommands}). Which chords those are is the person's to
  * change.
  */
 record Intent(Command command) {

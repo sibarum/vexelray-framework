@@ -23,6 +23,7 @@ import dev.vexelray.gui.widget.Tabs;
 import dev.vexelray.gui.widget.TextField;
 import dev.vexelray.runtime.api.Flow;
 import dev.vexelray.runtime.api.Flows;
+import dev.vexelray.runtime.api.Gives;
 import dev.vexelray.runtime.api.Retrigger;
 import sibarum.atchung.TimedOut;
 
@@ -51,7 +52,7 @@ final class EditorFlows {
     static final String DOCUMENTS = MAIN + Workspace.NAME;
     /** Every document's text field, one run each. */
     static final String DOCUMENT = MAIN + Buffer.BUFFER + "*";
-    /** What the framework asks {@link #quitting} by, as it asks a part by its name: the editor's quit. */
+    /** What the framework asks {@link #closing} by, as it asks a part by its name: the editor's quit. */
     static final String QUIT = "editor.quit";
 
     private EditorFlows() {
@@ -74,55 +75,25 @@ final class EditorFlows {
     }
 
     /**
-     * <b>The tab menu</b>: save the tab, close it, the others or all of them, or reveal its file. A close asks
-     * first if anything is unsaved, and waits on the person, then on the saves (the same run as {@link #commands}'
-     * Ctrl+W, and as the editor's quit).
+     * <b>Saving and closing</b>, whichever way they are asked: the tab menu (save the tab, close it, the others or all
+     * of them, or reveal its file), a key (Ctrl+S, Ctrl+W), or a window's close, which for the main window is the quit.
+     * The first link reads from the view what each asks of the editor, and the rest is written once: a close asks
+     * first if anything is unsaved, and waits on the person, then on the saves.
+     *
+     * <p>A key that asks the editor nothing ends its run at the read; {@link #viewCommands} does it. The framework asks
+     * a window's close of this flow by its address ({@link #QUIT}) and waits for the editor's answer. The view says
+     * which tabs are unsaved as it is asked, so a quit a moment after a keystroke still asks about it. Each is its own
+     * run ({@code MANY}); the gate asks one window's close at a time.
      */
-    static Flow tabMenu() {
-        return Flow.on(Tabs.Chosen.class, DOCUMENTS)
+    static Flow closing() {
+        return Flow.on(Tabs.Chosen.class, DOCUMENTS).orOn(Intent.class).orOn(CloseRequested.class, QUIT)
                 .then(Tabs.Chosen.class, Flow.read(View.class, EditorFlows::chosen))
+                .or(Intent.class, Flow.read(View.class, EditorFlows::asks))
+                .or(CloseRequested.class, Flow.read(View.class, EditorFlows::unsavedAtClose))
                 .then(Save.class, Flow.step(State.class, Editor::save))
                 .or(Close.class, Flow.step(State.class, Editor::closeAsked))
+                .or(Quit.class, Flow.step(State.class, Editor::quitAsked))
                 .or(Reveal.class, Flow.tell(View.class, EditorFlows::reveal))
-                .then(Unsaved.class, Flow.step(State.class, Editor::ask))
-                .then(Confirmed.class, Flow.step(State.class, Editor::saveThem))
-                .or(Declined.class, Flow.step(State.class, Editor::discard))
-                .or(Cancelled.class, Flow.step(State.class, Editor::stop))
-                .then(Ready.class, Flow.step(State.class, Editor::finish))
-                .or(Failed.class, Flow.step(State.class, Editor::stop))
-                .or(TimedOut.class, Flow.step(State.class, Editor::late))
-                .retrigger(Retrigger.MANY);
-    }
-
-    /**
-     * <b>A command that asks the editor</b>: Ctrl+S saves the front tab, and Ctrl+W closes it, asking first if it is
-     * unsaved. Any other command asks nothing, so its run ends at the read; {@link #viewCommands} does it.
-     */
-    static Flow commands() {
-        return Flow.on(Intent.class)
-                .then(Intent.class, Flow.read(View.class, EditorFlows::asks))
-                .then(Save.class, Flow.step(State.class, Editor::save))
-                .or(Close.class, Flow.step(State.class, Editor::closeAsked))
-                .then(Unsaved.class, Flow.step(State.class, Editor::ask))
-                .then(Confirmed.class, Flow.step(State.class, Editor::saveThem))
-                .or(Declined.class, Flow.step(State.class, Editor::discard))
-                .or(Cancelled.class, Flow.step(State.class, Editor::stop))
-                .then(Ready.class, Flow.step(State.class, Editor::finish))
-                .or(Failed.class, Flow.step(State.class, Editor::stop))
-                .or(TimedOut.class, Flow.step(State.class, Editor::late))
-                .retrigger(Retrigger.MANY);
-    }
-
-    /**
-     * <b>A window's close</b>, which for the main window is the quit: the framework asks before the window goes, by
-     * this flow's address ({@link #QUIT}), and waits for the editor's answer. The view says which tabs are unsaved as
-     * it is asked, so a quit a moment after a keystroke still asks about it; then it is a close's run, answering the
-     * framework where a close of tabs closes them. The gate asks one window's close at a time, so {@code MANY}.
-     */
-    static Flow quitting() {
-        return Flow.on(CloseRequested.class, QUIT)
-                .then(CloseRequested.class, Flow.read(View.class, EditorFlows::unsavedAtClose))
-                .then(Quit.class, Flow.step(State.class, Editor::quitAsked))
                 .then(Unsaved.class, Flow.step(State.class, Editor::ask))
                 .then(Confirmed.class, Flow.step(State.class, Editor::saveThem))
                 .or(Declined.class, Flow.step(State.class, Editor::discard))
@@ -190,10 +161,12 @@ final class EditorFlows {
         return view.frontedAt(m.index());
     }
 
+    @Gives({Save.class, Close.class, Reveal.class})
     static Object chosen(View view, Tabs.Chosen m) {
         return m.item() instanceof Integer index ? view.chosen(m.action(), index) : null;
     }
 
+    @Gives({Save.class, Close.class})
     static Object asks(View view, Intent intent) {
         return intent.command().asks(view);
     }
