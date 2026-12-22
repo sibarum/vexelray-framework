@@ -33,12 +33,6 @@ first when something depends on it.
 Landing any of these after v1 would break an application that compiled before, or change what an
 application already depends on. Ordered as [v1.md](v1.md#how-to-get-there) orders the work.
 
-- [ ] **A `@Flows` class outside the wiring's package needs public steps, and only javac says so** (found by P5's
-      `interact` example, 2026-12-20). The generated wiring, in the application's top package, calls each step and
-      names each outcome record, so a package-private one fails as javac errors in the generated file. The runtime's
-      processor should refuse it at the step, by name, with the fix ("make `Interactions.moved` public"). It is a
-      compile error either way, but this one is in generated code, which an application author should never need to read.
-
 - [ ] **Geometry is written in `Length` and read back in four kinds of px** (mostly upstream, `vexelray-gui`).
       Audited in [units.md](units.md) (2026-10-05), from the text editor's FN-20. There is no public em basis,
       so eleven sites convert by hand and three of them are wrong (`SplitPane.size`, `SplitPane`'s drag
@@ -712,8 +706,7 @@ module behind a seam that already exists. Worth doing, and none of it waits for 
         would pass both. The processor could write, beside the wiring, each flow's links over `-core`'s steps for a
         test to build, or the flows could be split at the widget.
       - *A public step in a `@Flows` class is part of the application's API by accident.* The wiring calls it from the
-        top package. Generating the wiring's calls into the flows' own package would let them be package-private
-        (and would close the entry above about public steps).
+        top package. Generating the wiring's calls into the flows' own package would let them be package-private.
 
 - [ ] **`WakeSeamsTest` still misses `ATTACH` under a full build's load** (`-shell`, found 2026-11-21). A cold Vulkan
       device takes 4 to 6 s on the development machine, so the wait for `ATTACH` was given its own bound
