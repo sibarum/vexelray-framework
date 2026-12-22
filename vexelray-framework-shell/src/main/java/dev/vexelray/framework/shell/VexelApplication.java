@@ -230,6 +230,7 @@ public final class VexelApplication {
         shell.topics(wiring.topics());
         try {
             toTree(wiring, shell, shell.disposer(), info);
+            FlowAddress.report(shell.flowAddresses(), shell);
             // Components run here too. A tree built headlessly is still a running application as far as its
             // model is concerned, and one whose picture comes from a component would otherwise be captured
             // before anything had composed it. There is no loop to wake, so their wakes stay unconnected --
@@ -365,6 +366,7 @@ public final class VexelApplication {
         shell.closes(new Closes(shell.bus(), wiring.closeHearers(), gui));
         // Each Ask's answer goes back to the part that asked; the dialogs say when a choice goes to a part that hears none.
         shell.answerHearers(wiring.answerHearers());
+        shell.flowAddresses(wiring.flowAddresses());
         // Registered after the Gui so it closes before it: the clock outlives the window but not the process.
         KronoGui krono = disposer.register(KronoGui.attach(gui));
         shell.krono(krono);
@@ -598,6 +600,8 @@ public final class VexelApplication {
         shell.wake(krono.kron()::onWork);
 
         wiring.attach(shell);
+        // Every window is declared and every part built, so an address that reaches nothing is said now.
+        FlowAddress.report(shell.flowAddresses(), shell);
 
         // ---- RUN ----------------------------------------------------------------------------------------
         shell.phase(Phase.RUN);

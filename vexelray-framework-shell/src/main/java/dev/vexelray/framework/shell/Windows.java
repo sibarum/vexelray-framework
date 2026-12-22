@@ -89,6 +89,23 @@ public final class Windows {
         }
     }
 
+    /** The window called {@code key}, the main one included, or {@code null} when none is. */
+    Window find(String key) {
+        return byKey(key);
+    }
+
+    /** Every window's key, the main one's first. */
+    List<String> keys() {
+        List<String> keys = new ArrayList<>();
+        if (main != null) {
+            keys.add(main.key());
+        }
+        for (Window d : declared) {
+            keys.add(d.key());
+        }
+        return keys;
+    }
+
     private Window byKey(String key) {
         if (main != null && main.key().equals(key)) {
             return main;
@@ -185,15 +202,8 @@ public final class Windows {
     Gui treeOf(String key) {
         Window w = byKey(key);
         if (w == null) {
-            List<String> keys = new ArrayList<>();
-            if (main != null) {
-                keys.add(main.key());
-            }
-            for (Window d : declared) {
-                keys.add(d.key());
-            }
             throw new IllegalStateException("a view names the window '" + key + "', and no window has that key yet "
-                    + "(declared: " + keys + "). Declare it with windows.named in a recipe, and have the view take what "
+                    + "(declared: " + keys() + "). Declare it with windows.named in a recipe, and have the view take what "
                     + "that recipe returns, so the window is declared before the view is built");
         }
         return w.gui();

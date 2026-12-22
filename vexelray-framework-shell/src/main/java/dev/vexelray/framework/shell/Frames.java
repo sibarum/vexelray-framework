@@ -151,6 +151,16 @@ public final class Frames implements AutoCloseable {
         }
     }
 
+    /**
+     * The flows' addresses that nothing in the windows answers to as the tree now is ({@link FlowAddress}): a misspelt
+     * one, or one whose widget was renamed. One line keeps every flow on its widget:
+     * {@code assertEquals(List.of(), frames.unanswered())}, after opening whatever makes its widgets late.
+     */
+    public List<FlowAddress> unanswered() {
+        require("unanswered");
+        return FlowAddress.unanswered(shell.flowAddresses(), shell);
+    }
+
     /** Stop hearing. The tree's disposer does it as it closes, so a test need not. */
     @Override
     public void close() {

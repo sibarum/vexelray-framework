@@ -373,6 +373,9 @@ To check what a part sent rather than what a view shows, hear its topic before s
 `frames.untilHeard(agendas, expected)`, which says what came instead when it fails. A `Heard` fills only as frames
 run, on the test's thread, so a test never needs a thread, a sleep or a concurrent list (threading rule T7.3).
 
+A flow names its widget by a string, which no compiler checks. `ViewTest`'s `everyFlowStartsOnAWidget` does, with
+`frames.unanswered()`, and the log says the same at startup.
+
 `ViewTest`'s cut watch checks the same run for anything that changed on screen in one frame, so a bar rebuilt rather
 than kept fails it. The planner's steps are tested in `-core` with no GUI at all, as `EditorTest` tests the
 editor's. Where

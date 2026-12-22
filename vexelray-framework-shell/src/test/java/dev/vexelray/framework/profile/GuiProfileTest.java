@@ -48,6 +48,43 @@ final class GuiProfileTest {
         return c.notes().stream().map(d -> d.getMessage(Locale.ROOT)).toList();
     }
 
+    /**
+     * The wiring lists each address of a widget's message a flow starts on or waits at, for the shell to compare with the
+     * widgets; an application's own message, whose address is its own business, is not among them.
+     */
+    @Test
+    void theWiringListsTheAddressesItsFlowsListenOn() throws Exception {
+        Compiled c = compile(APP, IMPORTS + """
+                @View
+                public final class Panel {
+                    public Panel(dev.vexelray.gui.core.Gui gui) {}
+                    void pressed(dev.vexelray.gui.widget.Button.Pressed p) {}
+                    void typed(dev.vexelray.gui.widget.TextField.Changed m) {}
+                }
+                """, IMPORTS + """
+                @Flows
+                public final class PanelFlows {
+                    static Flow pressing() {
+                        return Flow.on(dev.vexelray.gui.widget.Button.Pressed.class, "main.save")
+                                .orOn(dev.vexelray.gui.widget.Button.Pressed.class, "main.row.*")
+                                .retrigger(Retrigger.MANY).then(dev.vexelray.gui.widget.Button.Pressed.class, Flow.tell(Panel.class, PanelFlows::pressed));
+                    }
+                    static Flow typing() {
+                        return Flow.on(dev.vexelray.gui.widget.TextField.Changed.class, "main.path")
+                                .retrigger(Retrigger.RESTART).then(dev.vexelray.gui.widget.TextField.Changed.class, Flow.tell(Panel.class, PanelFlows::typed));
+                    }
+                    static void pressed(Panel panel, dev.vexelray.gui.widget.Button.Pressed p) { panel.pressed(p); }
+                    static void typed(Panel panel, dev.vexelray.gui.widget.TextField.Changed m) { panel.typed(m); }
+                }
+                """);
+        assertTrue(c.ok(), c.toString());
+        String wiring = c.generated("app/DemoAppWiring.java");
+        String at = "new dev.vexelray.framework.shell.FlowAddress(\"PanelFlows.";
+        assertTrue(wiring.contains(at + "pressing\", \"Button.Pressed\", \"main.row.*\"),"), wiring);
+        assertTrue(wiring.contains(at + "pressing\", \"Button.Pressed\", \"main.save\"),"), wiring);
+        assertTrue(wiring.contains(at + "typing\", \"TextField.Changed\", \"main.path\"))"), wiring);
+    }
+
     // --- views ------------------------------------------------------------------------------------------------
 
     /**

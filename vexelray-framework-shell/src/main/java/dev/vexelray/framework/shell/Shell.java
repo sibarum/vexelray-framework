@@ -383,6 +383,17 @@ public final class Shell extends Host {
         return dialogs.decided();
     }
 
+    /** The addresses the flows listen on ({@link Wiring#flowAddresses}). Startup, main thread. */
+    void flowAddresses(java.util.List<FlowAddress> addresses) {
+        this.flowAddresses = java.util.List.copyOf(addresses);
+    }
+
+    java.util.List<FlowAddress> flowAddresses() {
+        return flowAddresses;
+    }
+
+    private java.util.List<FlowAddress> flowAddresses = java.util.List.of();
+
     /** The parts that hear {@code Answer}, for the dialogs to say when a choice reaches nobody. Null says nothing. */
     void answerHearers(java.util.List<String> hearers) {
         if (hearers != null) {

@@ -121,6 +121,14 @@ public abstract class Wiring extends dev.vexelray.runtime.core.Wiring {
     }
 
     /**
+     * The addresses in the application's windows that its flows start on or wait at, for {@link FlowAddress} to say which
+     * reach nothing. The generated wiring lists them; none, the default, is an application with no such flow.
+     */
+    public java.util.List<FlowAddress> flowAddresses() {
+        return java.util.List.of();
+    }
+
+    /**
      * The parts that hear {@link dev.vexelray.runtime.core.Answer}, by qualified name: the addresses an
      * {@link dev.vexelray.runtime.core.Ask}'s answer can reach. The generated wiring lists them, possibly none, so a
      * question offering a choice from a part not among them is said in the log, once; {@code null}, the default, is a

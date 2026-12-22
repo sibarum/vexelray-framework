@@ -458,8 +458,53 @@ public class GuiProfile implements Profile {
         if (!closers.isEmpty()) {
             out.add(Generator.Member.returning("java.util.List<String>", "closeHearers", list(List.copyOf(closers))));
         }
+        List<String> addresses = flowAddresses(model);
+        if (!addresses.isEmpty()) {
+            out.add(Generator.Member.returning("java.util.List<" + FLOW_ADDRESS + ">", "flowAddresses",
+                    "java.util.List.of(\n                " + String.join(",\n                ", addresses) + ")"));
+        }
         out.add(BusGraph.member(model, plan));
         return out;
+    }
+
+    /** The shell's record of an address a flow listens on. */
+    static final String FLOW_ADDRESS = "dev.vexelray.framework.shell.FlowAddress";
+
+    /**
+     * Each address of a widget's own message that a flow starts on or waits at, as the expression that makes its
+     * record, once each. An application's own message is left out: what its address means is the application's.
+     */
+    private static List<String> flowAddresses(Model model) {
+        java.util.SortedSet<String> out = new java.util.TreeSet<>();
+        for (dev.vexelray.runtime.model.Flow f : model.flows()) {
+            for (dev.vexelray.runtime.model.Flow.Start s : f.starts()) {
+                flowAddress(model, f, s.trigger(), s.address(), out);
+            }
+            for (dev.vexelray.runtime.model.Flow.Link l : f.links()) {
+                for (dev.vexelray.runtime.model.Flow.Step s : l.alternatives()) {
+                    for (dev.vexelray.runtime.model.Flow.Branch b : (s.waiting() == null
+                            ? List.<dev.vexelray.runtime.model.Flow.Branch>of() : s.waiting().branches())) {
+                        flowAddress(model, f, b.message(), b.address(), out);
+                    }
+                }
+            }
+        }
+        return List.copyOf(out);
+    }
+
+    private static void flowAddress(Model model, dev.vexelray.runtime.model.Flow f, dev.vexelray.runtime.model.Type message,
+                                    dev.vexelray.runtime.model.Flow.Address a, java.util.Set<String> out) {
+        if (a == null || a.trigger() || !model.environment().viewOwns(message)) {
+            return;
+        }
+        out.add("new " + FLOW_ADDRESS + "(" + literal(shortName(f.name())) + ", " + literal(shortName(message.name()))
+                + ", " + literal(a.value()) + ")");
+    }
+
+    /** The last two names of {@code qualified}: {@code "Button.Pressed"}, {@code "NavigatorFlows.goingUp"}. */
+    private static String shortName(String qualified) {
+        int last = qualified.lastIndexOf('.');
+        return qualified.substring(qualified.lastIndexOf('.', last - 1) + 1);
     }
 
     /** An annotation member's array as javac writes it, {@code {"a", "b"}} or {@code "a"}, as its strings. */

@@ -697,9 +697,9 @@ module behind a seam that already exists. Worth doing, and none of it waits for 
       - *A node's own event can't start a flow* (flows-first §5.7, the calculator's FN-11). A double-click, a drag or a
         wheel heard with `gui.hear(node, NodeEvent...)` runs code and publishes nothing, so the interaction is a callback
         and the Inspector does not show it. A named node could publish its events with its address, as a widget does.
-      - *A flow on an address no widget answers to says nothing* (flows-first §5.8, the text editor's FN-21). It
-        compiles and starts, and the control does nothing. The framework could compare the addresses with the trees'
-        names once they are built, and log each that has no widget.
+      - *A flow's address is checked by name, not by kind* (`FlowAddress`, 2026-12-22): one that starts on
+        `Button.Pressed` at a text field's name passes, and still hears nothing. A widget could say its kind with its
+        name. Nor is a message from a widget outside vexelray-gui checked (the terminal's), or a family's stem.
       - *A told step needs an adapter* (`static void x(View v, M m)`), one a flow, in every application: a reference to
         the view's own method would remove most of them.
       - *A public step in a `@Flows` class is part of the application's API by accident.* The wiring calls it from the

@@ -315,6 +315,15 @@ class ViewTest {
         assertTrue(asked.isEmpty());
     }
 
+    /**
+     * Every address a flow starts on is one a widget has: misspelt, or its widget renamed, the control would do nothing
+     * and say nothing. A widget made only when something opens is not there yet, so open it here first.
+     */
+    @Test
+    void everyFlowStartsOnAWidget() {
+        assertEquals(List.of(), frames.unanswered());
+    }
+
     @Test
     void quittingAsksAndCancelKeepsTheWindow() throws Exception {
         Buffer b = opened(Files.writeString(dir.resolve("a.txt"), "a"));

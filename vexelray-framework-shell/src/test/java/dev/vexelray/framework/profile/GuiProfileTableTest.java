@@ -75,7 +75,7 @@ final class GuiProfileTableTest extends ProfileTableTest {
     @Test
     void theMembersItWritesAreTheWiringsOwn() throws Exception {
         Class<?> wiring = Class.forName(profile().wiringBase());
-        for (String member : List.of("app", "formerNames", "startsHidden", "icon", "computeQueue", "closeHearers",
+        for (String member : List.of("app", "formerNames", "startsHidden", "icon", "computeQueue", "closeHearers", "flowAddresses",
                 "busGraph")) {
             assertNotNull(wiring.getMethod(member), member);
         }

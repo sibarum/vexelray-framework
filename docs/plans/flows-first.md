@@ -373,8 +373,13 @@ main script's 76 does not count its quit, which that recording was cut off befor
   which widget. The adapter is F5's candidate again: `View::fileSelected` taken as a step would remove most of them.
 - **A flow repeats for each tree.** Three trees list folders, so listing is three flows of the same links. Splitting by
   widget is what took the routing out, and the repeat is its price.
-- **An address is a string nothing checks** (the editor's FN-21, and the calculator's `answersTo`). It is the one place
-  the port made a failure quieter than it was: a renamed widget used to keep working.
+- **An address was a string nothing checked** (the editor's FN-21, and the calculator's `answersTo`): the one place the
+  port made a failure quieter than it was, since a renamed widget used to keep working. Closed the same day. The
+  generated wiring lists the addresses flows listen on (`Wiring.flowAddresses`), a tree knows the names it has given
+  (`Seams.named`), and startup compares them: no such window is a warning, because every window is declared by then, and
+  no such widget is one `INFO` line, because it may still be made. The editor's Open is, so a warning there would be
+  wrong in every run. `Frames.unanswered()` is the same question in a test, one line in the template's `ViewTest`, and
+  replaced both applications' own checks.
 - **What stays a `@Subscribe`:** what the editor and the framework say to a view, 24 of them. None is an interaction.
 - **A test that only said a thing was typed** failed about one run in four, before the port too: a new index asked
   again for the field's real text, which was empty. It types now.
