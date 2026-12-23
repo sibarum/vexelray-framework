@@ -105,7 +105,7 @@
              (D7), -shell its -host (D12, D13, D17). -->
         <vexelray-runtime.version>0.1.0-SNAPSHOT</vexelray-runtime.version>
         <!-- SupirVast: the plugin -shell pre-compiles FrameworkShader with. Must match vexelray's own. -->
-        <supirvast.version>0.2.4-SNAPSHOT</supirvast.version>
+        <supirvast.version>0.2.5-SNAPSHOT</supirvast.version>
 
         <junit.version>5.11.4</junit.version>
     </properties>
