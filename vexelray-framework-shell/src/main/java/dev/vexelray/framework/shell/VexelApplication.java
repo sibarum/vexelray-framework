@@ -24,6 +24,7 @@ import dev.vexelray.gui.keymap.Keymap;
 import dev.vexelray.gui.krono.KronoGui;
 import dev.vexelray.gui.widget.Modals;
 import dev.vexelray.gui.widget.TitleBar;
+import dev.vexelray.gui.widget.WindowGrips;
 import dev.vexelray.os.Icon;
 import dev.vexelray.os.NativePlatform;
 import dev.vexelray.os.NativeWindow;
@@ -407,7 +408,15 @@ public final class VexelApplication {
         // The About window, which the mark on every title bar opens. Last in TREE, so it is declared after every
         // window of the application's, and an application that declared its own "about" keeps it. See About.
         // The icon it names is where its art pair is found.
-        return new OwnWindows(About.declare(shell, info, shell.build(), wiring.getClass(), wiring.icon()), keys);
+        About about = About.declare(shell, info, shell.build(), wiring.getClass(), wiring.icon());
+        // The resize controls, on every window and over what its views put in the root: last in TREE for both reasons.
+        if (appearance.drawsOwnFrame()) {
+            WindowGrips.install(gui, appearance.grips());
+            for (Window w : shell.windows().declared()) {
+                WindowGrips.install(w.gui(), appearance.grips());
+            }
+        }
+        return new OwnWindows(about, keys);
     }
 
     /** The windows the framework declares for itself at the end of {@code TREE}; each null when there is none. */
@@ -656,7 +665,7 @@ public final class VexelApplication {
     /** The main window's config: where it was left, how it is decorated, and the mark it wears. */
     private static WindowConfig mainWindow(WindowMemory memory, AppInfo info, Appearance appearance, Icon mark) {
         WindowConfig config = memory.config(MAIN, info.title(), info.width(), info.height())
-                .decorations(appearance.decorations());
+                .decorations(appearance.decorations()).snaps(appearance.snaps());
         // Named on the window as well as on the process. Redundant for exactly as long as this application is
         // the process; see Mark for the arrangement where it stops being.
         return mark == null ? config : config.icon(mark);

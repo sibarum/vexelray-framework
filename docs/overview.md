@@ -225,6 +225,12 @@ The title bar is drawn by the framework from the application's identity (its tit
 application's theme. Its placement and controls are the framework's, so every window behaves the same and tools
 like screenshots can rely on it. Its look is entirely the application's.
 
+A window is resized from controls it can be seen to have: a frame down its sides and along the bottom, and a mark in the
+bottom-right corner, each lit in the accent while the pointer is on it and through the drag. They are on every window
+with a framework title bar, and `Appearance.grips` changes them (`CORNER` for the mark alone, `SYSTEM` for the platform's
+invisible band). On Windows, `Appearance.snaps(false)` also keeps the desktop from tiling the application's windows when
+they are dropped at a screen edge. The person can still move, resize and maximize them.
+
 A click on the mark at the left of any title bar opens the application's **About window**: the VexelRay logo, the
 application's name and coordinates, its version, the commit it was built from and when, and links to its
 third-party licences and to the framework's issues. All of it comes from the build (`vexelray-build`'s bill), so

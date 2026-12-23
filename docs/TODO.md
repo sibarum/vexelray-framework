@@ -1792,6 +1792,20 @@ application by its title (FN-7).
 - [ ] **Two small wordings.** `KronoGui.tick(Dur elapsed)` takes the moment to go to, not a step: call it `moment` (FN-2).
       The refusal of a second address on a trigger could offer a family, `main.history.*` (FN-10).
 
+### Found by drawing the resize controls (2026-12-23)
+
+- [ ] **`Appearance.snaps(false)` has not met a real drag** (vexelray, Windows): the window gives up `WS_MAXIMIZEBOX`,
+      which Windows snaps by, and maximize and the double-clicked title bar are tested. That dropping it at a screen edge,
+      and Win+arrow, no longer tile it needs a person's mouse and keys. The maximized size was tested on one monitor.
+- [ ] **A popped-out panel and a dialog still snap** in an application that says `snaps(false)` (vexelray-gui): `Popout`
+      and `Modals` make their own `WindowConfig`. `Popout` copies its host's grips and could copy this the same way.
+- [ ] **Windows still runs the drag itself.** The move and size loop is the platform's, so frames during it are pulled
+      from inside Windows' message loop. Owning it means owning the monitor and density changes, the size floor, and
+      dragging a maximized window back to its size. Only worth it if that loop is shown to be the problem: it does not by
+      itself make a resize smoother, since the swapchain is resized either way.
+- [ ] **Grips on Linux** (window-grips.md §3.3, §3.4): a press on one also reaches the GUI, and nothing says when a
+      resize ends, so a grip is lit by the pointer only.
+
 ## Upstream
 
 Cannot be fixed from this repo. The one that blocks v1 is under **Blocks v1**; these do not.

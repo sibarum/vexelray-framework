@@ -283,7 +283,7 @@ public final class Window {
     void claim(GuiApp app, WindowMemory memory, Appearance appearance, Icon mark) {
         String key = key();
         WindowConfig config = memory.config(key, declared.title(), declared.width(), declared.height())
-                .decorations(appearance.decorations());
+                .decorations(appearance.decorations()).snaps(appearance.snaps());
         if (mark != null) {
             config = config.icon(mark);
         }

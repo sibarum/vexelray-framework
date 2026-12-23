@@ -6,6 +6,7 @@ import dev.vexelray.gui.core.WindowInstrument;
 import dev.vexelray.gui.core.layout.Length;
 import dev.vexelray.gui.core.style.Theme;
 import dev.vexelray.gui.nfd.SaveScreenshot;
+import dev.vexelray.gui.widget.WindowGrips;
 import dev.vexelray.os.Decorations;
 
 import java.util.List;
@@ -60,10 +61,16 @@ import java.util.List;
  * @param dark        the application's dark look, when it has two. Both or neither: with both, every bar's app menu
  *                    offers <i>Light</i> and <i>Dark</i>, the person's choice is remembered, and {@code theme} is the
  *                    one in force ({@link #themes})
+ * @param grips       the resize controls drawn on every window of the application ({@link WindowGrips}); null for the
+ *                    framework's, a frame that lights where it can be dragged and a mark in the corner. Only a frame the
+ *                    application draws has them
+ * @param snaps       whether the window manager may tile the application's windows: by a drag to a screen edge, or
+ *                    Windows' layout picker over the maximize button. {@link #snaps(boolean)} has what false keeps
  */
 @Stability(Stability.Level.EXPERIMENTAL)
 public record Appearance(Theme theme, Length minWidth, Length minHeight, Decorations decorations,
-                         List<WindowInstrument> instruments, ZoomRange zoom, Theme light, Theme dark) {
+                         List<WindowInstrument> instruments, ZoomRange zoom, Theme light, Theme dark,
+                         WindowGrips.Style grips, boolean snaps) {
 
     /** Dark, no size floor, application-drawn frame, the standard instruments, the agreed zoom range, one look. */
     public static final Appearance DEFAULT = new Appearance(Theme.DARK, null, null, null, null, null);
@@ -71,7 +78,7 @@ public record Appearance(Theme theme, Length minWidth, Length minHeight, Decorat
     /** One look, as every appearance was before there could be two. */
     public Appearance(Theme theme, Length minWidth, Length minHeight, Decorations decorations,
                       List<WindowInstrument> instruments, ZoomRange zoom) {
-        this(theme, minWidth, minHeight, decorations, instruments, zoom, null, null);
+        this(theme, minWidth, minHeight, decorations, instruments, zoom, null, null, null, true);
     }
 
     /**
@@ -181,6 +188,10 @@ public record Appearance(Theme theme, Length minWidth, Length minHeight, Decorat
         if (zoom == null) {
             zoom = ZoomRange.DEFAULT;
         }
+        // Drawn, rather than the platform's invisible band: an edge nobody can see is one they have to hunt for.
+        if (grips == null) {
+            grips = WindowGrips.Style.FRAME;
+        }
     }
 
     /** This look, with everything else defaulted. */
@@ -195,12 +206,31 @@ public record Appearance(Theme theme, Length minWidth, Length minHeight, Decorat
 
     /** The same, with a size floor. */
     public Appearance minSize(Length width, Length height) {
-        return new Appearance(theme, width, height, decorations, instruments, zoom, light, dark);
+        return new Appearance(theme, width, height, decorations, instruments, zoom, light, dark, grips, snaps);
     }
 
     /** The same, with the frame drawn by whoever this says. */
     public Appearance decorations(Decorations decorations) {
-        return new Appearance(theme, minWidth, minHeight, decorations, instruments, zoom, light, dark);
+        return new Appearance(theme, minWidth, minHeight, decorations, instruments, zoom, light, dark, grips, snaps);
+    }
+
+    /**
+     * The same, with these resize controls on every window: the lit frame and corner mark unless this says otherwise,
+     * the mark alone ({@link WindowGrips.Style#CORNER}), or the platform's invisible band
+     * ({@link WindowGrips.Style#SYSTEM}).
+     */
+    public Appearance grips(WindowGrips.Style grips) {
+        return new Appearance(theme, minWidth, minHeight, decorations, instruments, zoom, light, dark, grips, snaps);
+    }
+
+    /**
+     * The same, with the window manager left out of the windows' sizes when {@code snaps} is false: dropping one at a
+     * screen edge moves it there and nothing else, and no layout picker opens over the maximize button. The person
+     * still moves, resizes, maximizes (by the button or a double-click on the title bar) and minimizes every window.
+     * True unless this says otherwise. For the main window and every {@code windows.named} one, on Windows only.
+     */
+    public Appearance snaps(boolean snaps) {
+        return new Appearance(theme, minWidth, minHeight, decorations, instruments, zoom, light, dark, grips, snaps);
     }
 
     /**
@@ -210,7 +240,7 @@ public record Appearance(Theme theme, Length minWidth, Length minHeight, Decorat
      * screenshot button in its caption.
      */
     public Appearance instruments(List<WindowInstrument> instruments) {
-        return new Appearance(theme, minWidth, minHeight, decorations, instruments, zoom, light, dark);
+        return new Appearance(theme, minWidth, minHeight, decorations, instruments, zoom, light, dark, grips, snaps);
     }
 
     /** The same, with the UI zoom held between these bounds. See {@link ZoomRange} for what is whose. */
@@ -220,7 +250,7 @@ public record Appearance(Theme theme, Length minWidth, Length minHeight, Decorat
 
     /** The same, with this zoom range. {@code null} for the framework's. */
     public Appearance zoom(ZoomRange zoom) {
-        return new Appearance(theme, minWidth, minHeight, decorations, instruments, zoom, light, dark);
+        return new Appearance(theme, minWidth, minHeight, decorations, instruments, zoom, light, dark, grips, snaps);
     }
 
     /**
@@ -244,7 +274,7 @@ public record Appearance(Theme theme, Length minWidth, Length minHeight, Decorat
      */
     public Appearance themes(Theme light, Theme dark) {
         Theme start = theme == light ? light : dark;
-        return new Appearance(start, minWidth, minHeight, decorations, instruments, zoom, light, dark);
+        return new Appearance(start, minWidth, minHeight, decorations, instruments, zoom, light, dark, grips, snaps);
     }
 
     /** True when the application declared a light and a dark look, and so when the app menu offers the choice. */
@@ -263,7 +293,7 @@ public record Appearance(Theme theme, Length minWidth, Length minHeight, Decorat
             throw new IllegalStateException("an appearance with one look has nothing to choose between");
         }
         return new Appearance(light ? this.light : dark, minWidth, minHeight, decorations, instruments, zoom,
-                this.light, dark);
+                this.light, dark, grips, snaps);
     }
 
     /**

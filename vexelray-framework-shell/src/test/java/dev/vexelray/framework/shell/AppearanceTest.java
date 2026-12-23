@@ -4,6 +4,7 @@ import dev.vexelray.gui.core.spi.Seams;
 import dev.vexelray.gui.core.Gui;
 import dev.vexelray.gui.core.layout.Length;
 import dev.vexelray.gui.core.style.Theme;
+import dev.vexelray.gui.widget.WindowGrips;
 import dev.vexelray.os.Decorations;
 import org.junit.jupiter.api.Test;
 import sibarum.atchung.Atchung;
@@ -39,6 +40,24 @@ final class AppearanceTest {
     @Test
     void instrumentsAreReducibleToNone() {
         assertTrue(Appearance.of(Theme.DARK).instruments(List.of()).instruments().isEmpty());
+    }
+
+    /** Grips are drawn unless the application says otherwise, and saying so survives every other choice. */
+    @Test
+    void theResizeControlsAreDrawnUnlessTheApplicationSaysOtherwise() {
+        assertSame(WindowGrips.Style.FRAME, Appearance.DEFAULT.grips());
+        Appearance none = Appearance.of(Theme.DARK).grips(WindowGrips.Style.SYSTEM);
+        assertSame(WindowGrips.Style.SYSTEM, none.zoom(0.5f, 2f, 1.1f).instruments(List.of())
+                .minSize(Length.rem(10), Length.rem(10)).decorations(Decorations.CLIENT)
+                .themes(Theme.LIGHT, Theme.DARK).grips());
+    }
+
+    @Test
+    void windowsSnapUnlessTheApplicationSaysOtherwise() {
+        assertTrue(Appearance.DEFAULT.snaps());
+        assertFalse(Appearance.of(Theme.DARK).snaps(false).grips(WindowGrips.Style.CORNER).zoom(0.5f, 2f, 1.1f)
+                .instruments(List.of()).minSize(Length.rem(10), Length.rem(10)).decorations(Decorations.CLIENT)
+                .themes(Theme.LIGHT, Theme.DARK).snaps());
     }
 
     @Test
