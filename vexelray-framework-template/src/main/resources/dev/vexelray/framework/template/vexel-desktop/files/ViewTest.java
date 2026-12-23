@@ -37,6 +37,8 @@ import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -305,6 +307,33 @@ class ViewTest {
         frames.until("the tab to close", () -> ws.byId(b.id) == null);
         assertEquals(List.of("Unsaved changes"), asked);
         assertEquals("a", Files.readString(dir.resolve("a.txt")), "Don't save does not save");
+    }
+
+    /** The write can land in the frame its retitle does, so the closing must not change the tab it fades out. */
+    @Test
+    void savingAndClosingTheOnlyTabLeavesTheHint() throws Exception {
+        Path file = Files.writeString(dir.resolve("a.txt"), "a");
+        Buffer b = opened(file);
+        b.field.insert("x");
+        frames.until("unsaved", b::dirty);
+        frames.untilHeard(captions, new Caption("• a.txt"));
+        answer = pressing("Save", new ArrayList<>());
+        shell.bus().publish(Tabs.CHOSEN, new Tabs.Chosen(ws.address(), Workspace.CLOSE, 0));
+        frames.until("the tab to close", () -> ws.all().isEmpty());
+        assertEquals("xa", Files.readString(file));
+    }
+
+    /** The bar keeps the last tabs while it fades; a file opened next finds none of them. */
+    @Test
+    void aFileOpenedAfterTheLastTabClosedIsTheOnlyTab() throws Exception {
+        opened(Files.writeString(dir.resolve("a.txt"), "a"));
+        opened(Files.writeString(dir.resolve("b.txt"), "b"));
+        shell.bus().publish(Tabs.CHOSEN, new Tabs.Chosen(ws.address(), Workspace.CLOSE_ALL, 0));
+        frames.until("every tab closed", () -> ws.all().isEmpty());
+        assertNull(ws.front());
+        Buffer c = opened(Files.writeString(dir.resolve("c.txt"), "c"));
+        assertEquals(List.of(c), ws.all());
+        assertSame(c, ws.front());
     }
 
     @Test

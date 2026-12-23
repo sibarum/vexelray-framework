@@ -141,9 +141,7 @@ final class View {
 
     @Subscribe
     public void closeTabs(CloseTabs m) {
-        for (long id : m.tabs()) {
-            ws.close(id);
-        }
+        ws.close(m.tabs());
     }
 
     /** The last title per tab in the frame: a state topic, so a burst of them is never a backlog. */

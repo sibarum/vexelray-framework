@@ -26,6 +26,12 @@ import java.util.Map;
  * so the bar and the buffer list are never changed by two threads at once, and there is no lock and no concurrent
  * collection here.
  *
+ * <h2>The last tab closed fades out with the bar</h2>
+ *
+ * <p>A node fades out only as it was last drawn: one hidden in the edit that also empties it goes in a single frame.
+ * So closing the last tabs hides the bar with them still in it, and they leave the bar as the next file opens
+ * ({@link #sweep}).
+ *
  * <h2>The bar never closes a tab on its own</h2>
  *
  * <p>{@link Tabs#closable} is off. The bar's own Close removes a tab the moment it is chosen, and a tab with unsaved
@@ -51,7 +57,7 @@ final class Workspace {
     private final Node hint;
     private final Node root;
 
-    /** Parallel to the bar's tabs. */
+    /** Parallel to the bar's tabs, except once all are closed: the bar then keeps the last ones until {@link #sweep}. */
     private final List<Buffer> buffers = new ArrayList<>();
     private final Map<Long, Buffer> byId = new HashMap<>();
     private final Map<String, Buffer> byField = new HashMap<>();
@@ -95,6 +101,7 @@ final class Workspace {
     Buffer add(long id, Path path, String text, boolean focus) {
         Buffer buffer = new Buffer(gui, id, path, text,
                 Markdown.handles(String.valueOf(path.getFileName())) ? markup : null);
+        sweep();
         tabs.add(buffer.name(), buffer.field.node());
         buffers.add(buffer);
         byId.put(id, buffer);
@@ -107,18 +114,40 @@ final class Workspace {
         return buffer;
     }
 
-    /** Close tab {@code id} without asking: the editor has already asked. */
-    void close(long id) {
-        Buffer gone = byId.remove(id);
-        if (gone == null) {
+    /**
+     * Close these tabs without asking: the editor has already asked. All of them in one call, because whether any is
+     * left decides how they go: out of the bar, or with it.
+     */
+    void close(List<Long> ids) {
+        List<Buffer> gone = new ArrayList<>();
+        for (long id : ids) {
+            Buffer b = byId.remove(id);
+            if (b != null) {
+                byField.remove(b.address());
+                gone.add(b);
+            }
+        }
+        if (gone.isEmpty()) {
             return;
         }
-        int i = buffers.indexOf(gone);
-        buffers.remove(i);
-        byField.remove(gone.address());
-        tabs.remove(i);
-        showing(!buffers.isEmpty());
-        gone.close();
+        if (byId.isEmpty()) {
+            buffers.clear();
+            showing(false);   // and nothing else: the bar fades out as it was drawn
+        } else {
+            for (Buffer b : gone) {
+                int i = buffers.indexOf(b);
+                buffers.remove(i);
+                tabs.remove(i);
+            }
+        }
+        gone.forEach(Buffer::close);
+    }
+
+    /** Take out of the bar what was closed with it: called as a file opens, before its tab is added. */
+    private void sweep() {
+        while (tabs.count() > buffers.size()) {
+            tabs.remove(tabs.count() - 1);
+        }
     }
 
     /** The bar and its pages, or the hint that says how to open something. */
