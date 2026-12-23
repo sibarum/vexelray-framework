@@ -86,6 +86,17 @@ class FramesTest {
         late.join();
     }
 
+    /** The window's loop ticks the clock each frame, and so does a headless one: a motion played in a test ends. */
+    @Test
+    void aFrameTicksTheClockSoAMotionSettles() {
+        List<Double> drawn = new java.util.ArrayList<>();
+        AtomicReference<String> ended = new AtomicReference<>();
+        shell.krono().ramp(sibarum.kronometer.Dur.ms(60), sibarum.kronometer.anim.Ease.LINEAR, drawn::add,
+                () -> ended.set("settled"));
+        frames.until("the ramp to settle", () -> ended.get() != null);
+        assertEquals(1.0, drawn.get(drawn.size() - 1), "it ended where it was going: " + drawn);
+    }
+
     @Test
     void aWaitThatTimesOutSaysWhatNeverCameAndWhatWasHeard() throws Exception {
         Heard<Ping> pings = frames.hear(Ping.TOPIC);

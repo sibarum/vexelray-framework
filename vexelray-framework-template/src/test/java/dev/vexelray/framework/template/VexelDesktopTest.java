@@ -279,6 +279,25 @@ class VexelDesktopTest {
                 "an answer carrying markup should not quietly produce an unparseable pom");
     }
 
+    /** The title bar takes the application's name from the -gui pom, so the pom has the title, whatever is in it. */
+    @Test
+    void theApplicationIsNamedByItsTitle() {
+        Blueprint b = blueprint(Map.of("artifactId", "plot-viewer", "title", "Plot & Print"));
+        assertTrue(b.text("plot-viewer-gui/pom.xml").contains("<name>Plot &amp; Print</name>"));
+        assertEquals(List.of(), Checks.malformedXml(b));
+    }
+
+    @Test
+    void aProjectIsLicensedInItsHoldersName() {
+        Blueprint given = blueprint(Map.of("title", "Plot Viewer", "holder", "2026 Ada Example"));
+        assertTrue(given.text("LICENSE").contains("Apache License"));
+        assertTrue(given.text("LICENSE-docs").contains("Creative Commons"));
+        assertTrue(given.text("NOTICE").startsWith("Plot Viewer"), given.text("NOTICE"));
+        assertTrue(given.text("NOTICE").contains("Copyright 2026 Ada Example"), given.text("NOTICE"));
+        assertTrue(blueprint(Map.of("title", "Plot Viewer")).text("NOTICE")
+                .contains("Copyright the Plot Viewer authors"), "nobody's name is made up");
+    }
+
     @Test
     void thePomCarriesTheAnswers() {
         String pom = blueprint(Map.of(

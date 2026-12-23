@@ -96,6 +96,13 @@ slot title
     most      60
     help      leave blank to use the project name
 
+slot holder
+    label     copyright holder
+    kind      text
+    required  no
+    most      120
+    help      who NOTICE says holds the copyright, with a year if you want one; leave blank for "the <title> authors"
+
 slot icon
     label     icon name
     kind      text
@@ -165,6 +172,9 @@ fill blank  packageName    package  ${groupId}.${artifactId}
 fill always packagePath    path     ${packageName}
 fill blank  className      type     ${artifactId}
 fill blank  title          title    ${artifactId}
+# The title as a pom may hold it. The title bar and the About window take the application's name from there.
+fill always titleXml       xml      ${title}
+fill blank  holder         text     the ${title} authors
 fill blank  summary        text     A VexelRay desktop application.
 fill blank  icon           text     ${artifactId}
 fill always appName        slug     ${artifactId}
@@ -195,6 +205,14 @@ file ${artifactId}-core/pom.xml                            from core-pom.xml
 file ${artifactId}-gui/pom.xml                             from gui-pom.xml
 file .gitignore                                            from gitignore
 file README.md
+
+# The suite's licences: Apache 2.0 for the code, CC BY 4.0 for the documentation, and
+# NOTICE, which says who holds them. A project under other terms replaces the three
+# and the README's last section.
+
+file LICENSE
+file LICENSE-docs
+file NOTICE
 
 # What a coding agent reads before it touches anything: the rules the code does not
 # show, and how to check a change by driving the window rather than by compiling it.

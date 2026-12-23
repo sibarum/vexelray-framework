@@ -12,7 +12,8 @@
 
     <artifactId>${artifactId}-gui</artifactId>
 
-    <name>${artifactId}-gui</name>
+    <!-- The application's name as a person reads it: the title bar and the About window show this. -->
+    <name>${titleXml}</name>
     <description>
         The view, and the framework integration: the window, the widgets, the entry point and its generated wiring.
     </description>

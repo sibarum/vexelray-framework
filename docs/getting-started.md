@@ -82,7 +82,7 @@ java -cp vexelray-framework-template/target/classes dev.vexelray.framework.templ
 That writes `../my-app`, and its last line is the command that runs it. On Linux the classes are in
 `target-linux/classes` instead. `--name` is the folder and the Maven artifactId; the Java package becomes
 `dev.example.myapp` and the main class `MyApp` unless you say otherwise. Other options include `--title`,
-`--width`, `--height`, `--packageName` and `--className`; `--help` lists them all with their defaults. The project
+`--holder` (who `NOTICE` says holds the copyright), `--width`, `--height`, `--packageName` and `--className`; `--help` lists them all with their defaults. The project
 starts at the framework's own version unless `--version` names another, and its mark is `<name>.ico` unless
 `--icon` names the file (without `.ico`) a project bringing its own mark already has. `--modules` says which of the
 template's modules to include: `all` (the default), `none`, or their names, and a module comes with any it requires;

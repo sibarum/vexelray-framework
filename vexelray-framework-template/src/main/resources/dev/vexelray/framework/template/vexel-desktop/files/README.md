@@ -339,3 +339,8 @@ logger. Levels, settings and the rules for what belongs at which level are in `a
 at the top of the first one — it is the more important of the two. `docs/retrospective.md` is filled in at the end of
 each milestone: the pass over the notes that looks for what they have in common, and the one the framework reads
 first.
+
+## Licence
+
+The code is under the Apache License 2.0 ([LICENSE](LICENSE)), and the documentation under CC BY 4.0
+([LICENSE-docs](LICENSE-docs)). [NOTICE](NOTICE) says who holds it.

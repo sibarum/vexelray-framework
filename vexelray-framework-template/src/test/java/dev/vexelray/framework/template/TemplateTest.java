@@ -275,6 +275,7 @@ class TemplateTest {
         assertEquals("myapp", Transform.SEGMENT.apply("My App"));
         assertEquals("dev.example.myapp", Transform.PACKAGE.apply("dev.example.My App"));
         assertEquals("My app", Transform.TITLE.apply("my-app"));
+        assertEquals("a &lt;b&gt; &amp; c", Transform.XML.apply("a <b> & c"));
     }
 
     // ---- the checks a pattern cannot make -------------------------------------------------

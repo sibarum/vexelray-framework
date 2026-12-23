@@ -38,7 +38,8 @@ import java.util.function.BooleanSupplier;
  *
  * <p><b>Waiting.</b> {@link #until} runs frames until its condition holds. Between frames it waits for the next
  * message to the tree or to a {@code Heard}, so it runs a frame when there is something to run it for, and never more
- * than a frame's length apart, so the clock's motion moves as it does in the window. It runs at least one frame. It
+ * than a frame's length apart. Each frame ticks the clock to now, so the clock's motion moves as it does in the window,
+ * in real time, and a test need not tick it. It runs at least one frame. It
  * gives up after {@link #BOUND} unless told otherwise, failing with what it waited for, what was heard, and what the
  * application still owes ({@link Shell#owed}), which is usually where the answer is.
  *

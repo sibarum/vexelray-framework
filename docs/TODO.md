@@ -1728,6 +1728,70 @@ A6 example waits on it.
       `Reuse` and the editor's `FormattedView`, which no longer restyles twice moving between its own blocks.
       Additive; `gui.focusEvents()` stays for what follows the keyboard everywhere.
 
+### Found by Distinction Graphs, in the order to do them (2026-12-23)
+
+What Distinction Graphs worked around, for whichever repository it belongs to: each entry says which. The numbers in
+brackets are its `docs/framework-notes.md`; when one lands, its workaround there comes out. Two are done and not listed:
+a headless frame ticks the clock (FN-2, and Cruncher's FN-12), and the template writes the licences and names the
+application by its title (FN-7).
+
+**First: every application meets these, and gets them wrong quietly**
+
+- [ ] **A freshly generated project fails one of its own tests** (template, or `Tabs` in `vexelray-gui-widget`; found
+      while checking the two above). `ViewTest.closingMoreUnsavedTabsThanAMailboxHoldsSavesAndClosesThemAll` failed 3
+      runs in 3, with the clock ticking and without, and so does vex-4mat's copy: `tabs: gone in one frame: it was
+      reshaped in the edit that hid or removed it`. `Workspace.close` removes the last tab and hides the bar in one
+      edit, and the reconciler sends a node reshaped as it leaves at once. The text editor's suite passes. Not looked
+      at in a real window: closing the last tab there should show whether the bar blinks out. Fix the edit, not `Cuts`.
+- [ ] **A run cut by `RESTART` leaves its motion playing** (FN-1, `vexelray-runtime`: `Flow`, `-kron`'s `Plays`). The old
+      motion goes on moving what the new one moves. The application numbers its motions and ignores all but the newest
+      (`Canvas.newest`). Read in the source, not seen. Cancelling the shred is not enough, because:
+      - *The run that asked is not the run that is cut.* `Asked.run` is the inner run's number, and `Flow.finish` knows
+        the outer's. `out.root()` in `asker` joins them, so the coordinator can keep the root beside each held run.
+      - *A cancelled motion never answers, and only an answer releases the held run* (`Book.release`), so the entry
+        would stay in the book for good. `finish` has to release what its run still holds.
+      - So: `finish` releases them and sends, for each, a message naming the asked run. `Plays` keeps each run's shred,
+        cancels it on that message, and forgets it when it settles. It must hear the asks before the cuts in one drain,
+        or an ask cut before it was heard plays with nothing left to stop it. A step whose own `within` ran out leaves
+        its motion playing too, and wants the same.
+      - Until then `Flow.play`'s javadoc should say a cut run's motion plays to its end.
+- [ ] **Undo of what a component holds** (FN-8, `vexelray-runtime`'s ledger and `vexelray-gui`'s `History`). The state and
+      its past are the component's; Ctrl+Z is the window's, and a focused field claims it first. `View.remember` puts a
+      stand-in in the window's history for each change and counts changes to keep the two in step: some 40 lines, and one
+      entry too many is an undo that does nothing. A ledger that keeps its past (`b.undoable(step)`), announced to the
+      window's history by the framework, would serve every application with a document. **Needs a design first.**
+- [ ] **A test, or an agent's run, uses the person's own home** (FN-3, `-shell`, the template, `vexelray-runtime-home`).
+      A tree built by `VexelApplication.tree` reads and writes the real settings, and a zoom or size set by `ottermate`
+      is what the person's next launch opens with. `-D<name>.home` moves it, and nothing says to. Give a headless tree a
+      home of its own unless told otherwise, have the template's `ViewTest` and check scripts name one, and settle
+      whether a background run writes settings at all.
+
+**Next: each saves every application a page of code**
+
+- [ ] **A drag that is followed and then kept is two flows** (FN-4, `vexelray-runtime`). One `step` in a flow puts all of
+      it on the logic lane, so each move would arrive a frame late. Coordinate each link where its step runs, or keep a
+      `during` of `tell`s on the view whatever follows it.
+- [ ] **Jobs that must be in order** (FN-11, `vexelray-runtime`). Jobs run in no order, so two saves of one file can land
+      the wrong way round. The explorer lets one write out at a time and queues the newest behind it (`Keeping`). A job
+      declared in order for each key of its request would replace that.
+- [ ] **Writing a file whole** (FN-12, `vexelray-runtime-home`, beside `Settings`, which does it already). Write beside,
+      then swap: the template's `TextFile`, this application's `WriteGraphs`, and at least eight sibling repositories have
+      a copy. One helper, and the template uses it.
+- [ ] **An automation error names a window `window` will not take** (FN-9). `answer that first (window Remove this
+      graph?)`, but the name is `Remove-this-graph?`. Say it as the command takes it. Small.
+
+**Later: larger, or only an idea**
+
+- [ ] **Tap, drag and drop on a node** (FN-5, `vexelray-gui-widget`): a `Draggable` that publishes `Tapped`, `Moved` and
+      `Dropped` with the node's address. See also *A node's own event can't start a flow*, above.
+- [ ] **A graph pane** (FN-6, `vexelray-gui-widget`) that owns nodes, ports and wires and moves them together. Cruncher,
+      the Inspector and this each wrote one. The largest entry here; after `Draggable`, which it would use. Placing a
+      new node clear of the wires (`Spots`) could go with it.
+- [ ] **A project with no editor in it** (FN-7, template): 34 files to delete before starting. An empty window with one
+      component, one flow and one test, chosen by a flag. [template-modules.md](plans/template-modules.md) has the way.
+- [ ] **Two small wordings.** `KronoGui.tick(Dur elapsed)` takes the moment to go to, not a step: call it `moment` (FN-2).
+      The refusal of a second address on a trigger could offer a family, `main.history.*` (FN-10).
+
 ## Upstream
 
 Cannot be fixed from this repo. The one that blocks v1 is under **Blocks v1**; these do not.

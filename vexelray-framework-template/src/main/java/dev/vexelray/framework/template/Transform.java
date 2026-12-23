@@ -104,6 +104,13 @@ public enum Transform {
         @Override public String apply(String text) { return text.toLowerCase(Locale.ROOT); }
     },
 
+    /** {@code Cut & Paste} to {@code Cut &amp; Paste}: any text as an XML element may hold it. */
+    XML {
+        @Override public String apply(String text) {
+            return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
+        }
+    },
+
     /** {@code my-app} to {@code My app}: a name as a window title. */
     TITLE {
         @Override public String apply(String text) {

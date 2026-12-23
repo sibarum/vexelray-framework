@@ -250,16 +250,20 @@ public final class VexelApplication {
     }
 
     /**
-     * Run one frame of a tree built by {@link #tree}, on the calling thread, as the window's loop would: input is
-     * dispatched, the widgets' and the views' mailboxes are drained, and the tree is laid out at the window's first
-     * size. For a headless test, which has no loop: a {@code @View} hears only in a frame, so a test that waits for one
-     * to act steps frames while it waits, and the thread calling this is then the GUI thread, as the loop's is.
+     * Run one frame of a tree built by {@link #tree}, on the calling thread, as the window's loop would: the clock
+     * ticks to now, input is dispatched, the widgets' and the views' mailboxes are drained, and the tree is laid out at
+     * the window's first size. For a headless test, which has no loop: a {@code @View} hears only in a frame, so a
+     * test that waits for one to act steps frames while it waits, and the thread calling this is then the GUI thread,
+     * as the loop's is.
      *
      * <p>A test that waits for something, or listens for what the application sends, wants {@link #frames} instead,
      * which runs these frames and hears and waits on the test's own thread.
      */
     public static void frame(Shell shell) {
         AppInfo info = shell.appInfo();
+        // As the loop's CLOCK hook does, and in its place: before the logic's tick. Without it nothing on the timeline
+        // ever runs, so a slide stays where it began and a flow's played step waits out its bound.
+        shell.krono().tick();
         // In single-thread mode the frame runs the logic's tick, as the loop's APP hook does.
         shell.runLogicOnMain();
         dev.vexelray.gui.core.spi.Seams.of(shell.gui())
