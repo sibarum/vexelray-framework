@@ -1328,10 +1328,15 @@ primary protocol between an application's parts, and friction with it is to be r
 it took is in components.md section 10 (`@Job`, and a configuration listing its module's components and jobs). What
 it found and left:
 
-- [ ] **Four applications still commit their icons** (MainFrame, PhaseArray, VexelRay IDE, Vexplore; SDG plan, slice 5).
-      Rasterware makes every `.ico` from its drawings at build time (the icon plugin's `pair` goal, `<icon>` and
-      `<small>`), and `rc.exe /i target/generated-rc` links it; the others still carry hand-made ones, and the template
-      still generates projects that do. Move each, and the template, as Rasterware's pom does. Additive.
+- [x] **Applications commit their icons.** Done 2026-12-29: the icon plugin's `marks` goal finds every drawing in
+      `src/main/rc` by name and makes its `.ico`, and `check-exe` fails a native build whose executable has another
+      (architecture.md, *the application's mark*). The template and ten applications use both; Rasterware and the physics
+      demo use `check-exe`, and still list their marks for the `pair` goal.
+- [ ] **Icons still made by hand** (`vexelray-sim-physics`'s fluid and rigid demos, `vexelray-gui-demo`,
+      `vexelray-mini`, on 0.1.2, and algCAD). The framework's own `new-app.ico` and `new-app-background.ico` in `-shell`
+      are too. Move each onto `marks`. Additive.
+- [ ] **VexelRay IDE's background icon is of its old mark** (`text-editor-vexel-demo`). `editor-background*.svg` draws the
+      former "VI"; `editor.svg` is the blackletter V. It needs drawing.
 - [ ] **An SDG drawing crosses on trust** (`-processor`, `Shareable.SDG`, T2.4; Rasterware FN-21). `ImageSdg` holds
       arrays (page sizes, a look's values, the pages' `Pixels`), so it was refused as a job's reply; ruled 2026-11-08
       to cross as a handle beside `Feed`, trusted to be built once and never changed. The copier, or pages that are

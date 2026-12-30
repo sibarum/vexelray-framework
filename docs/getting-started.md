@@ -83,8 +83,8 @@ That writes `../my-app`, and its last line is the command that runs it. On Linux
 `target-linux/classes` instead. `--name` is the folder and the Maven artifactId; the Java package becomes
 `dev.example.myapp` and the main class `MyApp` unless you say otherwise. Other options include `--title`,
 `--holder` (who `NOTICE` says holds the copyright), `--width`, `--height`, `--packageName` and `--className`; `--help` lists them all with their defaults. The project
-starts at the framework's own version unless `--version` names another, and its mark is `<name>.ico` unless
-`--icon` names the file (without `.ico`) a project bringing its own mark already has. `--modules` says which of the
+starts at the framework's own version unless `--version` names another, and its mark is drawn in `<name>.svg` unless
+`--icon` names the drawing (without `.svg`) a project bringing its own mark already has. `--modules` says which of the
 template's modules to include: `all` (the default), `none`, or their names, and a module comes with any it requires;
 `--help` lists them. Today they are the worked examples: `examples`, an Examples window on F1 with `EXAMPLES.md` as
 its index, and `later`, how to do something later or once the typing stops. Keep the default the first time. The
@@ -113,7 +113,7 @@ every tracked file, copy the generated project in, and carry these over from the
 | --- | --- |
 | `LICENSE`, `NOTICE`, third-party notices | They are the project's, and the template has none |
 | `installer.json` | The installer's address does not change with the framework |
-| `src/main/rc`: the mark and any other icons | Put the mark at `<icon>.ico`, with its source beside it as `<icon>.svg` (rename the source if it was called something else), so the README's account of the mark is true. Leave out the old `.rc` and `.manifest`: the generated ones replace them |
+| `src/main/rc`: the mark and any other icons | Bring the drawings, not the `.ico` files, which the build makes: the mark as `<icon>.svg`, and `<icon>-window.svg`, `<icon>-background.svg` and `file-<type>.svg` if there are any (rename them if they were called something else). Leave out the old `.rc` and `.manifest`: the generated ones replace them |
 | `docs/retrospective.md` | Sections are never deleted. The old `framework-notes.md` stays behind. Only the findings you are putting off go into the new notes, marked 📋 |
 
 Everything else stays on the old branch: code, fonts, grammars, art and design notes. Copy each piece across only
@@ -346,9 +346,8 @@ takes them out of a run altogether, and with neither available the plug is not s
 
 The sockets come from one annotation: `my-app-gui/src/main/java/.../MyAppApp.java` declares the app with the automation starter.
 
-The application's icon is `my-app-gui/src/main/rc/my-app.ico`. It starts as the framework's "new app" mark; replace that one
-file and the window, the taskbar button and the `.exe` all change together. The generated project's README says how
-to render one from an SVG.
+The application's icon is the drawing `my-app-gui/src/main/rc/my-app.svg`. It starts as the framework's "new app" mark; change that
+one file, and the build makes every icon from it: the window's, the taskbar's and the executable's.
 
 ## 7. Drive it and take screenshots
 

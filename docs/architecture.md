@@ -1828,8 +1828,15 @@ apart from any other program that forgot. The fallback is the template's own "ne
   what a processor makes the program reach, the processor also declares.
 - **Decoded without AWT.** `Icon.fromBytes` was ImageIO, which is `java.desktop` in a native image.
   `vexelray-os-api` gained `Icon.fromIco` and `fromPng`, which read the formats with `java.base` alone.
-- **One file for the window and the executable.** The template's `src/main/rc/<name>.ico` is both what the `.rc`
-  links into the `.exe` and what the pom puts on the class path for `@VexelApp(icon)`, so they cannot drift apart.
+- **One drawing for every icon.** The build makes them all from the drawings in `src/main/rc`, found by their names (the
+  icon plugin's `marks` goal): `<name>.svg` for the window and the `.exe`, `<name>-window.svg`, `<name>-background.svg`
+  and `file-<type>.svg`. Ruled 2026-12-29, replacing a committed `.ico` per icon and a pom that listed each. *Why:* every
+  change of icon was redone several times. The `.ico` files were rendered by hand with a tool outside the build, and a
+  missed one said nothing: MainFrame, Vexplore, the text editor and Cruncher each committed a background icon their pom
+  never put on the class path. A leftover `.ico` fails the build, because `rc.exe` would link it before the made one.
+- **The executable is checked, not trusted.** A native build ends by reading the icon out of the `.exe` and comparing it
+  with the drawing's (`check-exe`). Nothing else in a build looks there, and a wrong one is seen only in Explorer, whose
+  cache can also show an old icon for a right executable.
 
 **Every window wears a mark, and the main one's title bar does too** (2026-10-10). Two gaps the suite's icons
 showed once each application had one:

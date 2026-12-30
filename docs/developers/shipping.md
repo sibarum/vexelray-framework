@@ -21,7 +21,10 @@ generated README explains what to do when the native executable fails at somethi
 Before you publish, run the release executable yourself on a clean folder. A native image only contains what was
 reachable when it was built, so a code path you only ever tried under `mvn exec:exec` has not really been tested.
 
-Replace the icon first: `my-app-gui/src/main/rc/my-app.ico` is the framework's placeholder mark.
+Replace the icon first: `my-app-gui/src/main/rc/my-app.svg` is the framework's placeholder mark. That drawing is the only
+file to change. The build makes every icon from it, and a native build then opens the executable and fails if the icon
+Explorer shows for it is another. If Explorer still shows the old one after that, it is Explorer's cache: copy the
+executable to a new name and look at the copy.
 
 ## 2. A one-line installer
 
@@ -47,7 +50,7 @@ Describe your application in an `installer.json` at the root of your project:
       {
         "name": "my-app",
         "source": "my-app-gui/target/my-app.exe",
-        "icon": "my-app-gui/src/main/rc/my-app.ico",
+        "icon": "my-app-gui/target/generated-rc/my-app.ico",
         "addToPath": true,
         "shortcuts": { "desktop": true, "startMenu": true, "label": "My App" }
       },

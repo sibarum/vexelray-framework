@@ -84,7 +84,7 @@ public @interface VexelApp {
      * Empty, the default, wears the framework's own mark, the one the template's projects start with.
      *
      * <p><b>One file for the window and the executable.</b> An {@code .ico} is the form to use, because it is also
-     * what a Windows executable links: the template's {@code src/main/rc/<name>.rc} names the same file, so the
+     * what a Windows executable links: the build makes it from the drawing {@code src/main/rc/<name>.svg} and links the same file, so the
      * running window, its taskbar button and the {@code .exe} on disk cannot drift apart. It holds every size the
      * shell asks for, which a single {@code .png} does not (see {@code vexelray/docs/window-icons.md}, §3).
      *

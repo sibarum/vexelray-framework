@@ -108,7 +108,7 @@ slot icon
     kind      text
     required  no
     match     [a-z][a-z0-9]*(-[a-z0-9]+)*
-    help      the mark's file name without .ico, for a project that brings its own; leave blank for the project name
+    help      the mark's file name without .svg, for a project that brings its own; leave blank for the project name
 
 # ---- the window ------------------------------------------------------------------
 
@@ -279,15 +279,13 @@ file ${artifactId}-gui/src/main/java/${packagePath}/Workspace.java     from Work
 file ${artifactId}-gui/src/main/java/${packagePath}/Buffer.java        from Buffer.java
 file ${artifactId}-gui/src/main/java/${packagePath}/Navigator.java     from Navigator.java
 
-# The mark, and what a native build needs. The .ico is copied as it is (it is not
-# text, so nothing is substituted into it): the window wears it from the class
-# path and the executable links it through the .rc, so they are one file. The
-# icon slot names it, so a project that brings its mark keeps its file names. The
-# .svg is its source. No reachability metadata and no native-image flag is
+# The mark, and what a native build needs. The mark is its drawing, and no .ico is
+# written: the build makes that from the drawing, for the window and, through the
+# .rc, for the executable. The icon slot names it, so a project that brings its
+# mark keeps its file names. No reachability metadata and no native-image flag is
 # written: every jar the program depends on carries its own, and the processor
 # registers the icon, so the project has nothing of its own to register.
 
-file ${artifactId}-gui/src/main/rc/${icon}.ico             from new-app.ico
 file ${artifactId}-gui/src/main/rc/${icon}.svg             from new-app.svg
 file ${artifactId}-gui/src/main/rc/${artifactId}.rc        from app.rc
 file ${artifactId}-gui/src/main/rc/${artifactId}.manifest  from app.manifest

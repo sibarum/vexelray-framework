@@ -175,29 +175,33 @@ class VexelDesktopTest {
     }
 
     /**
-     * One mark, three readers: the window (from the class path, via {@code @VexelApp(icon)}), the executable (via the
-     * {@code .rc}), and the person who will redraw it (the {@code .svg}). And it is the framework's own, byte for
-     * byte, so a project that never replaces it looks the same as one that names no icon at all.
+     * One drawing, and every icon made from it: the window's (from the class path, via {@code @VexelApp(icon)}) and the
+     * executable's (via the {@code .rc}), which the build checks it got. No {@code .ico} is written, so there is none to
+     * forget. And the drawing is the framework's own, byte for byte, so a project that never replaces it looks the same
+     * as one that names no icon at all.
      */
     @Test
-    void theMarkIsTheFrameworksAndTheWindowAndTheExecutableShareIt() throws IOException {
+    void theMarkIsTheFrameworksAndEveryIconIsMadeFromIt() throws IOException {
         Blueprint blueprint = blueprint(Map.of("artifactId", "plot-viewer", "groupId", "dev.example"));
         String rc = "plot-viewer-gui/src/main/rc/";
-        Blueprint.Entry ico = blueprint.entry(rc + "plot-viewer.ico");
-        assertNotNull(ico, "expected the icon; got " + blueprint.paths());
-        Path shell = Path.of("../vexelray-framework-shell/src/main/resources/dev/vexelray/framework/shell/new-app.ico");
-        assertTrue(java.util.Arrays.equals(Files.readAllBytes(shell), ico.bytes()),
-                "the template's new-app.ico has drifted from -shell's; copy it again (both render new-app.svg)");
         assertTrue(java.util.Arrays.equals(
                 Files.readAllBytes(Path.of("../vexelray-framework-shell/src/main/rc/new-app.svg")),
-                blueprint.entry(rc + "plot-viewer.svg").bytes()), "and its source");
+                blueprint.entry(rc + "plot-viewer.svg").bytes()), "the framework's mark");
+        assertTrue(blueprint.paths().stream().noneMatch(p -> p.endsWith(".ico")), "no icon that is not made from it");
 
         assertTrue(blueprint.text(rc + "plot-viewer.rc").contains("1 ICON \"plot-viewer.ico\""));
         assertTrue(blueprint.text(rc + "plot-viewer.rc").contains("1 24 \"plot-viewer.manifest\""),
                 "the executable declares its DPI awareness, as java.exe does");
         assertTrue(blueprint.text(rc + "plot-viewer.manifest").contains("PerMonitorV2"));
         String pom = blueprint.text("plot-viewer-gui/pom.xml");
-        assertTrue(pom.contains("<include>plot-viewer.ico</include>"), "on the class path for the window");
+        assertTrue(pom.contains("<goal>marks</goal>") && pom.contains("<icon>plot-viewer</icon>"), "made by the build");
+        assertTrue(pom.contains("}/generated-rc\""), "where rc.exe is told to look");
+        for (String profile : new String[]{"native", "native-release"}) {
+            String built = pom.substring(pom.indexOf("<id>" + profile + "</id>"));
+            built = built.substring(0, built.indexOf("</profile>"));
+            assertTrue(built.indexOf("<goal>check-exe</goal>") > built.indexOf("native-maven-plugin"),
+                    profile + " checks the executable's icon, after making it: a phase's plugins run in the pom's order");
+        }
         assertTrue(pom.contains("/src/main/rc/plot-viewer.rc"), "compiled for the executable");
         assertTrue(blueprint.text(GUI + "PlotViewer.java")
                 .contains("ICON = \"/plot-viewer.ico\""), "and named, from the root it lands at");
@@ -396,11 +400,10 @@ class VexelDesktopTest {
     void anIconNameGivenNamesTheMark() {
         Blueprint blueprint = blueprint(Map.of("artifactId", "plot-viewer", "groupId", "dev.example", "icon", "plot"));
         String rc = "plot-viewer-gui/src/main/rc/";
-        assertNotNull(blueprint.entry(rc + "plot.ico"), "expected the icon; got " + blueprint.paths());
-        assertNotNull(blueprint.entry(rc + "plot.svg"));
-        assertNull(blueprint.entry(rc + "plot-viewer.ico"));
+        assertNotNull(blueprint.entry(rc + "plot.svg"), "expected the drawing; got " + blueprint.paths());
+        assertNull(blueprint.entry(rc + "plot-viewer.svg"));
         assertTrue(blueprint.text(rc + "plot-viewer.rc").contains("1 ICON \"plot.ico\""));
-        assertTrue(blueprint.text("plot-viewer-gui/pom.xml").contains("<include>plot.ico</include>"));
+        assertTrue(blueprint.text("plot-viewer-gui/pom.xml").contains("<icon>plot</icon>"));
         assertTrue(blueprint.text(GUI + "PlotViewer.java").contains("ICON = \"/plot.ico\""));
     }
 
