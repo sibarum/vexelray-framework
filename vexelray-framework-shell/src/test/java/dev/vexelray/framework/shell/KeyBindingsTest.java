@@ -136,6 +136,27 @@ final class KeyBindingsTest {
         assertFalse(window.shown(), "and closed the window");
     }
 
+    /**
+     * A closed window runs no frames, so what it is sent waits for its first one: were it sent every press in the
+     * application, opening it after more than its mailbox holds would stop the program, as it did in algCAD.
+     */
+    @Test
+    void theApplicationsOwnPressesDoNotWaitForItWhileItIsClosed() {
+        KeyBindings keys = withAnAction(Appearance.DEFAULT);
+        Window window = keys.window();
+        String elsewhere = shell.gui().address("save");
+        for (int i = 0; i < 100; i++) {
+            shell.bus().publish(Button.PRESSED, new Button.Pressed(elsewhere));
+        }
+
+        window.show();
+        frame(window.gui());
+
+        shell.bus().publish(Button.PRESSED, new Button.Pressed(keys.editor().cancelAddress()));
+        frame(window.gui());
+        assertFalse(window.shown(), "and its own Cancel is still heard");
+    }
+
     private static void frame(dev.vexelray.gui.core.Gui gui) {
         Seams.of(gui).frame(800f, 600f, TextFaces.standard());
     }

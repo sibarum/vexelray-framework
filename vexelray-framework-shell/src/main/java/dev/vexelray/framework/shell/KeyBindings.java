@@ -12,6 +12,8 @@ import dev.vexelray.gui.keymap.KeymapEditor;
 import dev.vexelray.gui.keymap.KeymapWindow;
 import dev.vexelray.gui.widget.Button;
 
+import java.util.Set;
+
 /**
  * <b>The key-bindings window</b>, which the app menu's <i>Key bindings…</i> opens: vexelray-gui's {@link KeymapEditor}
  * in a window the framework declares, as it declares {@link About}.
@@ -76,12 +78,14 @@ final class KeyBindings {
         Node body = g.column().width(Length.FILL).height(Length.FILL).children(editor.node());
         g.root().background(Role.PAGE).children(window.titleBar().node(), body);
         // Cancel puts the bindings back (the editor hears its own button) and closes the window, by its close route.
+        // Only this window's presses: closed, it runs no frame to take them in, and the whole application's would pile
+        // up until the first one overflowed.
         String cancel = editor.cancelAddress();
         g.mailbox(Button.PRESSED, pressed -> {
             if (cancel.equals(pressed.address())) {
                 window.close();
             }
-        }, 16);
+        }, 16, Set.of(g.name()));
         // Each opening is a visit: Cancel undoes what was changed since this window opened, not since the first time.
         shell.gui().mailbox(WindowOpened.TOPIC, opened -> {
             if (opened.window().equals(KEY)) {
