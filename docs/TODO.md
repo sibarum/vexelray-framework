@@ -870,6 +870,15 @@ module behind a seam that already exists. Worth doing, and none of it waits for 
         app's notices at FFmpeg's and SVT-AV1's licences and patent licence in that folder. Checked on the
         calculator's native debug build under ottermate (`record`, `record stop`: AV1 through SVT-AV1, no frame
         dropped). The Linux encoder build, and so the Linux staging, is written and not run.
+      - **Built 2026-12-29: no FFmpeg in recording.** The user asked for it out: every application carried it only to
+        record its window, and the LGPL's terms are why it had to sit in a folder of its own beside every executable.
+        `vexelray-codec-record` now has the encoders in one library: the GPU's AV1 encoder through Vulkan Video, and
+        SVT-AV1 (BSD), which records where no GPU can, and writes Matroska itself, in Java. **Ruled by the user: SVT-AV1
+        behind Vulkan, not Vulkan alone,** because many machines have no Vulkan encoder (Intel's Windows driver has
+        none). The library is a resource of the image, as imagelib's is on Linux, so the `ffmpeg-record` folder, its three
+        build steps and its installer entry are gone from the template and every application. What the entries above say
+        of `ffmpeg-wrapper-record` is history, and its modules are deleted. Tested on Windows with an NVIDIA
+        GPU. **Not run:** Linux, an AMD GPU, and Vulkan's validation layer, which this machine does not have.
       - **Asked 2026-10-21: a stepped recording.** Kronometer drives the clock while recording, and each
         presented frame advances logical time by exactly one video frame, however long it took to draw, read back
         and encode. The window may stutter for the person watching it, but the file plays perfectly smoothly.

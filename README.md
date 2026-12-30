@@ -60,7 +60,7 @@ GUI profile, adding the window, views, draws and the `Shell`.
 **New here? The [developer guide](https://sibarum.github.io/vexelray-framework/developers/) is the place to start.**
 It takes you from an empty folder to a published application, and every other page links from it.
 
-On Windows (from Git Bash) or Linux, with JDK 25, Maven, Git and a Rust toolchain, and for the video recorder's FFmpeg
+On Windows (from Git Bash) or Linux, with JDK 25, Maven, Git and a Rust toolchain, and for the video recorder's encoder
 either MSYS2 at `C:\msys64` (Windows) or make, cmake, ninja, nasm, pkg-config and a C compiler (Linux), this clones
 the stack's other repositories beside this one (on their `develop` branch) and installs all of them to your local
 Maven repository, in dependency order. It checks for each tool first; [getting started](docs/getting-started.md)

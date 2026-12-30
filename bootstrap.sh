@@ -51,13 +51,13 @@ missing=()
 command -v git >/dev/null || missing+=("git")
 command -v "$mvn" >/dev/null || missing+=("Maven ($mvn on PATH)")
 command -v cargo >/dev/null || missing+=("a Rust toolchain (https://rustup.rs), for imagelib-wrapper's decoders")
-# The camera's video recording: an FFmpeg holding only the AV1 encoders, built from source by
-# ffmpeg-wrapper-record-<os>/native/build.sh (on Windows with MSYS2's MinGW-w64, which it runs itself under).
+# The camera's video recording: SVT-AV1, built from source by vexelray-codec-record-<os>/native/build.sh (on Windows
+# with MSYS2's MinGW-w64, which it runs itself under).
 if [ $os = windows ]; then
-    [ -x /c/msys64/usr/bin/bash ] || missing+=("MSYS2 at C:\\msys64 (https://www.msys2.org), for the video recorder's FFmpeg; then, in it: pacman -S make diffutils mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,pkgconf,nasm,ffnvcodec-headers,amf-headers,libvpl}")
+    [ -x /c/msys64/usr/bin/bash ] || missing+=("MSYS2 at C:\\msys64 (https://www.msys2.org), for the video recorder's encoder; then, in it: pacman -S mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,nasm}")
 else
-    for t in make cmake ninja nasm pkg-config cc; do
-        command -v $t >/dev/null || missing+=("$t, for the video recorder's FFmpeg")
+    for t in cmake ninja nasm curl cc; do
+        command -v $t >/dev/null || missing+=("$t, for the video recorder's encoder")
     done
 fi
 if command -v java >/dev/null; then
@@ -115,21 +115,22 @@ for r in "${STACK[@]}"; do
         fi
     fi
 
-    # ffmpeg-wrapper-record's encoder is FFmpeg and SVT-AV1 built from source by its OS module, not in the repository.
-    # The decoding half (a pinned prebuilt FFmpeg, 130 MB) is needed only by the tests of it and of vexelray-codec, so
-    # it is fetched only with --tests.
-    if [ "$r" = ffmpeg-wrapper ]; then
-        echo "[$r] video encoder ($os)"
-        if ! "$root/$r/ffmpeg-wrapper-record-$os/native/build.sh" > "$logs/$r-native.log" 2>&1; then
-            echo "[$r] encoder build FAILED, see $logs/$r-native.log" >&2
+    # The decoding FFmpeg is needed only by the tests of ffmpeg-wrapper and of vexelray-codec, which play recordings back
+    # with it, so it is built only with --tests.
+    if [ "$r" = ffmpeg-wrapper ] && [ $tests = 1 ]; then
+        echo "[$r] video decoders ($os), for the tests"
+        if ! "$root/$r/ffmpeg-wrapper-$os/native/build.sh" > "$logs/$r-native.log" 2>&1; then
+            echo "[$r] decoder build FAILED, see $logs/$r-native.log" >&2
             exit 1
         fi
-        if [ $tests = 1 ]; then
-            echo "[$r] video decoders ($os), for the tests"
-            if ! "$root/$r/ffmpeg-wrapper-$os/native/build.sh" >> "$logs/$r-native.log" 2>&1; then
-                echo "[$r] decoder build FAILED, see $logs/$r-native.log" >&2
-                exit 1
-            fi
+    fi
+
+    # The recorder's encoder, SVT-AV1, is built from source by its OS module and is not in the repository.
+    if [ "$r" = vexelray-codec ]; then
+        echo "[$r] video encoder ($os)"
+        if ! "$root/$r/vexelray-codec-record-$os/native/build.sh" > "$logs/$r-native.log" 2>&1; then
+            echo "[$r] encoder build FAILED, see $logs/$r-native.log" >&2
+            exit 1
         fi
     fi
 

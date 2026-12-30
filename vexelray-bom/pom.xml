@@ -160,6 +160,9 @@
             <dependency><groupId>dev.vexelray.codec</groupId><artifactId>vexelray-codec-image</artifactId><version>${vexelray-codec.version}</version></dependency>
             <dependency><groupId>dev.vexelray.codec</groupId><artifactId>vexelray-codec-mesh</artifactId><version>${vexelray-codec.version}</version></dependency>
             <dependency><groupId>dev.vexelray.codec</groupId><artifactId>vexelray-codec-record</artifactId><version>${vexelray-codec.version}</version></dependency>
+            <dependency><groupId>dev.vexelray.codec</groupId><artifactId>vexelray-codec-record-api</artifactId><version>${vexelray-codec.version}</version></dependency>
+            <dependency><groupId>dev.vexelray.codec</groupId><artifactId>vexelray-codec-record-linux</artifactId><version>${vexelray-codec.version}</version></dependency>
+            <dependency><groupId>dev.vexelray.codec</groupId><artifactId>vexelray-codec-record-windows</artifactId><version>${vexelray-codec.version}</version></dependency>
             <dependency><groupId>dev.vexelray.codec</groupId><artifactId>vexelray-codec-video</artifactId><version>${vexelray-codec.version}</version></dependency>
 
             <!-- ======== vexelray-audio ======== -->
@@ -232,14 +235,11 @@
             <dependency><groupId>sibarum.imagelib</groupId><artifactId>imagelib-wrapper-windows</artifactId><version>${imagelib-wrapper.version}</version><classifier>static</classifier></dependency>
             <dependency><groupId>sibarum.imagelib</groupId><artifactId>imagelib-wrapper-linux</artifactId><version>${imagelib-wrapper.version}</version></dependency>
 
-            <!-- ======== FFmpeg: video, and recording ======== -->
+            <!-- ======== FFmpeg: video and sound ======== -->
             <dependency><groupId>sibarum.ffmpeg</groupId><artifactId>ffmpeg-wrapper</artifactId><version>${ffmpeg-wrapper.version}</version></dependency>
             <dependency><groupId>sibarum.ffmpeg</groupId><artifactId>ffmpeg-wrapper-api</artifactId><version>${ffmpeg-wrapper.version}</version></dependency>
             <dependency><groupId>sibarum.ffmpeg</groupId><artifactId>ffmpeg-wrapper-windows</artifactId><version>${ffmpeg-wrapper.version}</version></dependency>
             <dependency><groupId>sibarum.ffmpeg</groupId><artifactId>ffmpeg-wrapper-linux</artifactId><version>${ffmpeg-wrapper.version}</version></dependency>
-            <dependency><groupId>sibarum.ffmpeg</groupId><artifactId>ffmpeg-wrapper-record</artifactId><version>${ffmpeg-wrapper.version}</version></dependency>
-            <dependency><groupId>sibarum.ffmpeg</groupId><artifactId>ffmpeg-wrapper-record-windows</artifactId><version>${ffmpeg-wrapper.version}</version></dependency>
-            <dependency><groupId>sibarum.ffmpeg</groupId><artifactId>ffmpeg-wrapper-record-linux</artifactId><version>${ffmpeg-wrapper.version}</version></dependency>
         </dependencies>
     </dependencyManagement>
 </project>

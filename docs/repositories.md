@@ -23,9 +23,9 @@ A project made from the `vexel-desktop` template builds against all of these.
 | [`vexelray`](https://github.com/sibarum/vexelray) | The engine: Vulkan, 2D drawing, text and windowing |
 | [`imagelib-wrapper`](https://github.com/sibarum/imagelib-wrapper) | Image decoding, in Rust behind a small Java API. Your application does not link it, but `vexelray-gui`'s build does: its icon plugin reads icon art with it. Its native library is built from source first (`imagelib-wrapper-windows/native/build.sh`, or `-linux/`; `bootstrap.sh` does it), which needs a Rust toolchain |
 | [`vexelray-gui`](https://github.com/sibarum/vexelray-gui) | The widgets, layout and theme, and the automation that drives a running window (`ottermate`) |
-| [`ffmpeg-wrapper`](https://github.com/sibarum/ffmpeg-wrapper) | Video through FFmpeg. Your application links only its recording half, `ffmpeg-wrapper-record`: the AV1 encoders the title bar's camera records with, and no decoder. Its encoder is built from source first (`ffmpeg-wrapper-record-windows/native/build.sh`, or `-linux/`; `bootstrap.sh` does it), which needs MSYS2 on Windows or make, cmake, ninja and nasm on Linux |
+| [`ffmpeg-wrapper`](https://github.com/sibarum/ffmpeg-wrapper) | Video through FFmpeg, for `vexelray-codec`'s video and sound. Your application does not link it |
 | [`vexelray-framework`](https://github.com/sibarum/vexelray-framework) | The framework itself, and the template a new project is made from |
-| [`vexelray-codec`](https://github.com/sibarum/vexelray-codec) | Pictures, video and sound on the GUI. Your application links `vexelray-codec-record`, which is what lets the title bar's camera record video as well as take screenshots; the rest of it (decoded pictures and video in the widget tree) is there when you want it |
+| [`vexelray-codec`](https://github.com/sibarum/vexelray-codec) | Pictures, video and sound on the GUI. Your application links `vexelray-codec-record`, which is what lets the title bar's camera record video as well as take screenshots, with the GPU's encoder or SVT-AV1. That is built from source first (`vexelray-codec-record-windows/native/build.sh`, or `-linux/`; `bootstrap.sh` does it), which needs MSYS2 on Windows or cmake, ninja and nasm on Linux; the rest of it (decoded pictures and video in the widget tree) is there when you want it |
 
 ## Optional
 

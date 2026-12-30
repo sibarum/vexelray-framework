@@ -53,19 +53,13 @@ Describe your application in an `installer.json` at the root of your project:
         "icon": "my-app-gui/target/generated-rc/my-app.ico",
         "addToPath": true,
         "shortcuts": { "desktop": true, "startMenu": true, "label": "My App" }
-      },
-      {
-        "name": "my-app-ffmpeg-record",
-        "source": "my-app-gui/target/my-app-ffmpeg-record-windows-x86_64.zip",
-        "dir": "ffmpeg-record"
       }
     ]
   }
 }
 ```
 
-The second entry is the title bar camera's video encoder, which the release build zips beside the executable and
-the camera needs to record video. Generate the installer, and publish the executable
+Generate the installer, and publish the executable
 as a GitHub release. Publishing needs a token in `GITHUB_TOKEN`
 with permission to write to `you/my-app`:
 
