@@ -123,11 +123,12 @@ final class AboutIntro {
         // The intro's time, from the start (0) to the end (1), on the window's clock: heard in this window's frame.
         this.clock = Tween.of(g, "about-intro", Timing.millis(Math.round(END * 1000), Timing.Curve.LINEAR));
         g.mailbox(Tween.VALUE, clock.address(), t -> frame(t.value() * END));
-        // The marks are read on the job lane, and their answer heard here, in the frame.
+        // The marks are read on the job lane, and their answer heard in the main window's frame: this one may have
+        // closed by the time it comes, and a closed window hears no events.
         Jobs.reply(shell, "About.art", ArtWanted.TOPIC, request -> new ArtRead(
                 read(anchor, icon == null ? null : base(icon), "the application's mark"),
                 read(AboutIntro.class, SIGNATURE, "the VexelRay mark"), circle()), ArtRead.TOPIC);
-        g.mailbox(ArtRead.TOPIC, this::arrived, 1);
+        shell.gui().mailbox(ArtRead.TOPIC, this::arrived, 1);
         hide();
     }
 
