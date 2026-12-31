@@ -195,8 +195,8 @@ Built 2026-11-07, on vexelray-fields 746eee5 (the format's XML `.sdg` and compil
 
 ## Slice 5, as built
 
-Built 2026-11-08, on top of vexelray-fields' conversions ([`conversions.md`](../../../vexelray-fields/docs/conversions.md),
-its numbers in [`benchmarks.md`](../../../vexelray-fields/docs/benchmarks.md)), which the author asked for first: every
+Built 2026-11-08, on top of vexelray-fields' conversions ([`conversions.md`](https://github.com/sibarum/vexelray-fields/blob/develop/docs/conversions.md),
+its numbers in [`benchmarks.md`](https://github.com/sibarum/vexelray-fields/blob/develop/docs/benchmarks.md)), which the author asked for first: every
 kind of field converts to every kind an effect wants, each conversion names its hops, and every one is benchmarked.
 
 - **Marks are conversions of one drawing, made at build time.** The icon plugin's `pair` goal reads the SVG, makes it an

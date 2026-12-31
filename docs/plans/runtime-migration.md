@@ -3,7 +3,7 @@
 Status: **drafted 2026-12-05 and ruled: MQ1 (blocks v1), MQ2 (`session`/`fixed`) and MQ3 (the close round stays the
 GUI's) the same day, MQ4 (every consumer on 0.2.x and `develop`) on 2026-12-06. M0 done 2026-12-06 (§5); M1's runtime gaps and its operational half's runtime side done the same day; MQ5's runtime side done the same day; gui-automation's rebuild on it moved to M4 on 2026-12-07, so M1 is done. M2 done the same day (§5); M3 done 2026-12-08 (§5); M4, M5 and M6 done the same day (§5), so the migration is done, with D1's stages still carried (M4 says why). D16 ruled out the same day, and gui-core's side of D14 moved to M4. §2's operational half (D12–D17) added the same day, and MQ5 (automation's generic half is the runtime's) ruled
 yes.** This is the plan `vexelray-runtime`'s
-[clean-slate.md](../../../vexelray-runtime/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
+[clean-slate.md](https://github.com/sibarum/vexelray-runtime/blob/develop/docs/plans/clean-slate.md) §4.2 left for later, *"once R2's API is ruled
 and R4 has shown daemons work"*. Both are true now: R2 was ruled on 2026-11-28, and R0 to R5 are built. All of it is
 built now (M0–M6, §5). §7 lists what the author is asked to rule, one question at a time; every other choice is made here, with its
 reason, and can be argued with where the reason is weak.

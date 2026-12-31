@@ -31,6 +31,9 @@ import java.util.stream.Stream;
  * because the developer guide pointed at a branch that does not exist and at a build script that had moved, and
  * nothing noticed: a guide that is the one place to start has to be checked like code.
  *
+ * <p>A relative link may leave the docs folder but not the repository, which is taken to be the folder holding it. One
+ * into a sibling checkout resolves on a machine that has the siblings and breaks for every other reader, CI included.
+ *
  * <p>Fragments are matched against GitHub-style heading ids (lower case, punctuation dropped, spaces to hyphens),
  * which is what GitHub Pages' GFM renderer writes. Liquid ({@code {{ ... }}}) is skipped: the layout's links only
  * exist once Jekyll has run.
@@ -71,7 +74,7 @@ public final class LinkCheck {
                     }
                     continue;
                 }
-                String problem = checkLocal(page, link);
+                String problem = checkLocal(root.getParent(), page, link);
                 if (problem != null) problems.add(where + ": " + link + " -- " + problem);
             }
         }
@@ -107,12 +110,14 @@ public final class LinkCheck {
     }
 
     /** Null when the link resolves; otherwise what is wrong with it. */
-    private static String checkLocal(Path page, String link) throws IOException {
+    private static String checkLocal(Path repo, Path page, String link) throws IOException {
         String[] parts = link.split("#", 2);
         String file = parts[0];
         String fragment = parts.length > 1 ? parts[1] : null;
 
         Path target = file.isEmpty() ? page : page.getParent().resolve(file).normalize();
+        // Checked before existence: a sibling checkout is there on a developer's machine and nowhere else.
+        if (!target.startsWith(repo)) return "outside this repository; link to it by its https://github.com/ URL";
         if (Files.isDirectory(target)) {
             target = Stream.of("index.md", "README.md", "index.html").map(target::resolve)
                     .filter(Files::isRegularFile).findFirst().orElse(null);
