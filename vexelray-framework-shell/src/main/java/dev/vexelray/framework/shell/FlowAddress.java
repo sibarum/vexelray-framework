@@ -22,6 +22,10 @@ import java.util.TreeSet;
  * only said, at {@code INFO}, which a developer's console shows and a packaged application's does not. A family,
  * {@code "main.buffer.*"}, is checked for its window alone: its widgets come and go, and having none is ordinary.
  *
+ * <p><b>And a third: a widget that is there and never says that.</b> A chip says {@code Button.Toggled} and no
+ * {@code Button.Pressed}, so a flow on its press is as dead as one on no widget. The widget says which messages it never
+ * sends ({@link Seams#neverSays(String, java.util.Map)}), and a flow waiting for one is a warning with the widget's reason.
+ *
  * <p>A headless test asks the same of the tree as it then is, with {@link Frames#unanswered}.
  *
  * @param flow    the flow, as its class and method: {@code "NavigatorFlows.goingUp"}
@@ -46,18 +50,40 @@ public record FlowAddress(String flow, String message, String address) {
         return address.substring(Math.min(address.length(), window().length() + 1));
     }
 
+    /** Why the widget at this address in {@code w} never says this message, or null when it may. */
+    private String never(Window w) {
+        for (Map.Entry<Class<?>, String> e : Seams.of(w.gui()).neverSays(widget()).entrySet()) {
+            String name = e.getKey().getName().replace('$', '.');
+            if (name.endsWith("." + message)) {
+                return e.getValue();
+            }
+        }
+        return null;
+    }
+
     @Override
     public String toString() {
         return flow + " hears " + message + " at '" + address + "'";
     }
 
-    /** Those of {@code all} that nothing in {@code shell}'s windows answers to now, in the order given. */
+    /**
+     * Those of {@code all} that nothing in {@code shell}'s windows answers to now, in the order given. One whose widget
+     * is there and never says that is a warning too, which has the reason.
+     */
     static List<FlowAddress> unanswered(List<FlowAddress> all, Shell shell) {
         List<FlowAddress> out = new ArrayList<>();
         for (FlowAddress a : all) {
             Window w = shell.windows().find(a.window());
-            if (w == null || !a.address.endsWith(FAMILY) && !Seams.of(w.gui()).named().contains(a.widget())) {
+            if (w == null) {
                 out.add(a);
+            } else if (!a.address.endsWith(FAMILY)) {
+                String never = a.never(w);
+                if (never != null) {
+                    LOG.warn("{}, and never will: '{}' {}", a, a.address, never);
+                    out.add(a);
+                } else if (!Seams.of(w.gui()).named().contains(a.widget())) {
+                    out.add(a);
+                }
             }
         }
         return out;
@@ -74,7 +100,7 @@ public record FlowAddress(String flow, String message, String address) {
             if (w == null) {
                 LOG.warn("{}, and no window is called '{}', so it never will: the windows are {}", a, a.window(),
                         shell.windows().keys());
-            } else {
+            } else if (a.never(w) == null) {
                 absent.computeIfAbsent(w, k -> new TreeMap<>()).computeIfAbsent(a.widget(), k -> new TreeSet<>())
                         .add(a.flow);
             }

@@ -68,7 +68,8 @@ final class Draws implements Check {
             for (Draw d : List.copyOf(found)) {
                 if (d.view().equals(type.getQualifiedName().toString())) {
                     for (ExecutableElement m : ElementFilter.methodsIn(type.getEnclosedElements())) {
-                        if (m.getSimpleName().contentEquals(d.method())) {
+                        // The one annotated: a view may have another method of its name, which no frame runs.
+                        if (m.getSimpleName().contentEquals(d.method()) && annotated(m, GuiProfile.DRAW) != null) {
                             bodies.read(m, rules(type, m));
                         }
                     }

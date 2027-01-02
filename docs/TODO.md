@@ -1773,7 +1773,9 @@ application by its title (FN-7).
       its past are the component's; Ctrl+Z is the window's, and a focused field claims it first. `View.remember` puts a
       stand-in in the window's history for each change and counts changes to keep the two in step: some 40 lines, and one
       entry too many is an undo that does nothing. A ledger that keeps its past (`b.undoable(step)`), announced to the
-      window's history by the framework, would serve every application with a document. **Needs a design first.**
+      window's history by the framework, would serve every application with a document. QBites is the third to copy it.
+      **Designed, not built:** [component-undo.md](plans/component-undo.md), with five questions to rule. atchung's ledger
+      can undo already, and nothing offers it to an application.
 - [ ] **A test, or an agent's run, uses the person's own home** (FN-3, `-shell`, the template, `vexelray-runtime-home`).
       A tree built by `VexelApplication.tree` reads and writes the real settings, and a zoom or size set by `ottermate`
       is what the person's next launch opens with. `-D<name>.home` moves it, and nothing says to. Give a headless tree a
@@ -1805,6 +1807,26 @@ application by its title (FN-7).
       component, one flow and one test, chosen by a flag. [template-modules.md](plans/template-modules.md) has the way.
 - [ ] **Two small wordings.** `KronoGui.tick(Dur elapsed)` takes the moment to go to, not a step: call it `moment` (FN-2).
       The refusal of a second address on a trigger could offer a family, `main.history.*` (FN-10).
+
+### Found by QBites (2027-01-02)
+
+The numbers in brackets are its `docs/framework-notes.md`. Fixed the same day and not listed: the frame's rules read
+every method of a `@Draw`'s name (FN-1), lines without their caps (FN-2), words centred in a picture (FN-4), a flow on a
+message its widget never sends (FN-5), a field that empties at Enter (FN-6), words centred in a wide button (FN-7), a
+parent pom called what the project is (FN-9), and the warning about a cut run five seconds later (Distinction Graphs' FN-18).
+
+- [ ] **A row that wraps** (FN-8, `vexelray-gui-core`'s layout). Chips and palettes whose number the person decides have
+      no row that goes on to the next line, so the application works out places and floats them, and a list under `Keyed`
+      cannot be split over rows by hand. `wrap(true)` on a row, with its height from its lines.
+- [ ] **How many px a rem is, and a length in px** (FN-3, vexelray-gui). The same gap as *Geometry is written in `Length`*
+      under **Blocks v1**, met from a picture: what is drawn has to grow with the zoom, and a node over a picture has to be
+      placed by percentages of it. QBites measures a hidden box ten rem wide. U1 in [units.md](units.md) answers the first;
+      the second wants a `Length` in px.
+- [ ] **A button whose face is a picture** (Distinction Graphs' FN-28, `vexelray-gui-widget`). Two applications have now
+      made one by hand from a click, Enter, Space, focus, cursor and colours, which `Button`'s javadoc says everyone gets
+      wrong. `Button.content(Node)`, with the words kept as its name.
+- [ ] **Light that adds** (FN-10, only an idea). `qbites-light` draws strokes that add where they cross, with no joints,
+      and depends on `vexelray-gui-core` alone. Worth having upstream if a second application wants it.
 
 ### Found by drawing the resize controls (2026-12-23)
 

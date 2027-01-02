@@ -89,6 +89,25 @@ class FlowAddressTest {
         }
     }
 
+    /** A chip says Toggled and no Pressed, so a flow on its press is as dead as one on nothing, and says why. */
+    @Test
+    void aWidgetThatNeverSaysThatIsAWarning() {
+        try (Logging.Capture log = Logging.capture()) {
+            Shell shell = VexelApplication.tree(listening("main.save", "main.follow"), new String[0]);
+            try {
+                Frames frames = VexelApplication.frames(shell);
+                Button follow = new Button(shell.gui(), "Follow").toggle(true).name("follow");
+                assertEquals(List.of(at("main.follow")), frames.unanswered());
+                assertTrue(log.has(Level.WARN, "'main.follow' is a chip, and says Button.Toggled"),
+                        log.records().toString());
+                follow.toggle(false);
+                assertEquals(List.of(), frames.unanswered(), "a plain button says it");
+            } finally {
+                shell.disposer().close();
+            }
+        }
+    }
+
     /** Every window is declared by TREE, so an address in none, a family's too, is certainly a mistake. */
     @Test
     void aWindowThatIsNotThereIsAWarning() {

@@ -108,7 +108,9 @@ class VexelDesktopTest {
         assertTrue(parent.contains("<module>plot-viewer-core</module>") && parent.contains("<module>plot-viewer-gui</module>"));
         String core = blueprint.text("plot-viewer-core/pom.xml");
         String gui = blueprint.text("plot-viewer-gui/pom.xml");
-        assertTrue(core.contains("<artifactId>plot-viewer-core</artifactId>") && core.contains("<artifactId>plot-viewer</artifactId>"),
+        assertTrue(core.contains("<artifactId>plot-viewer-core</artifactId>") && core.contains("<artifactId>plot-viewer-parent</artifactId>")
+                        && gui.contains("<artifactId>plot-viewer-parent</artifactId>")
+                        && parent.contains("<artifactId>plot-viewer-parent</artifactId>"),
                 "-core names itself and its parent");
         assertTrue(gui.contains("<artifactId>plot-viewer-core</artifactId>"), "-gui builds on -core");
         assertFalse(core.contains("plot-viewer-gui") || core.contains("vexelray-gui-widget") || core.contains("framework-shell"),
@@ -307,7 +309,7 @@ class VexelDesktopTest {
         String pom = blueprint(Map.of(
                 "artifactId", "plot-viewer",
                 "groupId", "dev.example")).text("pom.xml");
-        assertTrue(pom.contains("<artifactId>plot-viewer</artifactId>"));
+        assertTrue(pom.contains("<artifactId>plot-viewer-parent</artifactId>"));
         assertTrue(pom.contains("<groupId>dev.example</groupId>"));
         assertTrue(pom.contains("<app.mainClass>dev.example.plotviewer.PlotViewer</app.mainClass>"));
     }

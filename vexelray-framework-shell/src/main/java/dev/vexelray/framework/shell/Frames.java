@@ -154,7 +154,8 @@ public final class Frames implements AutoCloseable {
 
     /**
      * The flows' addresses that nothing in the windows answers to as the tree now is ({@link FlowAddress}): a misspelt
-     * one, or one whose widget was renamed. One line keeps every flow on its widget:
+     * one, one whose widget was renamed, or one whose widget is there and never says that, as a chip never says
+     * {@code Button.Pressed}; the log has its reason. One line keeps every flow on its widget:
      * {@code assertEquals(List.of(), frames.unanswered())}, after opening whatever makes its widgets late.
      */
     public List<FlowAddress> unanswered() {
